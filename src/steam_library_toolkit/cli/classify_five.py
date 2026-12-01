@@ -21,6 +21,8 @@ def main():
     add_selection_arguments(parser)
     args = parser.parse_args()
     try:
+        from steam_library_toolkit.storage.output_paths import validate_output_paths
+        validate_output_paths([args.output], sources=[args.input])
         games, selected = load_selected(args)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"分类失败：{exc}\n")

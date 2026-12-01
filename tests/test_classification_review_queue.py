@@ -28,6 +28,7 @@ class ClassificationReviewQueueTests(unittest.TestCase):
                                      [['Action'], [], ['Action'], ['RPG'], ['Shooter'], []]):
             row.update(name=name, genres=genres)
         rows[-1]['app_type'] = 'application'
+        audit['summary']['types'] = {'game': 5, 'application': 1}
         self.rules = {'1003': {'main_category': '动作/冒险', 'reason': 'Synthetic reviewed primary'}}
         with patch('steam_library_toolkit.classification.overrides.load_overrides', return_value=self.rules):
             publish_run(self.source, rows, audit)

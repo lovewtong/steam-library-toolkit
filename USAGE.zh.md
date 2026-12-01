@@ -35,9 +35,13 @@ steam-library picker --serve --input library.json
 
 源码环境继续用 `npm ci`。安装后的 `steam-library node --install` 使用包内锁文件，将依赖安装到 `<数据目录>/.steam_node`；可通过 `STEAM_LIBRARY_NODE_HOME` 指定独立 Node 目录，已有的非托管目录会被拒绝。安装需要网络，但不执行 Steam 认证。已有非标准位置的依赖也可通过 `NODE_PATH` 指定。Python API-only、快照导入和保存库处理不需要客户端桥接。
 
+十二月开发版会先在相邻临时目录安装托管运行环境，确认模块能加载后再切换。安装失败时保留原环境；成功时也会保留旧目录，并打印 `.runtime-backup-*` 备份路径，备份不会自动删除。源码目录中的 `npm ci` 仍按 npm 的正常行为原地替换依赖。
+
+更新或恢复运行环境前先停止采集。可捕获的错误和 Ctrl+C 会在切换失败时恢复旧目录；两次目录重命名之间断电或被强制终止，仍可能需要手动恢复。若原目录缺失，先检查保留备份中的托管标记和包文件，再把备份重命名回原路径。若两个目录都存在，保留两者，确认使用哪一个后再移动。这只恢复 Node 依赖，游戏库运行记录和凭据另行保存。
+
 内置规则、Schema、HTML 和桥接模块属于包资源。个人规则放在数据目录，不修改安装目录中的资源。wheel 排除账号文件、缓存、运行输出和 `node_modules`。旧根目录内部模块不再作为公开导入路径；Python 集成请使用 `steam_library_toolkit` 下的模块。八个常用旧 CLI 文件保留。
 
-运行的 `producer` 证据新增包版本和安装内容核验后的构建标识。源码运行保留 checkout Git 信息；安装版的 Git 字段保持未知，并核对实际代码／资源。旧 wheel 可能没有构建标识。状态说明见[构建追溯](docs/guides/BUILD_PROVENANCE.md)，待完成发布门槛见 [v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)。
+运行的 `producer` 证据包含包版本和安装内容核验后的构建标识。源码运行保留 checkout Git 信息；安装版的 Git 字段保持未知，并核对实际代码／资源。旧 wheel 可能没有构建标识。状态说明见[构建追溯](docs/guides/BUILD_PROVENANCE.md)，已发布版本的范围与验收记录见 [v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)。
 
 ## 账号与来源
 

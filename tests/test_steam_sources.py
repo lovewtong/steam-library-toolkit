@@ -139,7 +139,8 @@ class FileAndCollectionTests(unittest.TestCase):
     def test_metadata_cache_reuses_and_refreshes_without_losing_delisted_app(self, store, sleep):
         from steam_library_toolkit.sources.metadata import parse_fields
         details = {"app_type": "game", **parse_fields({'genres': [], 'categories': []})}
-        store.return_value = {"status": "success", "details": details}
+        store.return_value = {"status": "success", "details": details, 'requested_appid': 10,
+                              'returned_appid': 10, 'identity_state': 'matched'}
         self.assertEqual(steam_collect.cached_store_details(10, self.path), details)
         self.assertEqual(steam_collect.cached_store_details(10, self.path), details)
         self.assertEqual(store.call_count, 1)
@@ -159,7 +160,9 @@ class FileAndCollectionTests(unittest.TestCase):
                 self.assertIsNone(steam_collect.get_store_details(10))
 
     @patch("steam_library_toolkit.cli.collect.time.sleep")
-    @patch("steam_library_toolkit.sources.store.get_store_result", return_value={"status": "rate_limited", "details": None})
+    @patch("steam_library_toolkit.sources.store.get_store_result", return_value={
+        "status": "rate_limited", "details": None, 'requested_appid': 10,
+        'returned_appid': None, 'identity_state': 'unverified'})
     def test_rate_limit_cache_expires_quickly_and_does_not_become_not_found(self, store, sleep):
         with patch("steam_library_toolkit.sources.store.time.time", return_value=1000):
             self.assertIsNone(steam_collect.cached_store_details(10, self.path))

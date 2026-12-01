@@ -166,6 +166,11 @@ def build_plan(source, account, *, group_by=DEFAULT_GROUPS, developer=None, publ
 
 def export_plan(output, plan, pointer, before, directory):
     output = Path(output).resolve()
+    from steam_library_toolkit.storage.output_paths import validate_output_paths
+    try:
+        validate_output_paths([output], sources=[pointer], error_code='COLLECTION_OUTPUT_CONFLICT')
+    except ValueError as exc:
+        raise CollectionError(str(exc)) from None
     protected = {pointer, pointer.with_name(pointer.name.removesuffix('.current.json') + '.json'),
                  CONFIG_PATH.resolve(), CLASSIFIED_FILE.resolve(), RESULT_JSON.resolve()}
     if output in protected or output.is_relative_to(directory.parent) or output.name.endswith('.current.json'):

@@ -35,9 +35,13 @@ steam-library picker --serve --input library.json
 
 In a checkout, `npm ci` remains the normal Node setup. For an installed package, `steam-library node --install` uses the bundled lockfile and installs dependencies into `<data directory>/.steam_node`. Set `STEAM_LIBRARY_NODE_HOME` to choose a separate Node directory; existing unmanaged directories are rejected. Installation needs network access and does not authenticate to Steam. For a nonstandard existing dependency location, `NODE_PATH` is also supported. Python API-only, snapshot and saved-library workflows do not need the client bridge.
 
+The December development version installs managed runtime updates in a temporary sibling directory and checks that the modules load before switching. A failed install keeps the existing runtime. Successful updates retain the previous directory at the printed `.runtime-backup-*` path; nothing removes these backups automatically. Source-checkout `npm ci` still replaces dependencies in place.
+
+Stop collection before updating or restoring a runtime. Caught errors and Ctrl+C restore the previous directory if the switch fails; a power loss or forced process termination between directory renames may still need manual recovery. If the active directory is missing, inspect the retained backup's marker and package files, then rename that backup to the original runtime path. If both directories exist, preserve both and verify which one to use before moving anything. This procedure restores Node dependencies only; library runs and credentials are separate.
+
 Built-in rules, schemas, HTML and bridge modules are package resources. Keep personal rules in the data directory; do not edit installed resources. Wheels exclude account files, cache, run outputs and `node_modules`. The old internal root modules are no longer public import paths; use `steam_library_toolkit` modules for Python integration. The eight supported old CLI entry files are retained.
 
-Run `producer` evidence now includes the package version and a verified installed build ID. Source runs retain checkout Git information; installed runs keep Git fields unknown and check their code/resource payload. Older wheels may have no build ID. See [build provenance](docs/guides/BUILD_PROVENANCE.md) for statuses and [v1.3.0 scope](docs/releases/V1_3_RELEASE_PLAN.md) for the pending release gates.
+Run `producer` evidence includes the package version and a verified installed build ID. Source runs retain checkout Git information; installed runs keep Git fields unknown and check their code/resource payload. Older wheels may have no build ID. See [build provenance](docs/guides/BUILD_PROVENANCE.md) for statuses and [v1.3.0 scope and acceptance](docs/releases/V1_3_RELEASE_PLAN.md) for the published release record.
 
 ## Accounts and sources
 

@@ -5,6 +5,35 @@ class SourceError extends Error {
 }
 const failed = e => ({state: e instanceof SourceError ? e.state : 'unavailable',
   error_code: e instanceof SourceError ? e.code : 'NETWORK_UNAVAILABLE', records: []});
+const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+async function cancelBody(response) {
+  // A failed cleanup must not replace a safe source error with transport details.
+  try { await response?.body?.cancel(); } catch (_) {}
+}
+async function readJSON(response) {
+  const length = response.headers.get('content-length');
+  if (length && /^\d+$/.test(length.trim()) && Number(length) > MAX_RESPONSE_BYTES)
+    throw new SourceError('HTTP_RESPONSE_TOO_LARGE', 'invalid');
+  if (!response.body || typeof response.body.getReader !== 'function')
+    throw new SourceError('RESPONSE_INVALID', 'invalid');
+  const reader = response.body.getReader();
+  const chunks = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      // Fetch exposes decoded bytes here, including gzip/br responses. The
+      // advertised length alone cannot bound compressed or chunked responses.
+      if (bytes > MAX_RESPONSE_BYTES) throw new SourceError('HTTP_RESPONSE_TOO_LARGE', 'invalid');
+      chunks.push(Buffer.from(value));
+    }
+    return JSON.parse(new TextDecoder().decode(Buffer.concat(chunks, bytes)));
+  } finally {
+    reader.releaseLock();
+  }
+}
 async function call(service, method, token, params, fetcher = fetch, policy = {}) {
   const sleep = policy.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const deadline = Math.min(Date.now() + 35000, policy.deadline ?? Infinity);
@@ -13,17 +42,22 @@ async function call(service, method, token, params, fetcher = fetch, policy = {}
     if (Date.now() >= deadline) throw new SourceError('SOURCE_DEADLINE_EXCEEDED');
     if (policy.stats) policy.stats.attempts++;
     let retryAfter = 0;
+    response = undefined;
     try {
       response = await fetcher(`https://api.steampowered.com/${service}/${method}/v1/?` +
         new URLSearchParams({access_token: token, ...params}),
         {redirect: 'error', signal: AbortSignal.timeout(Math.max(1, deadline - Date.now()))});
       if (response.status === 200) break;
       error = new SourceError(`HTTP_${response.status}`);
-      if (![408, 429, 500, 502, 503, 504].includes(response.status)) throw error;
-      const header = response.headers.get('retry-after');
-      if (header) retryAfter = /^\d+$/.test(header) ? Number(header) * 1000 : Math.max(0, Date.parse(header) - Date.now()) || 0;
-      await response.body?.cancel();
+      const retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
+      if (retryable) {
+        const header = response.headers.get('retry-after');
+        if (header) retryAfter = /^\d+$/.test(header) ? Number(header) * 1000 : Math.max(0, Date.parse(header) - Date.now()) || 0;
+      }
+      await cancelBody(response);
+      if (!retryable) throw error;
     } catch (e) {
+      await cancelBody(response);
       if (e instanceof SourceError) throw e;
       error = new SourceError('NETWORK_UNAVAILABLE');
     }
@@ -32,9 +66,16 @@ async function call(service, method, token, params, fetcher = fetch, policy = {}
     if (attempt === 3 || delay >= deadline - Date.now()) throw error;
     await sleep(delay);
   }
-  if (!['1', null].includes(response.headers.get('x-eresult'))) throw new SourceError('STEAM_REQUEST_FAILED');
   let body;
-  try { body = (await response.json()).response; } catch (_) { throw new SourceError('RESPONSE_INVALID', 'invalid'); }
+  try {
+    if (!['1', null].includes(response.headers.get('x-eresult'))) throw new SourceError('STEAM_REQUEST_FAILED');
+    body = (await readJSON(response))?.response;
+  } catch (e) {
+    if (e instanceof SourceError) throw e;
+    throw new SourceError('RESPONSE_INVALID', 'invalid');
+  } finally {
+    await cancelBody(response);
+  }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new SourceError('RESPONSE_INVALID', 'invalid');
   if (policy.shapes) policy.shapes.push({method, response: require('./steam_protocol_shapes.cjs').shape(body)});
   return body;

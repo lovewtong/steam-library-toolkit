@@ -10,7 +10,7 @@ const app = (appid = 3017860, owners = [other]) => ({appid, name: 'Game', app_ty
 const list = apps => ({owner_steamid: account, apps});
 function sequence(items, seen = []) {
   return async url => {seen.push(new URL(url)); const body = items.shift(); assert.notEqual(body, undefined);
-    return {status: 200, headers: {get: () => '1'}, json: async () => ({response: body})};};
+    return Response.json({response: body}, {headers: {'x-eresult': '1'}});};
 }
 test('family eligibility extends games only, with stable owners and no private identities or owner times', async () => {
   const apps = [app(), app(2183900), app(10, [account, other]), {...app(20), app_type: 4}, {...app(30), exclude_reason: 1}];
@@ -51,7 +51,10 @@ test('membership, role, ownership, exclusion and app type changes reject the ent
 test('truncation and malformed eligibility never become trusted empty or partial unions', async () => {
   for (const marker of [{has_more: true}, {truncated: true}, {next_cursor: '1'}, {next_page_token: 'next'}])
     await assert.rejects(() => familyLibrary('token', account, sequence([group(), {...list([]), ...marker}])), {code: 'FAMILY_LIST_TRUNCATED'});
-  await assert.rejects(() => familyLibrary('token', account, sequence([group(), list(Array(MAX_APPS).fill(app()))])), {code: 'FAMILY_LIST_TRUNCATED'});
+  // Keep this fixture below the transport byte cap to exercise the list-count
+  // guard itself, which must run before validation of individual app records.
+  const cappedList = list(Array(MAX_APPS).fill({appid: 1}));
+  await assert.rejects(() => familyLibrary('token', account, sequence([group(), cappedList])), {code: 'FAMILY_LIST_TRUNCATED'});
   for (const value of [{exclude_reason: undefined}, {exclude_reason: -1}, {app_type: 'game'}, {appid: 0}, {name: null}])
     await assert.rejects(() => familyLibrary('token', account, sequence([group(), list([{...app(), ...value}])])), {code: 'FAMILY_RESPONSE_INVALID'});
   await assert.rejects(() => familyLibrary('token', account, sequence([group(), list([app(), app()])])), {code: 'FAMILY_RESPONSE_INVALID'});
@@ -59,9 +62,9 @@ test('truncation and malformed eligibility never become trusted empty or partial
 test('family networking failures expose safe codes and explicit disable performs no family requests', async () => {
   const accountId = Number(BigInt(account) - 76561197960265728n);
   const seen = [];
-  const fetcher = async url => {seen.push(url); return {status: 200, headers: {get: () => null}, json: async () => ({response:
+  const fetcher = async url => {seen.push(url); return Response.json({response:
     url.includes('GetAllClientLogonInfo') ? {sessions: [{machine_name: 'desktop', client_instanceid: '1'}]} :
-      {client_info: {machine_name: 'desktop', local_users: [accountId]}, apps: []}})};};
+      {client_info: {machine_name: 'desktop', local_users: [accountId]}, apps: []}});};
   const result = await collectWebSources('private-token', {machine: 'desktop', use_api: false, use_family: false}, account, fetcher);
   assert.equal(result.family, null);
   assert.equal(seen.some(url => url.includes('IFamilyGroupsService')), false);
@@ -71,8 +74,7 @@ test('family networking failures expose safe codes and explicit disable performs
 test('family retry cooldown and exhausted total deadline stop without another request', async () => {
   let calls = 0;
   await assert.rejects(() => familyLibrary('token', account, async () => {
-    calls++; return {status: 429, headers: {get: name => name === 'retry-after' ? '120' : null},
-      body: {cancel: async () => {}}};
+    calls++; return new Response('', {status: 429, headers: {'retry-after': '120'}});
   }), {code: 'HTTP_429'});
   assert.equal(calls, 1);
   calls = 0;

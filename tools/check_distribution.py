@@ -5,8 +5,10 @@ Steam requests occur during the smoke checks; pip, npm and build isolation may
 fetch dependencies. Temporary work stays outside the repository.
 """
 import json
+import fnmatch
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -17,6 +19,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ['steam_collect', 'steam_enrich', 'steam_reclassify', 'steam_review_classification',
           'steam_sync_collections', 'steam_picker', 'classify_games', 'classify_steam_games']
+PRIVATE_PATTERNS = ('*.local.json', 'config_local.json', '.env', '*.audit.json',
+                    '*.snapshot.json', '*.current.json', '*.candidates.json')
+CANARY = b'{"synthetic_private_canary":"distribution-check-only"}\n'
 
 SMOKE = r'''
 import importlib.metadata
@@ -114,11 +119,40 @@ def run(command, **kwargs):
     return result.stdout
 
 
+def check_public_names(names):
+    for name in names:
+        parts = name.replace('\\', '/').lower().split('/')
+        assert not any(part in ('node_modules', '.steam_cache', 'outputs', '.steam_node')
+                       or part.endswith(('.runs', '.failed-runs')) for part in parts), f'Private directory in archive: {name}'
+        assert not any(fnmatch.fnmatchcase(parts[-1], pattern) for pattern in PRIVATE_PATTERNS), f'Private file in archive: {name}'
+
+
+def source_copy(target):
+    """Snapshot public working files, then add synthetic ignored files outside the checkout."""
+    if (ROOT / '.git').exists():
+        names = run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT).split('\0')
+    else:
+        # An extracted sdist has no Git metadata; retain its declared public files.
+        names = (ROOT / 'src/steam_library_toolkit.egg-info/SOURCES.txt').read_text(encoding='utf-8').splitlines()
+    for name in filter(None, names):
+        source = ROOT / name
+        if source.is_file():
+            destination = target / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+    for directory in ('examples', 'tests/fixtures', 'src/steam_library_toolkit/resources/rules',
+                      'src/steam_library_toolkit/resources/schemas'):
+        for name in ('distribution-canary.local.json', 'config_local.json', 'distribution-canary.audit.json'):
+            destination = target / directory / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(CANARY)
+
+
 def package_bytes(path):
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
-        forbidden = ('node_modules/', '.steam_cache/', 'outputs/', 'config_local.json', 'classification_overrides.local.json')
-        assert not any(any(part in name for part in forbidden) for name in names), 'Private data in wheel'
+        check_public_names(names)
+        assert not any(CANARY in archive.read(name) for name in names if not name.endswith('/')), 'Private canary content in wheel'
         assert all(name.startswith(('steam_library_toolkit/', 'steam_library_toolkit-')) for name in names), names
         return {name: archive.read(name) for name in names if name.startswith('steam_library_toolkit/')}
 
@@ -126,14 +160,20 @@ def package_bytes(path):
 def main():
     with tempfile.TemporaryDirectory(prefix='steam-package-') as temporary:
         work = Path(temporary)
+        build_source = work / 'source'
+        source_copy(build_source)
         artifacts = work / 'archives'
-        run([sys.executable, '-m', 'build', '--outdir', artifacts, ROOT])
+        run([sys.executable, '-m', 'build', '--outdir', artifacts, build_source])
         wheel = next(artifacts.glob('*.whl'))
         source = next(artifacts.glob('*.tar.gz'))
         # build's default wheel already comes from the sdist. Independently build
-        # directly from the checkout and compare the actual installed payload.
+        # from a dirty build tree. Source exclusions must also survive leftovers
+        # from an older build, not just freshly generated package data.
+        stale = build_source / 'build/lib/steam_library_toolkit/resources/rules/stale-build.local.json'
+        stale.parent.mkdir(parents=True, exist_ok=True)
+        stale.write_bytes(CANARY)
         direct = work / 'direct'
-        run([sys.executable, '-m', 'build', '--wheel', '--outdir', direct, ROOT])
+        run([sys.executable, '-m', 'build', '--wheel', '--outdir', direct, build_source])
         payload = package_bytes(wheel)
         assert payload == package_bytes(next(direct.glob('*.whl'))), 'sdist/wheel resource drift'
         required = ['resources/web/steam_picker.html', 'resources/rules/CLASSIFICATION_RULES.md',
@@ -142,7 +182,8 @@ def main():
         assert all('steam_library_toolkit/' + name in payload for name in required)
         with tarfile.open(source) as archive:
             names = archive.getnames()
-            assert not any(any(part in name for part in ('node_modules/', '.steam_cache/', '/outputs/', '/config_local.json', '/classification_overrides.local.json')) for name in names)
+            check_public_names(names)
+            assert not any(CANARY in archive.extractfile(member).read() for member in archive.getmembers() if member.isfile()), 'Private canary content in sdist'
             assert all(any(name.endswith('/' + old + '.py') for name in names) for old in LEGACY)
             for public in ('docs/ARCHITECTURE.md', 'tests/test_picker_evidence.cjs', 'examples/config_local.example.json', 'legacy/classify_steam.js'):
                 assert any(name.endswith('/' + public) for name in names), public
@@ -153,6 +194,7 @@ def main():
         python = target / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
         user = work / 'user'
         user.mkdir()
+        run([python, '-m', 'pip', 'install', '--upgrade', 'pip==26.3'], cwd=user, env=environment)
         run([python, '-m', 'pip', 'install', '-r', ROOT / 'requirements-tested.txt'], cwd=user, env=environment)
         run([python, '-m', 'pip', 'install', '--no-deps', wheel], cwd=user, env=environment)
         run([python, '-m', 'steam_library_toolkit', 'node', '--install'], cwd=user, env=environment)
@@ -173,7 +215,7 @@ def main():
         source_env = {**environment, 'PYTHONPATH': os.pathsep.join(dependency_paths)}
         for command in LEGACY:
             run([sys.executable, '-S', ROOT / (command + '.py'), '--help'], cwd=user, env=source_env)
-        print(f'Distribution passed: {len(payload)} package files, sdist parity, installed commands and {len(LEGACY)} source compatibility entries.')
+        print(f'Distribution passed: {len(payload)} package files, private canaries excluded, sdist parity, installed commands and {len(LEGACY)} source compatibility entries.')
     return 0
 
 

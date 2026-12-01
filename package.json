@@ -3,7 +3,8 @@
   "private": true,
   "description": "Collect, audit and organize your Steam library with local browsing and collection-plan exports.",
   "scripts": {
-    "test": "node --test tests/test_steam_client.cjs tests/test_steam_web_sources.cjs tests/test_steam_families.cjs tests/test_picker_evidence.cjs",
+    "test": "node --test tests/test_steam_client.cjs tests/test_steam_web_sources.cjs tests/test_steam_families.cjs tests/test_picker_evidence.cjs tests/test_dependency_contracts.cjs",
+    "audit:dependencies": "npm audit --omit=dev --audit-level=moderate --registry=https://registry.npmjs.org",
     "legacy:classify": "node legacy/classify_steam.js",
     "legacy:sync-leveldb": "node legacy/steam_sync_leveldb.js",
     "legacy:sync-leveldb:dry": "node legacy/steam_sync_leveldb.js --dry-run"
@@ -14,6 +15,12 @@
     "steam-categories": "^1.1.4",
     "steam-session": "^1.9.4",
     "steam-user": "^5.3.0",
-    "undici": "^6.21.3"
+    "undici": "^6.29.1"
+  },
+  "overrides": {
+    "steam-user": {
+      "adm-zip": "0.6.1",
+      "steam-appticket": "2.0.1"
+    }
   }
 }

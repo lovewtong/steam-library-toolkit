@@ -8,8 +8,10 @@ from setuptools.command.build_py import build_py
 
 class BuildPy(build_py):
     def run(self):
-        super().run()
         source = Path(__file__).resolve().parent
+        safety = runpy.run_path(str(source / 'tools/build_safety.py'))
+        safety['prepare_package_build'](source, self.build_lib)
+        super().run()
         resources = Path(self.build_lib) / 'steam_library_toolkit/resources'
         bridge = resources / 'node_bridge'
         bridge.mkdir(parents=True, exist_ok=True)

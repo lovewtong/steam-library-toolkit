@@ -12,6 +12,9 @@ Start with [README](../README.md) or [中文 README](../README.zh.md). Commands 
 Useful references / 常用文档：
 
 - [Architecture / 仓库结构](ARCHITECTURE.md)
+- [Dependency maintenance / 依赖维护](guides/DEPENDENCIES.md)
+- [Contributing / 贡献与评审](../CONTRIBUTING.md) · [Security / 安全报告](../SECURITY.md)
+- [December comprehensive audit / 十二月全流程审核](validation/COMPREHENSIVE_AUDIT_20261202.md)
 - [Layout regression / 结构整理验收](validation/REPOSITORY_LAYOUT.md)
 - [Source package regression / 源码包化验收](validation/SOURCE_PACKAGE.md)
 - [Classification rules / 分类规则](guides/CLASSIFICATION_RULES.md) · [Corrections / 人工校正](guides/CLASSIFICATION_OVERRIDES.md) · [Review queue / 复核清单](guides/CLASSIFICATION_REVIEW_QUEUE.md)

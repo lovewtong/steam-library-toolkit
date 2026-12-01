@@ -113,6 +113,7 @@ class CollectionPlanTests(unittest.TestCase):
     def test_explicit_export_binds_account_run_and_game_only_members(self):
         rows, audit = run_bundle('mixed')
         rows[1]['app_type'] = 'application'
+        audit['summary']['types'] = {'game': 1, 'application': 1}
         mixed = self.root / 'mixed.json'
         publish_run(mixed, rows, audit)
         plan, pointer, before, directory = sync.build_plan(mixed, ACCOUNT)

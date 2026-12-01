@@ -67,7 +67,8 @@ class MetadataFieldsTests(unittest.TestCase):
                    'details': {'genres': [], 'categories': ['完全支持控制器'],
                                'is_controller': False, 'is_multiplayer': False}}
             path.write_text(json.dumps(old), encoding='utf-8')
-            result = {'status': 'success', 'details': parse_fields({'categories': [{'id': 28, 'description': '完全支持控制器'}]})}
+            result = {'status': 'success', 'requested_appid': 1, 'returned_appid': 1, 'identity_state': 'matched',
+                      'details': parse_fields({'categories': [{'id': 28, 'description': '完全支持控制器'}]})}
             with patch('steam_library_toolkit.sources.store.time.time', return_value=1001), \
                     patch('steam_library_toolkit.sources.store.get_store_result', return_value=result) as fetch:
                 self.assertTrue(cached_store_details(1, directory)['is_controller'])

@@ -3,8 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from steam_library_toolkit.storage.lock import collection_lock
-from steam_library_toolkit.storage.runs import resolve_artifact, manifest_path, new_run_metadata, publish_run, check_previous
-from steam_library_toolkit.storage.schema import validate_artifacts
+from steam_library_toolkit.storage.runs import resolve_artifact, manifest_path, new_run_metadata, publish_run, check_previous, read_generation
 from steam_library_toolkit.paths import library_target
 
 
@@ -12,13 +11,15 @@ def reclassify(source, output):
     source, output = library_target(source), library_target(output)
     if source == output:
         raise ValueError('RECLASSIFY_OUTPUT_CONFLICT：请使用独立输出路径')
+    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    validate_publication_paths(output, sources=[source], error_code='RECLASSIFY_OUTPUT_CONFLICT')
     with collection_lock(output, extra_paths=(source,)):
         if not manifest_path(source).exists():
             raise ValueError('RECLASSIFY_SOURCE_INVALID：需要已核验运行指针')
-        path = resolve_artifact(source)
-        rows = json.loads(path.read_text(encoding='utf-8'))
-        audit = json.loads(resolve_artifact(source, 'steam_library.audit.json').read_text(encoding='utf-8'))
-        validate_artifacts(rows, audit)
+        directory, payloads = read_generation(source)
+        path = directory / 'steam_library.json'
+        rows = payloads['steam_library.json']
+        audit = payloads['steam_library.audit.json']
         from steam_library_toolkit.sources.membership import trusted_current_membership
         if (not trusted_current_membership(audit) or audit['status'] == 'suspicious_change'
                 or any(r.get('run_id') != audit['run_id'] for r in rows)):
