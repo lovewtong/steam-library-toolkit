@@ -61,6 +61,11 @@ directory is rejected; use a fresh destination instead. This prevents an older
 build's files from entering the new wheel and its payload hash.
 
 CI retains the three Python 3.12 platform jobs and adds Ubuntu/Python 3.14.
+The required check named `offline (macos-latest)` normally uses a hosted Arm
+runner. During a capacity incident, a maintainer may set the repository Actions
+variable `MACOS_INTEL_RUNNER=true` to run the same tests and wheel installation
+on GitHub's macOS 26 Intel runner. The job logs record the platform and CPU.
+Removing the variable restores the default for subsequent runs.
 Action references are pinned to verified upstream release commits; Dependabot
 opens update proposals for actions, Python and npm. Updates still require
 review and compatibility checks. No workflow changes repository settings or

@@ -18,7 +18,9 @@ jobs:
         include:
           - os: ubuntu-latest
             python: '3.14'
-    runs-on: ${{ matrix.os }}
+    # Keep the required check name stable. During an Arm capacity incident,
+    # a maintainer can select GitHub's standard macOS Intel pool for this lane.
+    runs-on: ${{ matrix.os == 'macos-latest' && vars.MACOS_INTEL_RUNNER == 'true' && 'macos-26-intel' || matrix.os }}
     env:
       PYTHONIOENCODING: utf-8
     steps:
@@ -29,6 +31,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: Record runner platform
+        run: python -c "import platform; print(platform.system(), platform.release(), platform.machine())"
       - run: python -m pip install --upgrade pip==26.3
       - run: python -m pip install -r requirements-tested.txt
       - run: python -m pip install -e . --no-deps
