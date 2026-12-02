@@ -28,10 +28,12 @@ class ClassificationBatch02Tests(unittest.TestCase):
 
     def test_frozen_expectations_baseline_and_field_scope(self):
         self.assertEqual(len({s['appid'] for s in self.samples}), 155)
-        self.assertEqual(len(self.reviewed), 129)
+        self.assertEqual(len(self.reviewed), 132)
+        followup = {s['appid'] for s in self.samples if s.get('followup_reviewed_at') == '2026-12-02'}
+        self.assertEqual(followup, {349040, 998940, 1541840})
         report = evaluate(self.fixture)
         self.assertEqual(report['matched'], 155)
-        self.assertEqual(report['evidence_status'], {'refreshed': 129, 'unavailable': 26})
+        self.assertEqual(report['evidence_status'], {'refreshed': 132, 'unavailable': 23})
         for sample in self.samples:
             with self.subTest(appid=sample['appid']):
                 before = classify_one(sample, self.previous)

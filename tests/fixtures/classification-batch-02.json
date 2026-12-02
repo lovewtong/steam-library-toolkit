@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-10-11",
+  "reviewed_at": "2026-12-02",
   "baseline_commit": "162c7c1ecfd55166638362c5cffbce8d2c009a83",
   "selection": "固定 155 个公开 AppID 的分类编辑样本，不含账号、成员资格和时长；不是全库准确率抽样。",
   "scope": [
@@ -571,14 +571,15 @@
         "sub": "待核对"
       },
       "expected": {
-        "main_category": "其他",
-        "primary": "其他",
-        "sub": "待核对"
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动漫格斗"
       },
-      "action": "retain_pending_evidence",
-      "evidence_status": "unavailable",
-      "reference": "https://store.steampowered.com/api/appdetails?appids=349040&l=english",
-      "note": "公开 API 不可用或缺少足够正文，保留原分类，不借用相似标题的资料。"
+      "action": "add_appid_override",
+      "evidence_status": "refreshed",
+      "reference": "https://www.bandainamcoent.com/games/naruto-shippuden-ultimate-ninja-storm-4",
+      "note": "万代南梦宫将《终极风暴4》PC 标准版列入动作和格斗类，并说明了切换领队和走壁机制。Steam 349040 对应原版。",
+      "followup_reviewed_at": "2026-12-02"
     },
     {
       "appid": 356190,
@@ -1515,14 +1516,15 @@
         "sub": "待核对"
       },
       "expected": {
-        "main_category": "其他",
-        "primary": "其他",
-        "sub": "待核对"
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "真人互动影视"
       },
-      "action": "retain_pending_evidence",
-      "evidence_status": "unavailable",
-      "reference": "https://store.steampowered.com/api/appdetails?appids=998940&l=english",
-      "note": "公开 API 不可用或缺少足够正文，保留原分类，不借用相似标题的资料。"
+      "action": "add_appid_override",
+      "evidence_status": "refreshed",
+      "reference": "https://store.steampowered.com/news/posts/?appids=998940&enddate=1548261214&feed=steam_community_announcements",
+      "note": "New One Studio 在本 AppID 的发售公告中说明，作品以真人实拍、分章推进的互动影视讲述故事。项目将这种玩法归入叙事组。",
+      "followup_reviewed_at": "2026-12-02"
     },
     {
       "appid": 1007390,
@@ -2474,14 +2476,15 @@
         "sub": "待核对"
       },
       "expected": {
-        "main_category": "其他",
-        "primary": "其他",
-        "sub": "待核对"
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "仙侠 MMORPG"
       },
-      "action": "retain_pending_evidence",
-      "evidence_status": "unavailable",
-      "reference": "https://store.steampowered.com/api/appdetails?appids=1541840&l=english",
-      "note": "公开 API 不可用或缺少足够正文，保留原分类，不借用相似标题的资料。"
+      "action": "add_appid_override",
+      "evidence_status": "refreshed",
+      "reference": "https://store.steamchina.com/app/1541840/_/",
+      "note": "蒸汽平台 1541840 的游戏介绍写明海外版、仙家门派、阵营对战与秘境探索；发行方列出的类型包括大型多人在线和角色扮演。",
+      "followup_reviewed_at": "2026-12-02"
     },
     {
       "appid": 1577120,
