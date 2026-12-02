@@ -197,9 +197,23 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
     audit["publication"] = {"kind": "candidates" if candidate else "current_library", "generation": run_id}
     if any(r.get("run_id") != run_id for r in rows):
         raise ValueError("GENERATION_MISMATCH：条目运行编号不一致")
-    from steam_library_toolkit.classification.overrides import load_overrides, validated_rules
+    from steam_library_toolkit.classification.overrides import load_overrides, scoped_rules, validated_rules
     overrides = (load_overrides() if overrides is None else
                  validated_rules({"schema_version": 1, "apps": overrides}))
+    # The source audit brings its scoped rules through enrich/reclassify. A
+    # fresh collection inherits them from the previous generation at this
+    # target. Keep rules for temporarily missing games in the verified audit.
+    if not candidate:
+        scoped = audit.get('browser_rules')
+        if scoped is None and manifest_path(output).is_file():
+            _, current = read_generation(output)
+            previous = current['steam_library.audit.json']
+            if previous['steam_id'] == audit['steam_id'] and trusted_current_membership(previous):
+                scoped = previous.get('browser_rules')
+        if scoped is not None:
+            apps = scoped_rules(scoped, audit['steam_id'])
+            overrides.update(apps)
+            audit['browser_rules'] = {'steam_id': audit['steam_id'], 'apps': apps}
     directory.mkdir(parents=True, exist_ok=False)
     selected = select_for_classification(rows)
     applied = {str(g['appid']): overrides[str(g['appid'])] for g in selected if str(g['appid']) in overrides}

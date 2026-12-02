@@ -54,6 +54,12 @@ def validated_rules(data):
         raise ValueError('CLASSIFICATION_OVERRIDE_INVALID：校正规则格式无效') from None
 
 
+def scoped_rules(scoped, account):
+    if not isinstance(scoped, dict) or not account or scoped.get('steam_id') != account:
+        raise ValueError('ACCOUNT_MISMATCH：网页校正属于另一个账号')
+    return validated_rules({'schema_version': 1, 'apps': scoped.get('apps')})
+
+
 def load_overrides(local_path=None):
     result = read_rules(BUILTIN_RULES_FILE)
     local = Path(local_path) if local_path is not None else ROOT / 'classification_overrides.local.json'

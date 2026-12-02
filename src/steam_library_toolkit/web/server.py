@@ -36,9 +36,11 @@ class PickerLibrary:
                     or any(g["run_id"] != audit.get("run_id") for g in games)):
                 raise ValueError("GENERATION_MISMATCH")
             account = audit.get("steam_id")
+            from steam_library_toolkit.sources.metadata import inherit_field_evidence
+            effective = inherit_field_evidence(rows, audit.get("metadata"))
             indexed = {str(row["appid"]): row for row in rows}
             for game in games:
-                game.update(play_facets(indexed[game["appid"]]))
+                game.update(play_facets(indexed[game["appid"]], effective.get(game["appid"])))
             run = {"run_id": audit["run_id"], "generated_at": audit.get("generated_at"),
                    "status": audit.get("status"), "membership": audit.get("membership"),
                    "account": "***" + account[-4:] if isinstance(account, str) else None,

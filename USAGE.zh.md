@@ -146,7 +146,7 @@ outputs/
 
 开发版页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
 
-要校正已保存的运行，执行 `steam-library picker --serve --input outputs/corrected.json --edit-classification`。点「校正分类」，选择主类并填写依据，预览表格和网页两处变化，确认后会在所选输入路径生成新运行。只要该运行仍是当前运行，「撤回上次校正」就能预览并撤回最近一次网页校正。旧运行会保留，各次实际规则随新运行保存。若想在后续采集时继续采用同一校正，可从该运行的 `classification_overrides.json` 中复制对应 AppID 条目到个人规则。[校正规则示例](docs/guides/CLASSIFICATION_OVERRIDES.md)
+要校正已保存的运行，执行 `steam-library picker --serve --input outputs/corrected.json --edit-classification`。点「校正分类」，选择主类并填写依据，预览表格和网页两处变化，确认后会在所选输入路径生成新运行。只要该运行仍是当前运行，「撤回上次校正」就能预览并撤回最近一次网页校正。旧运行会保留。校正随已核验的源库进入补全与重分类结果，同账号在同一输出目标再次采集时也会沿用。暂时缺席的游戏回来后仍采用原校正。其他账号和独立采集目标各自保存规则。手柄及多人筛选只采用已核验 AppID 的字段观察。[校正规则示例](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
 分类复核清单已在 main 和 v1.1.0 及后续版本中，v1.0.0 不包含此命令：
 

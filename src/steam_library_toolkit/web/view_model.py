@@ -19,7 +19,7 @@ def field_evidence(game):
     return {'fields': result}
 
 
-def play_facets(row):
+def play_facets(row, fields=None):
     evidence = row.get('playtime_evidence')
     play = evidence.get('playtime_forever') if isinstance(evidence, dict) else None
     if not isinstance(play, dict):
@@ -30,9 +30,16 @@ def play_facets(row):
         minutes, state = None, 'unknown'
     elif state not in ('known_zero', 'known_nonzero', 'historical'):
         state = 'unverified'
-    return {'playtime_minutes': minutes, 'playtime_state': state,
-            **{key: row.get(key) if type(row.get(key)) is bool else None
-               for key in ('is_multiplayer', 'is_controller')}}
+    result = {'playtime_minutes': minutes, 'playtime_state': state}
+    for key in ('is_multiplayer', 'is_controller'):
+        proof = fields.get(key) if isinstance(fields, dict) else None
+        known = (isinstance(proof, dict) and proof.get('state') == 'known'
+                 and proof.get('identity_state') == 'matched'
+                 and proof.get('source') in ('store_api', 'store_cache')
+                 and type(proof.get('requested_appid')) is int and type(proof.get('returned_appid')) is int
+                 and proof['requested_appid'] == proof['returned_appid'] == row.get('appid'))
+        result[key] = row.get(key) if known and type(row.get(key)) is bool else None
+    return result
 
 
 def normalized_games(games):

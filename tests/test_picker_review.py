@@ -90,11 +90,48 @@ class PickerReviewTests(unittest.TestCase):
 
     def test_consumers_keep_unknown_zero_historical_and_false_distinct(self):
         self.assertEqual(play_facets({})['playtime_minutes'],None)
-        record = {'playtime_evidence':{'playtime_forever':{'state':'known_zero','value':0}},
+        record = {'appid':1, 'playtime_evidence':{'playtime_forever':{'state':'known_zero','value':0}},
                   'is_controller':False,'is_multiplayer':True}
-        view = play_facets(record)
+        proof = {'state':'known','source':'store_api','identity_state':'matched','returned_appid':1,'requested_appid':1}
+        view = play_facets(record, {'is_controller':proof, 'is_multiplayer':proof})
         self.assertEqual((view['playtime_minutes'],view['playtime_state'],view['is_controller'],view['is_multiplayer']),
                          (0,'known_zero',False,True))
         record['playtime_evidence']['playtime_forever']={'state':'historical','value':90}
         self.assertEqual(play_facets(record)['playtime_state'],'historical')
         self.assertEqual(play_facets({'playtime_minutes':0})['playtime_state'],'unverified')
+        self.assertIsNone(play_facets(record)['is_controller'])
+        self.assertIsNone(play_facets(record, {'is_controller': {**proof,'identity_state':'unverified'}})['is_controller'])
+        self.assertIsNone(play_facets(record, {'is_controller': {**proof,'returned_appid':2}})['is_controller'])
+
+    def test_corrections_follow_verified_library_across_normal_operations(self):
+        from steam_library_toolkit.cli.reclassify import reclassify
+        from steam_library_toolkit.cli.enrich import enrich
+        from unittest.mock import patch
+        change = self.edit()
+        _, preview = self.request('/api/review/preview', change)
+        self.assertEqual(self.request('/api/review/apply', {**change,'preview':preview['preview']})[0], 200)
+        published = self.target.parent / 'rebuilt.json'
+        reclassify(self.target, published)
+        enriched = self.target.parent / 'enriched.json'
+        with patch('steam_library_toolkit.cli.enrich.cached_store_details', return_value=None):
+            enrich(self.target, enriched)
+        publish_run(self.target, *run_bundle('collection-without-game', (2,)))
+        publish_run(self.target, *run_bundle('collected-again'))
+        for target in (published, enriched, self.target):
+            _, payloads = read_generation(target,'classified.json')
+            self.assertEqual(payloads['classified.json'][0]['main_category'], '策略')
+            self.assertEqual(payloads['steam_library.audit.json']['browser_rules']['apps']['1'], change['rule'])
+        self.assertNotIn('browser_rules',read_generation(self.second)[1]['steam_library.audit.json'])
+
+    def test_unknown_retained_store_flags_are_unknown_in_picker(self):
+        from steam_library_toolkit.sources.metadata import inherit_field_evidence
+        rows, audit = run_bundle('retained')
+        for row in rows:
+            row['is_controller'] = False
+        effective = inherit_field_evidence(rows, None)
+        effective['2']['is_controller'] = {'source':'store_cache', 'state':'known', 'identity_state':'matched',
+                                          'requested_appid':2, 'returned_appid':2}
+        audit['metadata'] = {'effective_fields': effective}
+        publish_run(self.target, rows, audit)
+        _, data = self.request('/api/library')
+        self.assertEqual([g['is_controller'] for g in data['games']], [None,False])

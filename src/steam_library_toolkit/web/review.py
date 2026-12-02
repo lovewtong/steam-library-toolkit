@@ -95,9 +95,18 @@ class ClassificationEditor:
                 raise ReviewConflict("请先预览当前校正。")
 
             parent = {"run_id": run_id, "producer": audit.get("producer"), "generated_at": audit.get("generated_at")}
+            scoped = dict((audit.get("browser_rules") or {}).get("apps", {}))
+            prior_scoped = scoped.get(appid)
+            next_scoped = proposed if action == "edit" else change.get("before_scoped")
+            if next_scoped is None:
+                scoped.pop(appid, None)
+            else:
+                scoped[appid] = next_scoped
             audit.update(new_run_metadata(), parent_run=parent, operation="browser_classification_" + action)
             audit.pop("previous_run", None)
-            audit["browser_correction"] = {"appid": appid, "before": previous, "after": proposed}
+            audit["browser_rules"] = {"steam_id": audit["steam_id"], "apps": scoped}
+            audit["browser_correction"] = {"appid": appid, "before": previous, "after": proposed,
+                                           "before_scoped": prior_scoped}
             snapshot = data.get("client.snapshot.json")
             if snapshot is not None:
                 if snapshot.get("run_id") != run_id or snapshot.get("steam_id") != audit["steam_id"]:
