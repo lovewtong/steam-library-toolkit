@@ -60,8 +60,9 @@ record of the scenario. Never commit account configuration, tokens or personal
 library exports.
 
 Before merging, review the diff and the CI results for the exact candidate.
-As checked on 2026-12-02, `main` has no branch protection or rulesets; these
-review steps are a contributor workflow, not GitHub-enforced merge gates.
+The main branch requires a pull request, a branch up to date with main,
+passing checks and resolved review threads. Under the single-maintainer policy,
+the required independent approval count is zero. Force pushes and deletion are blocked.
 Release checks and old acceptance records are linked from the
 [documentation index](docs/README.md). Previous results apply to their recorded
 versions, not automatically to a new candidate.
@@ -92,6 +93,6 @@ Python 3.12，以及 Linux 的 Python 3.14。本地通过不代表远端已运�
 离线通过也不代表认证、家庭共享或权益变化已经实测。真实测试需使用已授权
 账号、独立输出目录，并保留脱敏记录，不提交配置、凭据或个人游戏库数据。
 
-合并前复核具体候选的差异和 CI。2026-12-02 核查时，`main` 尚未配置分支
-保护或 rulesets，因此这些步骤仍需维护者落实，不是 GitHub 的强制门禁。
+合并前复核具体候选的差异和 CI。主分支要求经过 PR、同步最新主线、通过必要检查，
+并解决评审讨论。按单人维护模式，独立批准数为 0。禁止强推和删除主分支。
 发布和验收记录见[文档索引](docs/README.md)；历史结果只适用于其中注明的版本。

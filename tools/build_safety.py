@@ -9,9 +9,15 @@ def prepare_package_build(source, build_lib):
     if not build_lib.is_absolute():
         build_lib = source / build_lib
     target = build_lib / 'steam_library_toolkit'
-    if any(path.is_symlink() or path.is_junction()
-           for path in (target, *target.parents) if path != source and path.is_relative_to(source)):
-        raise ValueError('BUILD_OUTPUT_UNSAFE: use a build directory without symlinks or junctions')
+    # Temporary paths on Windows can use an 8.3 spelling of the source root.
+    # Inspect the lexical components before resolving away links below it.
+    for path in (target, *target.parents):
+        if path.exists() and path.samefile(source):
+            break
+        if path.is_symlink() or path.is_junction():
+            raise ValueError('BUILD_OUTPUT_UNSAFE: use a build directory without symlinks or junctions')
+        if path.exists() and path.resolve() in source.parents:
+            break
     # The normal build tree is disposable. Custom build destinations must be
     # empty: do not recursively remove files outside the project's build root.
     if not target.exists() and not target.is_symlink():

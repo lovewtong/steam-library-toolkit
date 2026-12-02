@@ -8,12 +8,8 @@ local account files and full library/audit exports. Reproduce with synthetic
 data when possible; share only the affected version, platform and sanitized
 error details in public.
 
-As checked on 2026-12-02, this repository has private vulnerability reporting
-disabled and does not list a private security contact. If GitHub's **Report a
-vulnerability** option becomes available on the repository's Security tab, use
-it. Otherwise, open a non-sensitive issue asking the maintainer to establish a
-private reporting channel. Do not include the exploit, account data or payload
-in that request. Wait for the private channel before sending those details.
+Use [GitHub private vulnerability reporting](https://github.com/lovewtong/steam-library-toolkit/security/advisories/new)
+to send sensitive findings directly to the maintainer.
 
 Once a private channel is available, useful details include the affected commit
 or release, prerequisites, minimal reproduction, observed impact and any safe
@@ -38,10 +34,7 @@ supported workflow; the older writeback tools under `legacy/` are outside it.
 token、Cookie、API key、二维码授权数据、本地账号文件，以及完整游戏库和
 审计导出。尽量用虚构数据复现；公开内容只保留版本、系统和脱敏错误信息。
 
-2026-12-02 核查时，仓库未启用私密漏洞报告，也没有公布私密安全联系渠道。
-如果仓库 Security 页面之后出现 **Report a vulnerability**，请使用该入口。
-否则，可先发一个不含敏感内容的 Issue，请维护者提供私密渠道。此时不要附
-漏洞利用步骤、账号数据或攻击载荷，待私密渠道建立后再发送。
+涉及安全问题时，请通过 [GitHub 私密漏洞报告](https://github.com/lovewtong/steam-library-toolkit/security/advisories/new) 联系维护者。
 
 私密报告中请说明受影响的提交或版本、触发前提、最小复现、实际影响和可用的
 临时规避方法。未经许可不要对他人或他人的账号进行测试。凭据一旦泄露，
