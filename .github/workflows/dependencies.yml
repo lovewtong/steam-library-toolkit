@@ -1,9 +1,7 @@
 name: Dependency audit
 on:
   push:
-    paths: ['package.json', 'package-lock.json', 'pyproject.toml', 'requirements*.txt', '.github/workflows/dependencies.yml']
   pull_request:
-    paths: ['package.json', 'package-lock.json', 'pyproject.toml', 'requirements*.txt', '.github/workflows/dependencies.yml']
   schedule:
     - cron: '17 5 * * 1'
   workflow_dispatch:

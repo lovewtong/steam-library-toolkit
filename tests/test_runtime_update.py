@@ -12,7 +12,7 @@ class RuntimeUpdateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.runtime = self.root / 'runtime'
         prepare(self.runtime)
         (self.runtime / 'node_modules').mkdir()
