@@ -2,8 +2,10 @@
 
 Use `npm ci` for the checked-in lockfile, `npm test` for the offline contracts,
 and `npm run audit:dependencies` for the current npm advisory database. The
-dependency workflow checks Node and resolved Python requirements on dependency
-changes, every push and pull request, and weekly. Moderate and higher npm findings, any Python findings, or
+dependency workflow checks Node and resolved Python requirements on every pull
+request, on main, on release branches and version tags, and weekly. Ordinary
+feature branches use the pull request checks to avoid reserving two hosted
+runners for the same change. Moderate and higher npm findings, any Python findings, or
 an incomplete Python dependency collection fail their jobs. There are no
 exceptions. A failed registry request is not a successful audit.
 

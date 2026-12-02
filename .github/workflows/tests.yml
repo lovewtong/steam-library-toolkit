@@ -1,5 +1,9 @@
 name: Offline contracts
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main, 'release/**']
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
