@@ -126,6 +126,8 @@ def build_review(source):
 
 def export_review(output, report, pointer, before, directory):
     output = Path(output).resolve()
+    from steam_library_toolkit.storage.output_paths import validate_output_paths
+    validate_output_paths([output], sources=[pointer], error_code='REVIEW_OUTPUT_CONFLICT')
     library = pointer.with_name(pointer.name.removesuffix('.current.json') + '.json')
     if (output.exists() or output == library or output in RESERVED_OUTPUTS or output.name.endswith('.current.json')
             or output.is_relative_to(directory.parent)):

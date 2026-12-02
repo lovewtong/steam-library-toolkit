@@ -318,6 +318,19 @@ def main():
         parser.error("库、快照与审计输出路径必须不同")
     if any(path.name.endswith(".current.json") for path in paths):
         parser.error(".current.json 是运行指针保留路径，不能用作兼容输出")
+    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    from steam_library_toolkit.paths import library_target
+    protected_inputs = [args.apps_file] if args.apps_file else []
+    if args.history_from and library_target(args.history_from) != library_target(args.output):
+        protected_inputs.append(args.history_from)
+    try:
+        validate_publication_paths(args.output, audit_export=audit_path,
+                                   snapshot_export=args.snapshot_out, sources=protected_inputs)
+        if not args.allow_candidates:
+            validate_publication_paths(args.output.with_suffix('.candidates.json'),
+                                       snapshot_export=args.snapshot_out, sources=protected_inputs)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     try:
         from steam_library_toolkit.storage.lock import collection_lock
         with collection_lock(args.output, paths):

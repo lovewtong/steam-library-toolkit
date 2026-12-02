@@ -1,7 +1,6 @@
 """Account-scoped first observations; dates describe available history, not purchases."""
 from copy import deepcopy
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 from steam_library_toolkit.sources.membership import trusted_current_membership
 
@@ -16,7 +15,7 @@ def utc_timestamp(value):
         if parsed.tzinfo is None:
             return None
         return parsed.astimezone(timezone.utc).isoformat()
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
@@ -39,7 +38,7 @@ def trusted_client(audit):
 
 def attach_first_seen(output, rows, audit, *, history_from=None):
     """Called by collection under its output lock; the ledger commits with the run."""
-    from steam_library_toolkit.storage.runs import manifest_path, resolve_artifact
+    from steam_library_toolkit.storage.runs import manifest_path, read_generation
     from steam_library_toolkit.sources.reconcile import AccountMismatchError
     account = audit.get('steam_id')
     ledger = {}
@@ -53,8 +52,8 @@ def attach_first_seen(output, rows, audit, *, history_from=None):
                 raise ValueError('OBSERVATION_HISTORY_INVALID：历史来源必须有已核验运行指针')
             continue
         before = pointer.read_bytes()
-        path = resolve_artifact(pointer)
-        previous = json.loads((path.parent / 'steam_library.audit.json').read_bytes())
+        _, payloads = read_generation(pointer)
+        previous = payloads['steam_library.audit.json']
         if previous.get('steam_id') != account:
             raise AccountMismatchError('ACCOUNT_MISMATCH：观察历史属于其他账号')
         if not trusted_client(previous):
@@ -64,7 +63,7 @@ def attach_first_seen(output, rows, audit, *, history_from=None):
         history = previous.get('observation_history', {})
         if not isinstance(history, dict):
             raise ValueError('OBSERVATION_HISTORY_INVALID：观察历史无效')
-        old_rows = json.loads(path.read_bytes())
+        old_rows = payloads['steam_library.json']
         entries = deepcopy(history.get('apps', {}))
         if not isinstance(entries, dict):
             raise ValueError('OBSERVATION_HISTORY_INVALID：观察历史无效')

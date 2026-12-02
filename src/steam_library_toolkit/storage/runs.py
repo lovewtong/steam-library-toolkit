@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import uuid
 import platform
+import re
 
 from steam_library_toolkit.sources.reconcile import AccountMismatchError, atomic_json, select_for_classification, utc_now
 from steam_library_toolkit.sources.membership import trusted_current_membership
@@ -87,7 +88,42 @@ def resolve_artifact(output, artifact="steam_library.json"):
     return target
 
 
+def read_generation(output, *artifacts):
+    """Read hash-bound payloads and their account/run identity from one pointer."""
+    output = Path(output)
+    pointer = output if output.name.endswith('.current.json') else manifest_path(output)
+    before = pointer.read_bytes()
+    manifest = json.loads(before)
+    directory = resolve_artifact(pointer).parent
+    payloads = {}
+    for name in dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts)):
+        if (not isinstance(name, str) or Path(name).name != name
+                or name not in manifest.get('files', {})):
+            raise ValueError('GENERATION_INVALID：读取产物未绑定到运行清单')
+        raw = (directory / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != manifest['files'][name]:
+            raise ValueError('GENERATION_MISMATCH：读取期间产物发生变化')
+        payloads[name] = json.loads(raw)
+    rows, audit = payloads['steam_library.json'], payloads['steam_library.audit.json']
+    from steam_library_toolkit.storage.schema import validate_artifacts
+    validate_artifacts(rows, audit)
+    if (audit['run_id'] != manifest['run_id'] or directory.name != manifest['run_id']
+            or any(row['run_id'] != audit['run_id'] for row in rows)):
+        raise ValueError('GENERATION_MISMATCH：库、审计和指针不属于同一运行')
+    if audit['steam_id'] != manifest.get('steam_id'):
+        raise ValueError('ACCOUNT_MISMATCH：运行指针与审计账号不同')
+    if audit['status'] != manifest.get('library_status'):
+        raise ValueError('GENERATION_MISMATCH：运行状态不一致')
+    if pointer.read_bytes() != before:
+        raise ValueError('GENERATION_MISMATCH：读取期间当前运行发生变化，请重试')
+    return directory, payloads
+
+
 def load_library(output):
+    output = Path(output)
+    pointer = output if output.name.endswith('.current.json') else manifest_path(output)
+    if pointer.exists():
+        return read_generation(output)[1]['steam_library.json']
     path = resolve_artifact(output)
     rows = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(rows, list):
@@ -143,9 +179,16 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
     candidate = not trusted_current_membership(audit)
     if candidate and not allow_candidates:
         output = output.with_suffix(".candidates.json")
+    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    validate_publication_paths(output, audit_export=audit_export if not candidate else None,
+                               snapshot_export=snapshot_export)
     run_id = audit["run_id"]
+    if (not isinstance(run_id, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', run_id) is None
+            or run_id.endswith('.')):
+        raise ValueError('GENERATION_INVALID：运行编号必须是安全的单个目录名')
     directory = output.parent / ("." + output.stem + ".runs") / run_id
-    directory.mkdir(parents=True, exist_ok=False)
+    if not directory.resolve().is_relative_to(output.parent.resolve()):
+        raise ValueError('GENERATION_INVALID：运行目录越界')
     snapshot = audit.pop("snapshot", None)
     from steam_library_toolkit.storage.schema import validate_artifacts
     validate_artifacts(rows, audit, snapshot)
@@ -154,6 +197,7 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
     audit["publication"] = {"kind": "candidates" if candidate else "current_library", "generation": run_id}
     if any(r.get("run_id") != run_id for r in rows):
         raise ValueError("GENERATION_MISMATCH：条目运行编号不一致")
+    directory.mkdir(parents=True, exist_ok=False)
     selected = select_for_classification(rows)
     from steam_library_toolkit.classification.overrides import load_overrides
     overrides = load_overrides()

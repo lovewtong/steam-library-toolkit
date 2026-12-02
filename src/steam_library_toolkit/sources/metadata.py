@@ -109,9 +109,68 @@ def coverage(rows):
     return result
 
 
+def _unknown_evidence():
+    return {'state': 'unknown', 'source': 'unknown', 'fetched_at': None, 'read_at': None,
+            'identity_state': 'unverified', 'reason': 'prior_observation_unavailable'}
+
+
+def _field_evidence(state, observation):
+    return {'state': state, 'source': observation.get('source', 'unknown'),
+            'fetched_at': observation.get('fetched_at'), 'read_at': observation.get('read_at'),
+            'requested_appid': observation.get('requested_appid'),
+            'returned_appid': observation.get('returned_appid'),
+            'identity_state': observation.get('identity_state', 'unverified')}
+
+
+def _state_matches_value(state, value):
+    return (state == 'known' and type(value) is bool
+            or state == 'empty' and value == []
+            or state == 'present' and isinstance(value, list) and bool(value))
+
+
+def inherit_field_evidence(rows, previous_metadata):
+    """Carry effective evidence, recovering explicit legacy updates without inventing dates."""
+    previous_metadata = previous_metadata if isinstance(previous_metadata, dict) else {}
+    effective = previous_metadata.get('effective_fields', {})
+    attempts = previous_metadata.get('apps', {})
+    result = {}
+    for row in rows:
+        appid = str(row['appid'])
+        prior = effective.get(appid, {}) if isinstance(effective, dict) else {}
+        attempt = attempts.get(appid, {}) if isinstance(attempts, dict) else {}
+        attempt = attempt if isinstance(attempt, dict) else {}
+        applied = attempt.get('applied_fields', [])
+        applied = applied if isinstance(applied, list) else []
+        states = attempt.get('fields', {})
+        states = states if isinstance(states, dict) else {}
+        manufacturers = row.get('manufacturer_evidence', {})
+        manufacturers = manufacturers if isinstance(manufacturers, dict) else {}
+        fields = {}
+        for key in FIELDS:
+            fields[key] = _unknown_evidence()
+            candidate = prior.get(key) if isinstance(prior, dict) else None
+            if isinstance(candidate, dict) and (_state_matches_value(candidate.get('state'), row.get(key))
+                                               or candidate.get('state') == 'unknown'):
+                fields[key] = deepcopy(candidate)
+                continue
+            # Older bundles recorded the latest attempt, not a cumulative field history.
+            if key in applied:
+                state = states.get(key)
+                if _state_matches_value(state, row.get(key)):
+                    fields[key] = _field_evidence(state, attempt)
+                    continue
+            # Manufacturer fields already carried their own durable row-level observations.
+            manufacturer = manufacturers.get(key)
+            if isinstance(manufacturer, dict) and _state_matches_value(manufacturer.get('state'), row.get(key)):
+                fields[key] = _field_evidence(manufacturer['state'], manufacturer)
+        result[appid] = fields
+    return result
+
+
 def apply_observation(row, details, stats, observation, metadata):
     state = next((s for s in ('success', 'not_found', 'access_denied', 'rate_limited',
-                              'parse_error', 'transient_error', 'deferred') if stats.get(s)), 'unavailable')
+                              'parse_error', 'transient_error', 'deferred', 'identity_missing',
+                              'identity_invalid', 'identity_mismatch') if stats.get(s)), 'unavailable')
     applied = merge_fields(row, details) if details is not None else []
     states = details.get('field_states', {}) if details is not None else {}
     source = observation.get('source', 'store_cache')
@@ -121,6 +180,11 @@ def apply_observation(row, details, stats, observation, metadata):
     entry['field_actions'] = {key: {'action': 'updated' if key in applied else 'retained',
         'reason': 'observed' if key in applied else states.get(key, state)} for key in FIELDS}
     metadata.setdefault('apps', {})[str(row['appid'])] = entry
+    effective = metadata.setdefault('effective_fields', {}).setdefault(
+        str(row['appid']), {key: _unknown_evidence() for key in FIELDS})
+    for key in applied:
+        effective[key] = _field_evidence(states.get(key, 'known' if type(row[key]) is bool
+                                                   else 'present' if row[key] else 'empty'), observation)
     for key, value in stats.items():
         metadata[key] = metadata.get(key, 0) + value
     if applied:

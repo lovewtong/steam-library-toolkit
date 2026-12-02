@@ -123,7 +123,8 @@ class AuditFixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'apps.txt'
             source.write_text('1 Example\n', encoding='utf-8')
-            result = {'status': 'success', 'details': {'app_type': 'game', **parse_fields({})}}
+            result = {'status': 'success', 'requested_appid': 1, 'returned_appid': 1, 'identity_state': 'matched',
+                      'details': {'app_type': 'game', **parse_fields({})}}
             with patch('steam_library_toolkit.sources.store.get_store_result', return_value=result) as fetch:
                 for expected in ('store_api', 'store_cache'):
                     audit = {}
@@ -149,7 +150,9 @@ class AuditFixTests(unittest.TestCase):
             states = []
             for index, data in enumerate(({}, {'genres': []})):
                 audit = {}
-                with patch('steam_library_toolkit.sources.store.get_store_result', return_value={'status': 'success', 'details': parse_fields(data)}):
+                with patch('steam_library_toolkit.sources.store.get_store_result', return_value={
+                        'status': 'success', 'requested_appid': 1, 'returned_appid': 1,
+                        'identity_state': 'matched', 'details': parse_fields(data)}):
                     rows = collect(apps_file=source, use_api=False, use_client=False, audit=audit,
                                    cache_dir=Path(directory) / str(index))
                 target = Path(directory) / f'library{index}.json'
@@ -192,14 +195,16 @@ class AuditFixTests(unittest.TestCase):
     def test_cache_observation_time_and_read_time_remain_distinct(self):
         with tempfile.TemporaryDirectory() as directory:
             observation = {}
-            result = {'status': 'success', 'details': parse_fields({})}
+            result = {'status': 'success', 'requested_appid': 1, 'returned_appid': 1, 'identity_state': 'matched',
+                      'details': parse_fields({})}
             with patch('steam_library_toolkit.sources.store.get_store_result', return_value=result), patch('steam_library_toolkit.sources.store.time.time', return_value=100):
                 cached_store_details(1, directory)
             with patch('steam_library_toolkit.sources.store.get_store_result', side_effect=AssertionError('cache expected')), \
                     patch('steam_library_toolkit.sources.store.time.time', return_value=200):
                 stats = {}
                 details = cached_store_details(1, directory, audit_meta=stats, observation=observation)
-            self.assertEqual(observation, {'source': 'store_cache', 'fetched_at': 100, 'read_at': 200})
+            self.assertEqual(observation, {'source': 'store_cache', 'fetched_at': 100, 'read_at': 200,
+                                          'requested_appid': 1, 'returned_appid': 1, 'identity_state': 'matched'})
             row, audit = {'appid': 1}, {}
             apply_observation(row, details, stats, observation, audit)
             self.assertNotIn('provenance', row)

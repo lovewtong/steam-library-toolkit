@@ -58,7 +58,8 @@ class ManufacturerTests(unittest.TestCase):
             path = Path(d) / '1.json'
             path.write_text(json.dumps({'schema_version': 5, 'fetched_at': 1000,
                                        'status': 'success', 'details': parse_fields({})}))
-            response = {'status': 'success', 'details': parse_fields({'developers': ['Studio'], 'publishers': []})}
+            response = {'status': 'success', 'requested_appid': 1, 'returned_appid': 1, 'identity_state': 'matched',
+                        'details': parse_fields({'developers': ['Studio'], 'publishers': []})}
             with patch('steam_library_toolkit.sources.store.time.time', return_value=1001), patch('steam_library_toolkit.sources.store.get_store_result', return_value=response) as fetch:
                 direct, warm = {}, {}
                 details = cached_store_details(1, d, observation=direct)
@@ -68,7 +69,7 @@ class ManufacturerTests(unittest.TestCase):
             self.assertEqual(direct['source'], 'store_api')
             self.assertEqual(warm['source'], 'store_cache')
             self.assertEqual(direct['fetched_at'], warm['fetched_at'])
-            self.assertEqual(json.loads(path.read_text())['schema_version'], 6)
+            self.assertEqual(json.loads(path.read_text())['schema_version'], 7)
 
     def test_manufacturer_only_override_leaves_genre_and_raw_fields_unchanged(self):
         with tempfile.TemporaryDirectory() as d:

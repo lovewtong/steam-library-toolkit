@@ -32,6 +32,9 @@ build/
 dist/
 *.egg-info/
 .steam_node/
+.*.runtime-stage-*/
+.*.runtime-backup-*/
+.*.runtime-install.lock
 venv/
 .env
 

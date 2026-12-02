@@ -145,8 +145,16 @@ def playtime_str(minutes: int, available=True, state=None) -> str:
     return f"{h}h"
 
 
+def spreadsheet_text(value):
+    """Quote formula-like text for spreadsheet import, without changing source values."""
+    if isinstance(value, str) and (value.startswith(('\t', '\r', '\n'))
+                                  or value.lstrip().startswith(('=', '+', '-', '@'))):
+        return "'" + value
+    return value
+
+
 def write_csv(classified: list[dict], path: Path) -> None:
-    """输出 CSV 表格。"""
+    """输出 CSV 表格；公式前缀仅在 CSV 文本单元格中加单引号。"""
     rows = []
     rows.append(["appid", "name", "playtime", "last_played", "main_category", "tags", "multiplayer", "controller", "run_id", "playtime_minutes", "playtime_status",
                  "last_played_at", "last_played_status", "last_played_source", "last_played_observed_at",
@@ -167,14 +175,17 @@ def write_csv(classified: list[dict], path: Path) -> None:
                      r.get('first_seen_at'), r.get('first_seen_status', 'unknown'), r.get('first_seen_source'),
                      r.get('ownership', 'unknown'), r.get('membership_source')])
     with path.open("w", encoding="utf-8-sig", newline="") as stream:
-        csv.writer(stream).writerows(rows)
+        csv.writer(stream).writerows([spreadsheet_text(value) for value in row] for row in rows)
 
 
 def write_md_table(classified: list[dict], path: Path, run_id=None) -> None:
     """输出 Markdown 表格。"""
+    from steam_library_toolkit.classification.text import markdown_text
+    from html import escape
+    marker = str(run_id or (classified[0].get('run_id') if classified else None) or 'legacy')
     lines = [
         "# 游戏库分类结果",
-        "<!-- run_id: " + (run_id or (classified[0].get("run_id") if classified else None) or "legacy") + " -->",
+        "<!-- run_id: " + escape(marker).replace('\r', ' ').replace('\n', ' ') + " -->",
         "",
         "基于 `steam_library.json` 自动分类，主分类 + 多标签。维护规则见 `docs/guides/CLASSIFICATION_RULES.md`。",
         "",
@@ -186,17 +197,18 @@ def write_md_table(classified: list[dict], path: Path, run_id=None) -> None:
         tags_str = "、".join(r["tags"]) if r["tags"] else "-"
         multi = "是" if r.get("is_multiplayer") else ("否" if r.get("is_multiplayer") is False else "-")
         ctrl = "是" if r.get("is_controller") else ("否" if r.get("is_controller") is False else "-")
-        name_esc = (r["name"] or "").replace("|", "\\|")
-        time_evidence = [str(r.get(k) or '-').replace('|', '\\|').replace('\n', ' ') for k in
+        time_evidence = [r.get(k) or '-' for k in
                          ('last_played_status', 'last_played_source', 'last_played_observed_at')]
-        from html import escape
-        manufacturer_text = [escape('未知' if r.get(k) is None else '、'.join(r[k]) if r[k] else '明确未列出')
-                             .replace('|', '&#124;').replace('\n', ' ').replace('\r', ' ')
+        manufacturer_text = ['未知' if r.get(k) is None else '、'.join(r[k]) if r[k] else '明确未列出'
                              for k in ('developers', 'publishers')]
-        observation = [escape(str(r.get('first_seen_at') or '未知')), escape(str(r.get('first_seen_status', 'unknown')))]
+        observation = [r.get('first_seen_at') or '未知', r.get('first_seen_status', 'unknown')]
         membership = [{'account_license': '本账号许可', 'shared': '家庭共享'}.get(r.get('ownership'), '未知'),
                       {'client_library': '客户端清单', 'family_library': '家庭库清单'}.get(r.get('membership_source'), '未核验')]
-        lines.append(f"| {name_esc} | {r['appid']} | {playtime_str(r['playtime_minutes'], r.get('playtime_available', True), r.get('playtime_state'))} | {last} | {r['main_category']} | {tags_str} | {multi} | {ctrl} | " + ' | '.join(time_evidence + manufacturer_text + observation + membership) + ' |')
+        cells = [r['name'] or '', r['appid'],
+                 playtime_str(r['playtime_minutes'], r.get('playtime_available', True), r.get('playtime_state')),
+                 last, r['main_category'], tags_str, multi, ctrl, *time_evidence,
+                 *manufacturer_text, *observation, *membership]
+        lines.append('| ' + ' | '.join(markdown_text(value) for value in cells) + ' |')
     lines.extend(["", f"共 {len(classified)} 条分类记录。", ""])
     path.write_text("\n".join(lines), encoding="utf-8")
 

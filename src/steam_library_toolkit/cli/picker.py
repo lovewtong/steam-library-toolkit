@@ -9,7 +9,7 @@ import webbrowser
 import subprocess
 import sys
 import os
-from steam_library_toolkit.paths import ROOT
+from steam_library_toolkit.paths import ROOT, OUTPUT_FILE
 
 CLASSIFIED_FILE = "steam_library_classified.json"
 STEAM_URL_PREFIX = "steam://rungameid/"
@@ -47,7 +47,7 @@ def main():
     parser.add_argument("--primary", "-p", type=str, help="核心玩法关键词，如：射击、策略、角色扮演")
     parser.add_argument("--sub", "-s", type=str, help="细分流派关键词，如：肉鸽、类魂、塔防")
     parser.add_argument("--vibe", "-v", type=str, help="氛围关键词，如：解压、黑暗、赛博朋克")
-    parser.add_argument("--intensity", "-i", type=str, choices=["低", "中", "高"], help="游玩强度")
+    parser.add_argument("--intensity", "-i", type=str, choices=["低", "中", "高", "未知"], help="游玩强度")
     parser.add_argument("--name", "-n", type=str, help="游戏名称包含")
     from steam_library_toolkit.sources.observation import year_option
     parser.add_argument('--first-seen-year', type=year_option, help='首次观察年份（UTC），或 unknown')
@@ -65,8 +65,12 @@ def main():
     if not 0 <= args.port <= 65535:
         parser.error("--port 必须在 0..65535 范围内")
     try:
-        games = load_classified(args.input, args.allow_candidates)
-    except (OSError, ValueError, KeyError, TypeError):
+        from steam_library_toolkit.web.server import PickerLibrary
+        data = PickerLibrary(args.input, args.allow_candidates).read()
+        games = data["games"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        if isinstance(exc, ValueError) and str(exc).startswith('CLASSIFICATION_INPUT_INVALID：'):
+            parser.exit(1, f'无法读取游戏库：{exc}\n')
         parser.exit(1, "无法读取游戏库：请检查采集结果、运行校验和 --input；候选库需 --allow-candidates。\n")
     filtered = filter_games(
         games,
@@ -80,12 +84,28 @@ def main():
     )
 
     if args.export_collections:
+        from steam_library_toolkit.classification.text import markdown_text
         # 按 强度 / 核心玩法 / 细分 / 氛围 分组，生成 MD 清单
-        out_path = str(ROOT / "steam_collections_guide.md")
+        out_path = ROOT / "steam_collections_guide.md"
+        filters = {key: value for key, value in {
+            'primary': args.primary, 'sub': args.sub, 'vibe': args.vibe,
+            'intensity': args.intensity, 'name': args.name,
+            'first_seen_year': args.first_seen_year, 'first_seen_month': args.first_seen_month,
+        }.items() if value is not None}
+        run = data['run']
         lines = [
             "# Steam 收藏清单（按分类对照添加）",
             "",
             "在 Steam 客户端：**视图 → 收藏 → 创建新收藏**，按下面分组建同名收藏，再根据下列游戏名在库中搜索并「添加到收藏」。",
+            "",
+            f"本次筛选共 {len(filtered)} 款游戏。以下来源和筛选条件对应同一次读取：",
+            "",
+            "```json",
+            json.dumps({'run_id': run.get('run_id'), 'status': run.get('status'),
+                        'membership': run.get('membership'), 'observed_at': run.get('generated_at'),
+                        'filters': filters, 'selected_appids': sorted(int(g['appid']) for g in filtered)},
+                       ensure_ascii=False, indent=2),
+            "```",
             "",
             "---",
             "",
@@ -95,9 +115,10 @@ def main():
         by_primary = defaultdict(list)
         by_sub = defaultdict(list)
         by_vibe = defaultdict(list)
-        for g in games:
+        for g in filtered:
             a = g.get("analysis") or {}
-            name = g.get("name") or ""
+            name = markdown_text(g.get("name") or "")
+            name = f"{name}（AppID: {g['appid']}）"
             by_intensity[a.get("intensity") or "未分类"].append(name)
             by_primary[a.get("primary") or "未分类"].append(name)
             by_sub[a.get("sub") or "未分类"].append(name)
@@ -107,17 +128,27 @@ def main():
             lines.append(f"## {title}")
             lines.append("")
             for key in sorted(d.keys(), key=lambda x: (-len(d[x]), x)):
-                lines.append(f"### 收藏名：{key}")
+                lines.append(f"### 收藏名：{markdown_text(key)}")
                 lines.append("")
                 for n in sorted(d[key]):
                     lines.append(f"- {n}")
                 lines.append("")
-        section("按强度", by_intensity)
-        section("按核心玩法", by_primary)
-        section("按细分流派", by_sub)
-        section("按氛围", by_vibe)
-        with open(out_path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines))
+        if filtered:
+            section("按强度", by_intensity)
+            section("按核心玩法", by_primary)
+            section("按细分流派", by_sub)
+            section("按氛围", by_vibe)
+        else:
+            lines.append("没有匹配的游戏；本清单没有待添加条目。")
+        try:
+            from steam_library_toolkit.storage.output_paths import validate_output_paths
+            sources = [args.input or OUTPUT_FILE]
+            if args.input is None:
+                sources.append(ROOT / CLASSIFIED_FILE)  # The legacy fallback is also an input.
+            validate_output_paths([out_path], sources=sources)
+            out_path.write_text("\n".join(lines) + '\n', encoding="utf-8")
+        except (OSError, ValueError):
+            parser.exit(1, "收藏清单导出失败：请检查输出路径和写入权限，勿覆盖源运行。\n")
         print(f"已导出收藏清单：{out_path}")
         return
 
@@ -153,9 +184,10 @@ def main():
             if sys.platform == "win32":
                 os.startfile(url)
             else:
-                webbrowser.open(url)
+                if not webbrowser.open(url):
+                    raise OSError('没有可用的 Steam 链接处理程序')
         except Exception as e:
-            print("打开失败:", e, "可手动在浏览器或 Steam 中打开:", url)
+            parser.exit(1, f"打开失败: {e}；可手动在浏览器或 Steam 中打开: {url}\n")
         return
 
     # 列出结果

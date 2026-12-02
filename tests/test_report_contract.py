@@ -130,11 +130,11 @@ class ReportContractTests(unittest.TestCase):
         response = Mock(status_code=200)
         with patch('steam_library_toolkit.sources.http.request_once', return_value=response):
             for data in ({}, {'categories': None}, {'categories': 'bad'}, {'categories': [{}]}):
-                response.json.return_value = {'1': {'success': True, 'data': data}}
+                response.json.return_value = {'1': {'success': True, 'data': {'steam_appid': 1, **data}}}
                 details = steam_collect.get_store_details(1)
                 self.assertIsNone(details['is_multiplayer'])
                 self.assertIsNone(details['is_controller'])
-            response.json.return_value = {'1': {'success': True, 'data': {'categories': []}}}
+            response.json.return_value = {'1': {'success': True, 'data': {'steam_appid': 1, 'categories': []}}}
             self.assertFalse(steam_collect.get_store_details(1)['is_controller'])
 
     def test_rules_and_label_normalization(self):

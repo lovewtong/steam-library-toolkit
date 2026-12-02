@@ -39,3 +39,13 @@
 - 总时长优先使用 Web API，其次为独立客户端时长来源，历史快照仅作历史证据。未知、明确 0 分钟、正时长和历史值分别显示，不把缺失时长当作 0；最近游玩来自 `rtime_last_played`（若有）。多人/手柄由商店数据推断，`--no-store` 采集可能缺少这些元数据。字段来源与冲突详情见采集审计和 `playtime_evidence`。
 
 CSV 新增数值列 `playtime_minutes`（未知为空）及 `playtime_status`（unknown/known/historical），原 `playtime` 继续用于人读。`--include-type game, demo` 与 `game,demo` 等价。Action 不再直接代表射击，Indie 不再直接代表休闲；KNOWN 标签在生成时去除首尾空格。
+
+CSV 面向表格软件导入：文本单元格去除前导空白后若以 `=`、`+`、`-` 或 `@` 开头，或原文以制表符/换行符开头，导出时会在原文前加单引号，避免作为公式解释。普通文本与数值列保持不变；原始库和分类 JSON 不改名。脚本需要精确原文时应读取 JSON，不要从 CSV 反推名称。
+
+`steam-library picker --export-collections` 的 Markdown 收藏清单使用与 `--list` 相同的筛选结果，包含筛选条件、运行编号、成员观察时间及所选 AppID。空结果会导出明确的空清单，不退回整个库；`--intensity 未知` 可筛选尚未确定强度的游戏。
+
+Markdown 表格和收藏清单把游戏名称、厂商、标签与分组标题作为普通文本输出：换行合并为空格，HTML 和 Markdown 标记转义，避免名称拆散表格或变成链接、图片。库与分类 JSON 保留原文。
+
+旧格式库在分类和浏览前共用字段检查：AppID 必须唯一且有效；名称若存在必须是字符串；genres/categories 可缺失、为 null 或字符串数组。缺失的可选字段和未知时长仍可读取；格式错误会返回 `CLASSIFICATION_INPUT_INVALID`，不生成部分分类结果。
+
+`steam-library picker --open` 在系统拒绝启动或找不到链接处理程序时返回非零退出码。退出码 0 表示链接已交给系统处理，实际能否启动仍由 Steam 判断。

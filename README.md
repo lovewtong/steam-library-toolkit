@@ -154,6 +154,7 @@ Please include the command you ran, the expected result and the error message wh
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py"
 npm test
+npm run audit:dependencies
 .\.venv\Scripts\python.exe tools/check_secrets.py
 .\.venv\Scripts\python.exe tools/check_docs.py
 .\.venv\Scripts\python.exe -m pip install build==1.6.1
@@ -161,7 +162,9 @@ npm test
 git diff --check
 ```
 
-Keep the English and Chinese README and usage guides in sync when changing commands or behavior.
+Keep the English and Chinese README and usage guides in sync when changing commands or behavior. See [contribution guidelines](CONTRIBUTING.md) for the review and release workflow and [security reporting](SECURITY.md) for sensitive findings.
+
+Dependency auditing queries public advisory services. See [dependency maintenance](docs/guides/DEPENDENCIES.md) for Python auditing, SDK overrides and compatibility checks. The [December audit](docs/validation/COMPREHENSIVE_AUDIT_20261202.md) records the current development changes and remaining acceptance work; these changes are not part of the published v1.3.0 artifacts.
 
 The eight root Python commands remain compatibility entries. Implementation lives in `src/steam_library_toolkit/`; its `resources/` contains the browser page, schemas, built-in rules and Node bridge. Examples are in `examples/`, developer scripts in `tools/`, and retired experiments in `legacy/`. See [repository layout](docs/ARCHITECTURE.md).
 

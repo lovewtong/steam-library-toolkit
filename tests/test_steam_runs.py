@@ -117,6 +117,7 @@ class GenerationTests(unittest.TestCase):
         from types import SimpleNamespace
         rows, audit = bundle("types")
         rows[1]["app_type"] = "demo"
+        audit["summary"]["types"] = {"game": 1, "demo": 1}
         publish_run(self.output, rows, audit)
         args = SimpleNamespace(input=self.output, allow_candidates=False, include_type="demo")
         self.assertEqual([r["appid"] for r in load_selected(args)[1]], [20])

@@ -154,6 +154,7 @@ $steamAccount = 'YOUR_STEAMID64'
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py"
 npm test
+npm run audit:dependencies
 .\.venv\Scripts\python.exe tools/check_secrets.py
 .\.venv\Scripts\python.exe tools/check_docs.py
 .\.venv\Scripts\python.exe -m pip install build==1.6.1
@@ -161,7 +162,9 @@ npm test
 git diff --check
 ```
 
-修改命令或功能时，请同步中英文 README 和使用说明。
+修改命令或功能时，请同步中英文 README 和使用说明。评审和发布流程见[贡献指南](CONTRIBUTING.md)，敏感问题见[安全报告方式](SECURITY.md)。
+
+依赖审计会访问公开的漏洞数据库。Python 审计、SDK 依赖覆盖的原因和兼容检查见[依赖维护](docs/guides/DEPENDENCIES.md)。[十二月审核](docs/validation/COMPREHENSIVE_AUDIT_20261202.md)记录了当前开发版的修复和待验收事项；这些修改尚未包含在已发布的 v1.3.0 附件中。
 
 根目录的八个 Python 命令保留为兼容入口。实现位于 `src/steam_library_toolkit/`，其中 `resources/` 保存页面、Schema、内置规则和 Node 桥接；示例在 `examples/`，开发脚本在 `tools/`，旧实验工具在 `legacy/`。详见[仓库结构](docs/ARCHITECTURE.md)。
 

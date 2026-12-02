@@ -1,6 +1,8 @@
-# Direct dependency versions used for the 2026-09 Windows validation.
+# Runtime dependency versions selected for the 2026-12 review.
 # This is not a platform-independent lock of every transitive dependency.
 requests==2.34.2
+urllib3==2.8.0
+certifi==2026.11.20
 keyring==25.7.0
 vdf==3.4
 jsonschema==4.26.0

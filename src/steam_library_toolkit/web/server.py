@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 from steam_library_toolkit.classification.five import classify_one
-from steam_library_toolkit.storage.runs import manifest_path, resolve_artifact, load_library
+from steam_library_toolkit.storage.runs import manifest_path, read_generation, load_library
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.sources.membership import trusted_current_membership
 from steam_library_toolkit.web.view_model import field_evidence, normalized_games
@@ -22,16 +22,12 @@ class PickerLibrary:
     def read(self):
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)
         if pointer.exists():
-            # Resolve exactly once: another collector may switch the pointer after this call.
-            path = resolve_artifact(pointer)
-            directory = path.parent
-            audit = json.loads((directory / "steam_library.audit.json").read_text(encoding="utf-8"))
+            _, payloads = read_generation(pointer, 'steam_library_classified.json')
+            audit = payloads['steam_library.audit.json']
             if not trusted_current_membership(audit) and not self.allow_candidates:
                 raise ValueError("CANDIDATE_LIBRARY")
-            games = normalized_games(json.loads((directory / "steam_library_classified.json").read_text(encoding="utf-8")))
-            rows = json.loads(path.read_text(encoding="utf-8"))
-            from steam_library_toolkit.storage.schema import validate_artifacts
-            validate_artifacts(rows, audit)
+            games = normalized_games(payloads['steam_library_classified.json'])
+            rows = payloads['steam_library.json']
             if ({int(g["appid"]) for g in games} != {r["appid"] for r in select_for_classification(rows)}
                     or any(g["run_id"] != audit.get("run_id") for g in games)):
                 raise ValueError("GENERATION_MISMATCH")
@@ -45,6 +41,8 @@ class PickerLibrary:
             run = {"run_id": None, "status": "legacy_unverified", "count": len(games)}
         else:
             rows = load_library(self.source)
+            from steam_library_toolkit.classification.selection import validate_classification_input
+            validate_classification_input(rows)
             if not self.allow_candidates and any(r.get("membership", {}).get("state") == "candidate" for r in rows):
                 raise ValueError("CANDIDATE_LIBRARY")
             from steam_library_toolkit.classification.overrides import load_overrides

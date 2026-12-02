@@ -8,6 +8,8 @@ from steam_library_toolkit.sources.http import get_response, SourceCoolingDown, 
 from steam_library_toolkit.sources.metadata import STORE_GATE, parse_fields
 from steam_library_toolkit.sources.reconcile import app_type, atomic_json
 
+CACHE_SCHEMA_VERSION = 7
+
 
 def get_store_result(appid: int, *, cancel_event=None):
     """
@@ -16,29 +18,39 @@ def get_store_result(appid: int, *, cancel_event=None):
     """
     url = "https://store.steampowered.com/api/appdetails"
     params = {"appids": appid, "l": "schinese"}
+    def result(status, details=None, *, returned_appid=None, identity_state='unverified'):
+        return {'status': status, 'details': details, 'requested_appid': appid,
+                'returned_appid': returned_appid, 'identity_state': identity_state}
+
     try:
         resp = get_response(url, params=params, timeout=10, gate=STORE_GATE, cancel_event=cancel_event)
         if resp.status_code != 200:
             state = "rate_limited" if resp.status_code == 429 else "access_denied" if resp.status_code in (401, 403) else "not_found" if resp.status_code == 404 else "transient_error"
-            return {"status": state, "details": None}
+            return result(state)
         data = resp.json()
     except SourceCoolingDown:
-        return {"status": "deferred", "details": None}
+        return result('deferred')
     except requests.RequestException:
-        return {"status": "transient_error", "details": None}
+        return result('transient_error')
     except ValueError:
-        return {"status": "parse_error", "details": None}
+        return result('parse_error')
     entry = data.get(str(appid)) if isinstance(data, dict) else None
     if not isinstance(entry, dict):
-        return {"status": "parse_error", "details": None}
+        return result('parse_error')
     if not entry.get("success"):
-        return {"status": "not_found", "details": None}
+        return result('not_found')
     g = entry.get("data")
     if not isinstance(g, dict):
-        return {"status": "parse_error", "details": None}
-    return {"status": "success", "details": {
-        "app_type": app_type(g.get("type")), **parse_fields(g),
-    }}
+        return result('parse_error')
+    returned = g.get('steam_appid')
+    if returned is None:
+        return result('identity_missing', identity_state='missing')
+    if type(returned) is not int or not 0 < returned <= 0xffffffff:
+        return result('identity_invalid', identity_state='invalid')
+    if returned != appid:
+        return result('identity_mismatch', returned_appid=returned, identity_state='mismatch')
+    return result('success', {'app_type': app_type(g.get('type')), **parse_fields(g)},
+                  returned_appid=returned, identity_state='matched')
 
 
 def get_store_details(appid):
@@ -49,14 +61,20 @@ def cached_store_details(appid, cache_dir, refresh=False, audit_meta=None, *, ca
     check_cancel(cancel_event)
     path = Path(cache_dir) / f"{appid}.json"
     ttl = {"success": 7 * 86400, "not_found": 21600, "access_denied": 600,
-           "rate_limited": 60, "parse_error": 60, "transient_error": 30}
+           "rate_limited": 60, "parse_error": 60, "transient_error": 30,
+           "identity_missing": 60, "identity_invalid": 60, "identity_mismatch": 600}
     cache = None
     if not refresh and path.exists():
         try:
             cached = json.loads(path.read_text(encoding="utf-8"))
             status = cached.get("status", "success")
-            if (cached.get("schema_version") == 6 and status in ttl and 0 <= time.time() - cached["fetched_at"] < ttl[status]
-                    and (status != "success" or valid_store_details(cached["details"]))):
+            if (cached.get("schema_version") == CACHE_SCHEMA_VERSION and status in ttl
+                    and type(cached.get('requested_appid')) is int and cached['requested_appid'] == appid
+                    and 0 <= time.time() - cached["fetched_at"] < ttl[status]
+                    and (status != "success" or
+                         (cached.get('identity_state') == 'matched'
+                          and type(cached.get('returned_appid')) is int and cached['returned_appid'] == appid
+                          and valid_store_details(cached["details"])))):
                 cache = cached
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
@@ -64,7 +82,7 @@ def cached_store_details(appid, cache_dir, refresh=False, audit_meta=None, *, ca
     if cache is None:
         result = get_store_result(appid, cancel_event=cancel_event)
         check_cancel(cancel_event)
-        cache = {"schema_version": 6, "fetched_at": time.time(), **result}
+        cache = {"schema_version": CACHE_SCHEMA_VERSION, "fetched_at": time.time(), **result}
         if result['status'] != 'deferred':
             try:
                 atomic_json(path, cache)
@@ -73,7 +91,9 @@ def cached_store_details(appid, cache_dir, refresh=False, audit_meta=None, *, ca
                     audit_meta["cache_write_errors"] = audit_meta.get("cache_write_errors", 0) + 1
     if observation is not None:
         observation.update(source='store_cache' if hit else 'store_api' if cache['status'] != 'deferred' else 'none',
-                           fetched_at=cache['fetched_at'] if cache['status'] != 'deferred' else None, read_at=time.time())
+                           fetched_at=cache['fetched_at'] if cache['status'] != 'deferred' else None, read_at=time.time(),
+                           requested_appid=cache.get('requested_appid'), returned_appid=cache.get('returned_appid'),
+                           identity_state=cache.get('identity_state', 'unverified'))
     if audit_meta is not None:
         key = cache["status"]
         audit_meta[key] = audit_meta.get(key, 0) + 1

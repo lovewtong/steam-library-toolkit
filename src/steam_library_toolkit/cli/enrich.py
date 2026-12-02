@@ -10,10 +10,9 @@ from steam_library_toolkit.sources.store import cached_store_details
 from steam_library_toolkit.paths import CACHE_DIR, library_target
 from steam_library_toolkit.storage.lock import collection_lock
 from steam_library_toolkit.storage.runs import (check_previous, manifest_path, new_run_metadata, publish_run,
-                        resolve_artifact)
-from steam_library_toolkit.storage.schema import validate_artifacts
+                        resolve_artifact, read_generation)
 from steam_library_toolkit.sources.reconcile import utc_now
-from steam_library_toolkit.sources.metadata import apply_observation, coverage
+from steam_library_toolkit.sources.metadata import apply_observation, coverage, inherit_field_evidence
 
 
 def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=2):
@@ -22,16 +21,15 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
     source, output = library_target(source), library_target(output)
     if source == output:
         raise ValueError('ENRICH_OUTPUT_CONFLICT：补全结果必须使用独立输出路径')
+    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    validate_publication_paths(output, sources=[source], error_code='ENRICH_OUTPUT_CONFLICT')
     with collection_lock(output, extra_paths=(source,)):
         if not manifest_path(source).exists():
             raise ValueError('ENRICH_SOURCE_INVALID：需要带 current.json 指针的已核验运行')
-        library_path = resolve_artifact(source)
-        audit_path = resolve_artifact(source, 'steam_library.audit.json')
-        if library_path.parent != audit_path.parent:
-            raise ValueError('GENERATION_MISMATCH：源运行在读取时发生变化')
-        rows = json.loads(library_path.read_text(encoding='utf-8'))
-        audit = json.loads(audit_path.read_text(encoding='utf-8'))
-        validate_artifacts(rows, audit)
+        directory, payloads = read_generation(source)
+        library_path = directory / 'steam_library.json'
+        rows = payloads['steam_library.json']
+        audit = payloads['steam_library.audit.json']
         from steam_library_toolkit.sources.membership import trusted_current_membership
         if (not trusted_current_membership(audit) or audit['status'] == 'suspicious_change'
                 or any(r.get('run_id') != audit['run_id'] for r in rows)):
@@ -52,7 +50,8 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
             raise RuntimeError('SUSPICIOUS_REMOVAL：目标现有成员与源库差异过大，请使用新的输出路径')
         metadata = {'enabled': True, 'scope': 'selected_apps' if appids else 'all_apps',
                     'requested': len(selected), 'apps': {}, 'started_at': utc_now(),
-                    'workers': workers, 'coverage_before': coverage(rows)}
+                    'workers': workers, 'coverage_before': coverage(rows),
+                    'effective_fields': inherit_field_evidence(rows, audit.get('metadata'))}
         started = time.monotonic()
         audit['metadata'] = metadata
         snapshot_path = library_path.parent / 'client.snapshot.json'

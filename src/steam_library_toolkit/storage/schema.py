@@ -1,5 +1,6 @@
 """Local-only JSON Schema validation before publishing a generation."""
 import json
+from collections import Counter
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -21,6 +22,8 @@ def validate_artifacts(rows, audit, snapshot=None):
         raise ValueError("SCHEMA_INVALID：重复 AppID")
     if audit["summary"]["records"] != len(rows):
         raise ValueError("SCHEMA_INVALID：摘要条数不一致")
+    if audit['summary']['types'] != dict(Counter(row['app_type'] for row in rows)):
+        raise ValueError('SCHEMA_INVALID：摘要应用类型计数不一致')
     if audit.get('membership') == 'accessible_snapshot':
         from steam_library_toolkit.sources.membership import trusted_current_membership, verified_membership_row, family_evidence_valid
         if (not trusted_current_membership(audit) or any(not verified_membership_row(r, audit) for r in rows)

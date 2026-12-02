@@ -1,6 +1,6 @@
 # 元数据覆盖与补全性能
 
-未发布扩展新增 developers/publishers，多值与人工校正、筛选和导出见 [厂商维度说明](MANUFACTURER_FACETS.md)。两字段分别统计 nonempty/empty/unknown；它们的覆盖不与旧 genres/categories 的合并空值统计混用。
+v1.3.0 已包含 developers/publishers，多值与人工校正、筛选和导出见 [厂商维度说明](MANUFACTURER_FACETS.md)。两字段分别统计 nonempty/empty/unknown；它们的覆盖不与旧 genres/categories 的合并空值统计混用。
 
 ## 使用
 
@@ -22,6 +22,12 @@
 
 审计在当前运行的 `steam_library.audit.json` → metadata 中。采集与独立补全均保存 fields、applied_fields、field_actions、实际来源，以及 fetched_at（取得响应的 Unix 秒时间）和 read_at（本轮读缓存/结果的 Unix 秒时间）。`state=complete` 仅表示全部选中请求成功；判断可用字段必须同时看覆盖率与逐项字段状态。
 
+当前开发分支还包含以下审核修复，尚未进入已发布的 v1.3.0：
+
+- 商店响应内的 `data.steam_appid` 必须与请求 AppID 一致。响应身份缺失、格式错误或指向另一应用时，分别记录 `identity_missing`、`identity_invalid`、`identity_mismatch`，不应用字段，也不计入 success。观察记录保留 `requested_appid`、`returned_appid` 和 `identity_state`；不自动把本体信息继承给资料片或增强版。
+- `metadata.apps` 继续只记录本轮选中应用的请求与应用动作。新增 `metadata.effective_fields[AppID][字段]` 保存当前值对应的最后有效观察，包括状态、来源、取得时间、读取时间和响应身份。未选中字段及失败、缺失、无效响应保留这些证据；明确空数组会生成新的 empty 证据。新 bundle 可独立解释这些字段，无需找到父运行目录。
+- 旧运行只迁移明确记录在 applied_fields 中、且与保留值状态相符的观察，以及已有厂商字段证据。没有证据的空数组保持 `state=unknown`、时间为 null，不推断为空，也不借用本轮时间。旧观察未核验过响应身份时保留 `identity_state=unverified`，不会追溯改成 matched。已经保存的历史元数据不会自动重新核实，需在独立输出中补全。
+
 ## 性能与缓存
 
 当前子进程传输版本的验收见 [R2 性能基线](../validation/R2_PERFORMANCE_BASELINE.md)：干净提交 1662c7a、388 项空缓存 582.236 秒；三轮暖缓存全部 388 命中且零请求，中位数 0.843 秒。该 Windows/代理环境下并发 1/2/4 子样本输出一致，响应快于共享间隔，没有明显并发收益。完整测量条件、字段覆盖与限制见报告；下方 2026-09-13 数字继续作为历史记录。
@@ -30,7 +36,7 @@
 
 工作线程只负责读取，主线程按源库顺序归并与发布。中断时取消排队任务、等待在途请求退出，只有完整发布成功后才切换指针。缓存可复用已完成请求，失败不会删除库成员。
 
-缓存格式现为 v6，新增开发商和发行商字段；v5 及更早缓存按需重新获取，首次升级可能较慢。此前 v5 修复了文字及混合格式误判。成功缓存有效期 7 天，not_found 6 小时；访问拒绝、限流、解析/网络失败使用更短有效期。not_found 不证明永久下架或账号无权使用。
+开发分支缓存格式为 v7，要求成功缓存包含相符的请求和响应 AppID；v6 及更早缓存按需重新获取，首次升级可能较慢。已发布 v1.3.0 使用 v6；此前 v6 新增厂商字段，v5 修复了文字及混合格式误判。成功缓存有效期 7 天，not_found 6 小时；身份不符 10 分钟，身份缺失或无效 1 分钟；访问拒绝、限流、解析/网络失败使用更短有效期。not_found 不证明永久下架或账号无权使用。
 
 2026-09-14 审核修复：Retry-After 进入共享冷却，来不及等待的工作标为 deferred 且不发请求；独立请求进程提供总预算与可终止的响应体读取，默认上限 8 MiB。预算包含本次请求的 gate 等待和重试，不包含整个补全批次的排队时间。正常预算为 35 秒，进程回收另有至多 2 秒等待；取消信号在等待与读取期间检查。详细修复与限制见 [AUDIT_REMEDIATION.md](../validation/AUDIT_REMEDIATION.md)。下面的性能数字来自修改前历史版本，不代表加入子进程后的吞吐量。
 
