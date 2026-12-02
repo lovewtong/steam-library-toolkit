@@ -2,6 +2,20 @@
 
 [English README](README.md) · [简体中文](USAGE.zh.md)
 
+Use `steam-library history list --input games.json` to see runs. Back up the
+current run with `steam-library history backup --input games.json --to backup-01`.
+Restore it to a fresh directory with
+`steam-library history restore --input backup-01/games.current.json --to recovered`.
+Both copies verify the generation's file list and hashes. An interrupted copy
+can leave an incomplete directory. Choose another new directory to retry.
+
+After a later collection, preview retirement of the backed-up generation with
+`steam-library history prune --input games.json --backup backup-01/games.current.json`.
+Add `--apply` to remove that single generation. The command checks the saved
+copy, account, active run and references in the other generations of this
+library. Keep the backup if other libraries refer to the old run. Backups
+contain the selected run and its audit, account and snapshot data.
+
 Run commands from the project root. Examples use the Windows virtual environment created in the README and the current `main` branch. Replace account and machine placeholders before use. Features absent from older releases are marked separately.
 
 ## Installed commands and data directories

@@ -2,6 +2,16 @@
 
 [中文 README](README.zh.md) · [English](USAGE.md)
 
+用 `steam-library history list --input games.json` 查看运行历史。
+用 `steam-library history backup --input games.json --to backup-01` 备份当前运行。
+用 `steam-library history restore --input backup-01/games.current.json --to recovered`
+恢复到新目录。备份和恢复都会检查文件清单和哈希，备份包含账号、审计和快照数据。
+中途中断可能留下不完整的目录，可换一个新目录重试。
+
+之后有了新的运行，可用 `steam-library history prune --input games.json --backup backup-01/games.current.json`
+预览清理这一份已经备份的旧运行。加 `--apply` 才执行。执行时会重新验证备份、账号、
+当前指针以及本库其他运行的引用。如果其他库引用了这条运行，请保留备份。
+
 在项目根目录运行命令。示例使用 README 中创建的 Windows 虚拟环境和当前 `main` 分支，账号和机器名占位符需自行替换。旧版本没有的功能另行标注。
 
 ## 安装后的命令与数据目录

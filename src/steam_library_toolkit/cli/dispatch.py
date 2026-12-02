@@ -4,7 +4,7 @@ from importlib import import_module
 import sys
 
 COMMANDS = {'collect': 'collect', 'enrich': 'enrich', 'reclassify': 'reclassify',
-            'review': 'review_classification', 'plan': 'collections', 'picker': 'picker',
+            'review': 'review_classification', 'plan': 'collections', 'picker': 'picker', 'history': 'history',
             'classify': 'classify_table', 'classify-five': 'classify_five', 'node': 'node_runtime'}
 
 
