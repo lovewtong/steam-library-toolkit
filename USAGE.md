@@ -2,6 +2,8 @@
 
 [English README](README.md) · [简体中文](USAGE.zh.md)
 
+### Run history (development version after v1.3.1)
+
 Use `steam-library history list --input games.json` to see runs. Back up the
 current run with `steam-library history backup --input games.json --to backup-01`.
 Restore it to a fresh directory with

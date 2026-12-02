@@ -2,6 +2,8 @@
 
 [中文 README](README.zh.md) · [English](USAGE.md)
 
+### 运行历史（v1.3.1 之后的开发版）
+
 用 `steam-library history list --input games.json` 查看运行历史。
 用 `steam-library history backup --input games.json --to backup-01` 备份当前运行。
 用 `steam-library history restore --input backup-01/games.current.json --to recovered`
