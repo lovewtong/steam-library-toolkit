@@ -2,6 +2,22 @@
 
 [English README](README.md) · [简体中文](USAGE.zh.md)
 
+### Run history (development version after v1.3.1)
+
+Use `steam-library history list --input games.json` to see runs. Back up the
+current run with `steam-library history backup --input games.json --to backup-01`.
+Restore it to a fresh directory with
+`steam-library history restore --input backup-01/games.current.json --to recovered`.
+Both copies verify the generation's file list and hashes. An interrupted copy
+can leave an incomplete directory. Choose another new directory to retry.
+
+After a later collection, preview retirement of the backed-up generation with
+`steam-library history prune --input games.json --backup backup-01/games.current.json`.
+Add `--apply` to remove that single generation. The command checks the saved
+copy, account, active run and references in the other generations of this
+library. Keep the backup if other libraries refer to the old run. Backups
+contain the selected run and its audit, account and snapshot data.
+
 Run commands from the project root. Examples use the Windows virtual environment created in the README and the current `main` branch. Replace account and machine placeholders before use. Features absent from older releases are marked separately.
 
 ## Installed commands and data directories
@@ -131,6 +147,10 @@ Runs include `steam_library.audit.json`, `classified.json`, `classified.csv`, `c
 The classifiers select explicit `game` types by default. `--include-type all` includes other and unknown types; candidate inputs require `--allow-candidates`. Standalone classifiers write flat exports; they do not replace a verified run's frozen classifications. Use `steam_reclassify.py` to apply corrections to a new verified run.
 
 The picker uses Chinese classification labels in both documentation modes. Refresh the browser after publishing a new run. `--open INDEX` launches a game in Steam; it is not a preview operation.
+
+The development picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
+
+To edit a saved run, start `steam-library picker --serve --input outputs/corrected.json --edit-classification`. Choose **校正分类**, select a category, enter the evidence and preview the changes in both classifiers. Confirmation publishes a new generation at the selected input. **撤回上次校正** previews and reverses the most recent browser edit while that generation is current. The browser keeps old generations. Corrections follow the verified source through enrichment and reclassification, and carry forward when collecting the same account at the same output. They also apply if a temporarily absent game returns. Other accounts and independent library targets keep their own rules. Controller and multiplayer values require an observation bound to the game’s AppID. [Correction examples](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
 The review queue is available on main and in v1.1.0 or later, not v1.0.0:
 

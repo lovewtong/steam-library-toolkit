@@ -39,7 +39,7 @@
 在 PowerShell 中执行：
 
 ```powershell
-git clone --branch v1.3.0 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.3.1 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
@@ -47,9 +47,7 @@ python -m venv .venv
 npm ci
 ```
 
-上面的命令选择稳定版 v1.3.0 标签，包含厂商筛选、首次观察日期、家庭采集和安装后的命令。旧版 v1.2.0 使用根目录脚本，没有 `pyproject.toml`；使用旧标签时，请按该版本自己的 README 操作。
-
-也可以用 `python -m pip install .` 安装这份源码，再运行 `steam-library collect`、`steam-library enrich`、`steam-library picker` 等命令；完整列表见 `steam-library --help`。从 wheel 安装后，用 `steam-library node --install` 准备 Node 依赖。目前没有发布到 PyPI。版本 `1.3.0` 已在 `09b6d4a` 正式发布，wheel 和源码归档可从 [v1.3.0](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.0) 下载。详见[候选记录](releases/v1.3.0-candidate.json)和[升级／回退验收](docs/validation/V1_3_RELEASE_ACCEPTANCE.md)。
+以上命令安装 v1.3.1 标签。从 wheel 安装时，下载后运行 `python -m pip install ./steam_library_toolkit-1.3.1-py3-none-any.whl`。使用客户端采集时，再运行 `steam-library node --install` 准备依赖。已安装的命令见 `steam-library --help`。[v1.3.1 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
 源码运行时，默认配置、缓存和输出仍位于仓库根目录；wheel 安装后默认使用当前工作目录。启动命令前设置 `STEAM_LIBRARY_HOME` 可选择其他数据目录，显式 `--input`、`--output` 路径按原有方式处理。详见[安装后的用法](USAGE.zh.md#安装后的命令与数据目录)。
 
@@ -112,13 +110,9 @@ $steamAccount = 'YOUR_STEAMID64'
 
 ## 版本
 
-[v1.3.0](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.0) 是当前已发布版本，固定在 `09b6d4a`，在既有采集、审计、补全、校正、浏览和计划导出流程上，增加 wheel/sdist 打包、安装后的命令和构建追溯。
+当前版本为 v1.3.1，标签指向 `39c7b55`。此版加强了游戏库和商店数据的核对，托管 Node 环境更新失败时会恢复旧环境，并修正了导出与打包问题。[版本说明](docs/releases/V1_3_1_RELEASE_NOTES.md) · [下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
-稳定使用时请选择版本标签，`main` 可能包含后续改动。下载见 [Releases](https://github.com/lovewtong/steam-library-toolkit/releases)。
-
-[v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)包含包安装和构建追溯。候选 `09b6d4a` 已通过升级／回退与发布验收，六个附件的匿名下载均与冻结哈希一致。
-
-冻结范围、升级验收和发布核验见[发布计划](docs/releases/V1_3_RELEASE_PLAN.md)、[发布说明](RELEASE_NOTES.md)和[发布记录](releases/v1.3.0-publication.json)。
+候选使用含 829 条记录的 v1.3.0 历史库完成了实际升级和回退。公开的六个附件均通过 SHA-256 比对。[升级与回退](docs/validation/V1_3_1_RELEASE_ACCEPTANCE.md) · [发布记录](releases/v1.3.1-publication.json)
 
 ## 已知限制
 
@@ -140,6 +134,8 @@ $steamAccount = 'YOUR_STEAMID64'
 - [发布说明](RELEASE_NOTES.md) · [稳定版范围](docs/releases/STABLE_RELEASE_SCOPE.md)
 - 测试记录：[性能](docs/validation/R2_PERFORMANCE_BASELINE.md)、[Windows 使用流程](docs/validation/R3_WINDOWS_ACCEPTANCE.md)、[Bug 修复](docs/validation/AUDIT_REMEDIATION.md)
 - [当前账号场景](docs/validation/REAL_SCENARIO_VALIDATION.md) · [v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)
+
+v1.3.1 之后的开发版支持在本地页面预览、应用和撤回分类校正，切换指定的库，并按时长、所有权、手柄和多人支持筛选。备份、恢复和清理运行历史的命令见 `steam-library history --help`。[使用说明](USAGE.zh.md)
 
 详细说明和测试记录目前主要使用中文。
 
@@ -164,7 +160,7 @@ git diff --check
 
 修改命令或功能时，请同步中英文 README 和使用说明。评审和发布流程见[贡献指南](CONTRIBUTING.md)，敏感问题见[安全报告方式](SECURITY.md)。
 
-依赖审计会访问公开的漏洞数据库。Python 审计、SDK 依赖覆盖的原因和兼容检查见[依赖维护](docs/guides/DEPENDENCIES.md)。[十二月审核](docs/validation/COMPREHENSIVE_AUDIT_20261202.md)记录了当前开发版的修复和待验收事项；这些修改尚未包含在已发布的 v1.3.0 附件中。
+依赖审计会访问公开的漏洞数据库。Python 审计、SDK 依赖覆盖的原因和兼容检查见[依赖维护](docs/guides/DEPENDENCIES.md)。[十二月审核](docs/validation/COMPREHENSIVE_AUDIT_20261202.md)记录了 v1.3.1 包含的修复和待验收事项。
 
 根目录的八个 Python 命令保留为兼容入口。实现位于 `src/steam_library_toolkit/`，其中 `resources/` 保存页面、Schema、内置规则和 Node 桥接；示例在 `examples/`，开发脚本在 `tools/`，旧实验工具在 `legacy/`。详见[仓库结构](docs/ARCHITECTURE.md)。
 

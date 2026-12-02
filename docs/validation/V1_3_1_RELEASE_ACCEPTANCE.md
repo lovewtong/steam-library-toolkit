@@ -26,4 +26,4 @@
 
 该 SHA 的远端验证可在 [Offline contracts](https://github.com/lovewtong/steam-library-toolkit/actions/runs/46907128069) 和 [Dependency audit](https://github.com/lovewtong/steam-library-toolkit/actions/runs/46907128213) 查看。合并或发布时应核对两个运行的最终结果。
 
-候选清单包含六件附件的 SHA-256，分别是源码 ZIP、sdist、wheel、双语说明、脱敏验收记录和 `SHA256SUMS.txt`。公开页面和匿名下载的验收取决于该候选的实际发布状态。验收文档单独提交，构建与标签使用文首的候选 SHA。[候选清单](../../releases/v1.3.1-candidate.json)
+六件附件于北京时间 2026-12-03 00:07:57 公开发布，分别是源码 ZIP、sdist、wheel、双语说明、脱敏验收记录和 `SHA256SUMS.txt`。使用匿名 HTTPS 请求重新下载公开页面与六件附件，下载字节逐一匹配本地冻结文件，校验清单中的五条摘要也与附件相符。标签指向文首的候选 SHA，发布前主线与标签各有六项 CI 检查通过。[候选清单](../../releases/v1.3.1-candidate.json) · [发布核验](../../releases/v1.3.1-publication.json)

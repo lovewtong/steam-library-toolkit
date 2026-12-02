@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "version": "v1.3.1",
+  "tag_target": "39c7b55335ed1c0bbeb74ddaa16ea22d73ff24ed",
+  "url": "https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1",
+  "published_at": "2026-12-02T16:07:57Z",
+  "http_status": 200,
+  "credential_free_downloads": true,
+  "asset_count": 6,
+  "all_assets_byte_equal": true,
+  "assets_sha256": {
+    "steam-library-toolkit-v1.3.1-source.zip": "36ce7913c664169f5c2d929db1374a7f0805764b6b36849327d344a5f6244a63",
+    "steam_library_toolkit-1.3.1.tar.gz": "a76ce60de3082b28a776e532107e59bf0421cf6730f5932174848f333e9073fb",
+    "steam_library_toolkit-1.3.1-py3-none-any.whl": "078b13525c469046c05e8a5c54910b0d6833e63fcfaf347cd8c36bfea11d1069",
+    "RELEASE_NOTES-v1.3.1.md": "87bd8e0dcadb407d6356a27cf9f159f0c0ad0b12eb7b59edf883c59076fe9199",
+    "release-verification-v1.3.1.json": "9c6b2b0ef5858c175037de1b197dcca6430ebddd855ec811ec10920e22451e2a",
+    "SHA256SUMS.txt": "d06bf7f98863b072d9eab42842f1a8d05709faf11047eacc83ee4b87d9bcec07"
+  },
+  "main_release_ci": {
+    "head": "7501a8c21080eac3d0822c361f42fea9c184b5b8",
+    "branch": "main",
+    "runs": [
+      {
+        "event": "push",
+        "workflow": "Offline contracts",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46917912252",
+        "jobs": [
+          "offline (ubuntu-latest, Python 3.14)",
+          "offline (macos-latest)",
+          "offline (ubuntu-latest)",
+          "offline (windows-latest)"
+        ]
+      },
+      {
+        "event": "push",
+        "workflow": "Dependency audit",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46917911866",
+        "jobs": [
+          "python-audit",
+          "npm-audit"
+        ]
+      }
+    ]
+  },
+  "tag_ci": {
+    "head": "39c7b55335ed1c0bbeb74ddaa16ea22d73ff24ed",
+    "branch": "v1.3.1",
+    "runs": [
+      {
+        "event": "push",
+        "workflow": "Dependency audit",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46920673444",
+        "jobs": [
+          "python-audit",
+          "npm-audit"
+        ]
+      },
+      {
+        "event": "push",
+        "workflow": "Offline contracts",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46920673350",
+        "jobs": [
+          "offline (macos-latest)",
+          "offline (ubuntu-latest, Python 3.14)",
+          "offline (ubuntu-latest)",
+          "offline (windows-latest)"
+        ]
+      }
+    ]
+  },
+  "frozen_ci": {
+    "head": "39c7b55335ed1c0bbeb74ddaa16ea22d73ff24ed",
+    "branch": "release/v1.3.1-acceptance",
+    "runs": [
+      {
+        "event": "push",
+        "workflow": "Dependency audit",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46907128213",
+        "jobs": [
+          "npm-audit",
+          "python-audit"
+        ]
+      },
+      {
+        "event": "push",
+        "workflow": "Offline contracts",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46907128069",
+        "jobs": [
+          "offline (macos-latest)",
+          "offline (ubuntu-latest, Python 3.14)",
+          "offline (ubuntu-latest)",
+          "offline (windows-latest)"
+        ]
+      }
+    ]
+  },
+  "integrate_ci": {
+    "head": "c2e2f376e02ee975c94590beeae253229a711308",
+    "branch": "docs/v1.3.1-candidate-evidence",
+    "runs": [
+      {
+        "event": "pull_request",
+        "workflow": "Dependency audit",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46914781650",
+        "jobs": [
+          "python-audit",
+          "npm-audit"
+        ]
+      },
+      {
+        "event": "pull_request",
+        "workflow": "Offline contracts",
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/46914781555",
+        "jobs": [
+          "offline (windows-latest)",
+          "offline (macos-latest)",
+          "offline (ubuntu-latest, Python 3.14)",
+          "offline (ubuntu-latest)"
+        ]
+      }
+    ]
+  },
+  "wheel_build_id": "sha256:36e8dead53708211e9a2161c28e348e05c45f365c4f230de650d84177223234b",
+  "tag_object": "71d1a9ba03801318e979da1b759927b2905cc1e1"
+}

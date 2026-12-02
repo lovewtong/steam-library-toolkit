@@ -46,6 +46,7 @@ def main():
     sys.path.insert(0, str(args.repo.resolve() / 'src'))
     from steam_library_toolkit.sources import store
     import steam_library_toolkit.sources.http as steam_http
+    from steam_library_toolkit.cli import collect as steam_collect
     from steam_library_toolkit.cli.enrich import enrich
     from steam_library_toolkit.paths import library_target
     from steam_library_toolkit.storage.runs import new_run_metadata, load_library, manifest_path, resolve_artifact

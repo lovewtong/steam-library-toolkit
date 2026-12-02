@@ -989,6 +989,24 @@
       "reason": "2026-10-11 批次02编辑复核；仅确认主类与子类。短介绍直接定义 extraction FPS、枪战与撤离；仅确认主类与此子类。",
       "reference": "https://store.steampowered.com/api/appdetails?appids=3932890&l=english",
       "sub": "撤离FPS"
+    },
+    "349040": {
+      "main_category": "动作/冒险",
+      "sub": "动漫格斗",
+      "reason": "2026-12-02 第一方资料核对。万代南梦宫将《终极风暴4》PC 标准版列入动作和格斗类，并说明了切换领队和走壁机制。Steam 349040 对应原版。",
+      "reference": "https://www.bandainamcoent.com/games/naruto-shippuden-ultimate-ninja-storm-4"
+    },
+    "998940": {
+      "main_category": "独立/其他",
+      "sub": "真人互动影视",
+      "reason": "2026-12-02 第一方资料核对。New One Studio 在本 AppID 的发售公告中说明，作品以真人实拍、分章推进的互动影视讲述故事。项目将这种玩法归入叙事组。",
+      "reference": "https://store.steampowered.com/news/posts/?appids=998940&enddate=1548261214&feed=steam_community_announcements"
+    },
+    "1541840": {
+      "main_category": "RPG",
+      "sub": "仙侠 MMORPG",
+      "reason": "2026-12-02 第一方资料核对。蒸汽平台 1541840 的游戏介绍写明海外版、仙家门派、阵营对战与秘境探索；发行方列出的类型包括大型多人在线和角色扮演。",
+      "reference": "https://store.steamchina.com/app/1541840/_/"
     }
   }
 }

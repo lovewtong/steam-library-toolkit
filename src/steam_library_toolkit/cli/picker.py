@@ -55,13 +55,20 @@ def main():
     parser.add_argument("--open", "-o", type=int, metavar="INDEX", help="用 Steam 启动筛选结果中的第 N 个（从 0 开始）")
     parser.add_argument("--serve", action="store_true", help="启动本地选游戏页面（浏览器 + 简单 HTTP 服务）")
     parser.add_argument("--input", help="采集库或 .current.json 指针；默认 steam_library.json")
+    parser.add_argument("--also-input", action="append", default=[], metavar="LIBRARY",
+                        help="网页可切换的另一个库或运行指针，可多次指定")
     parser.add_argument("--allow-candidates", action="store_true", help="显式允许查看候选库")
     parser.add_argument("--port", type=int, default=8765, help="仅监听 127.0.0.1")
+    parser.add_argument("--edit-classification", action="store_true", help="允许网页预览、应用和撤回所选运行的分类校正")
     parser.add_argument("--no-browser", action="store_true", help="启动服务时不自动打开浏览器")
     parser.add_argument("--list", "-l", action="store_true", help="只列出筛选结果，不交互")
     parser.add_argument("--export-collections", action="store_true", help="导出「收藏清单」MD，便于在 Steam 里建同名收藏并对照添加")
     args = parser.parse_args()
 
+    if args.edit_classification and (not args.serve or not args.input or args.allow_candidates):
+        parser.error("--edit-classification 需要 --serve 和已核验的 --input")
+    if args.also_input and not args.serve:
+        parser.error("--also-input 需要 --serve")
     if not 0 <= args.port <= 65535:
         parser.error("--port 必须在 0..65535 范围内")
     try:
@@ -156,7 +163,9 @@ def main():
         # 启动内置 HTTP 服务 + 打开浏览器
         try:
             from steam_library_toolkit.web.server import PickerLibrary, create_server
-            with create_server(PickerLibrary(args.input, args.allow_candidates), args.port) as server:
+            sources = [PickerLibrary(path, args.allow_candidates, edit=args.edit_classification)
+                       for path in [args.input, *args.also_input]]
+            with create_server(sources[0], args.port, extra_libraries=sources[1:]) as server:
                 url = f"http://127.0.0.1:{server.server_port}/"
                 if not args.no_browser:
                     webbrowser.open(url)

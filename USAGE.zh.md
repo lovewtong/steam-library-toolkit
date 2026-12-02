@@ -2,6 +2,18 @@
 
 [中文 README](README.zh.md) · [English](USAGE.md)
 
+### 运行历史（v1.3.1 之后的开发版）
+
+用 `steam-library history list --input games.json` 查看运行历史。
+用 `steam-library history backup --input games.json --to backup-01` 备份当前运行。
+用 `steam-library history restore --input backup-01/games.current.json --to recovered`
+恢复到新目录。备份和恢复都会检查文件清单和哈希，备份包含账号、审计和快照数据。
+中途中断可能留下不完整的目录，可换一个新目录重试。
+
+之后有了新的运行，可用 `steam-library history prune --input games.json --backup backup-01/games.current.json`
+预览清理这一份已经备份的旧运行。加 `--apply` 才执行。执行时会重新验证备份、账号、
+当前指针以及本库其他运行的引用。如果其他库引用了这条运行，请保留备份。
+
 在项目根目录运行命令。示例使用 README 中创建的 Windows 虚拟环境和当前 `main` 分支，账号和机器名占位符需自行替换。旧版本没有的功能另行标注。
 
 ## 安装后的命令与数据目录
@@ -131,6 +143,10 @@ outputs/
 默认只分类明确为 `game` 的记录；`--include-type all` 包含其他和未知类型。候选输入需显式加 `--allow-candidates`。独立分类脚本写出平面文件，不会替换已核验运行中的冻结分类；需要应用校正时，用 `steam_reclassify.py` 生成新运行。
 
 无论阅读哪种语言的文档，当前页面分类标签都使用中文。发布新运行后刷新浏览器。`--open INDEX` 会在 Steam 中启动游戏，不是预览操作。
+
+开发版页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
+
+要校正已保存的运行，执行 `steam-library picker --serve --input outputs/corrected.json --edit-classification`。点「校正分类」，选择主类并填写依据，预览表格和网页两处变化，确认后会在所选输入路径生成新运行。只要该运行仍是当前运行，「撤回上次校正」就能预览并撤回最近一次网页校正。旧运行会保留。校正随已核验的源库进入补全与重分类结果，同账号在同一输出目标再次采集时也会沿用。暂时缺席的游戏回来后仍采用原校正。其他账号和独立采集目标各自保存规则。手柄及多人筛选只采用已核验 AppID 的字段观察。[校正规则示例](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
 分类复核清单已在 main 和 v1.1.0 及后续版本中，v1.0.0 不包含此命令：
 
