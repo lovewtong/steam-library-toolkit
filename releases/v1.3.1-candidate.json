@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "version": "v1.3.1",
+  "state": "local_candidate_verified",
+  "freeze_date": "2026-12-02",
+  "candidate": {
+    "commit": "39c7b55335ed1c0bbeb74ddaa16ea22d73ff24ed",
+    "tree": "633f094e4fed3e7bed5a387de619045804baa0f4",
+    "package_version": "1.3.1",
+    "build_id": "sha256:36e8dead53708211e9a2161c28e348e05c45f365c4f230de650d84177223234b"
+  },
+  "previous_release": {
+    "tag": "v1.3.0",
+    "commit": "09b6d4aaf645c54a83b6c5fa132eb1378954319c"
+  },
+  "local_acceptance": {
+    "source_file_count": 187,
+    "package_file_count": 56,
+    "installed_upgrade_rollback": true,
+    "historical_records_verified": 829,
+    "historical_games": 818,
+    "source_manifest_and_backup_unchanged": true
+  },
+  "attachments_sha256": {
+    "steam-library-toolkit-v1.3.1-source.zip": "36ce7913c664169f5c2d929db1374a7f0805764b6b36849327d344a5f6244a63",
+    "steam_library_toolkit-1.3.1.tar.gz": "a76ce60de3082b28a776e532107e59bf0421cf6730f5932174848f333e9073fb",
+    "steam_library_toolkit-1.3.1-py3-none-any.whl": "078b13525c469046c05e8a5c54910b0d6833e63fcfaf347cd8c36bfea11d1069",
+    "RELEASE_NOTES-v1.3.1.md": "87bd8e0dcadb407d6356a27cf9f159f0c0ad0b12eb7b59edf883c59076fe9199",
+    "release-verification-v1.3.1.json": "9c6b2b0ef5858c175037de1b197dcca6430ebddd855ec811ec10920e22451e2a",
+    "SHA256SUMS.txt": "d06bf7f98863b072d9eab42842f1a8d05709faf11047eacc83ee4b87d9bcec07"
+  },
+  "publication_evidence": "Record public downloads against these six hashes after publication."
+}
