@@ -39,7 +39,7 @@ Use Windows with Steam installed and signed in. The project has been tested with
 From PowerShell:
 
 ```powershell
-git clone --branch v1.3.0 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.3.1 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
@@ -47,9 +47,7 @@ python -m venv .venv
 npm ci
 ```
 
-The commands above select the stable v1.3.0 tag. It includes developer/publisher filters, first-observation dates, family collection and installed commands. v1.2.0 uses root scripts and has no `pyproject.toml`; follow its own README when using that older tag.
-
-You can also install this checkout with `python -m pip install .`, then use `steam-library collect`, `steam-library enrich`, `steam-library picker` and the other commands listed by `steam-library --help`. From a wheel installation, run `steam-library node --install` to prepare the Node dependencies. There is no published PyPI package. Version `1.3.0` is published at `09b6d4a`; download the wheel or source archives from [v1.3.0](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.0). See the [candidate record](releases/v1.3.0-candidate.json) and [upgrade/rollback acceptance](docs/validation/V1_3_RELEASE_ACCEPTANCE.md).
+These commands install the v1.3.1 tag. For a wheel installation, download the wheel and run `python -m pip install ./steam_library_toolkit-1.3.1-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. Installed commands are listed under `steam-library --help`. [v1.3.1 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
 In a source checkout, default configuration, cache and output paths remain at the repository root. An installed wheel uses the current working directory. Set `STEAM_LIBRARY_HOME` before starting a command to choose another data directory; explicit `--input` and `--output` paths retain their usual meaning. See [installed usage](USAGE.md#installed-commands-and-data-directories).
 
@@ -112,13 +110,9 @@ This check runs offline. See [advanced usage](USAGE.md) for account selection, s
 
 ## Versions
 
-[v1.3.0](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.0) is the latest published release, fixed at `09b6d4a`. It adds wheel/sdist packaging, installed commands and build provenance to the collection, audit, enrichment, correction, browsing and plan-export workflow.
+The current release is v1.3.1 at `39c7b55`. It checks library and store data more closely, preserves the previous managed Node runtime if an update fails, and fixes export and packaging issues. [Release notes](docs/releases/V1_3_1_RELEASE_NOTES.md) · [Downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
-Use the version tag for a stable checkout; `main` may contain later changes. See [Releases](https://github.com/lovewtong/steam-library-toolkit/releases) for downloads.
-
-The [v1.3.0 scope](docs/releases/V1_3_RELEASE_PLAN.md) covers package installation and build provenance. Candidate `09b6d4a` passed upgrade/rollback and publication acceptance. Anonymous downloads of all six attachments matched the frozen hashes.
-
-The frozen scope, upgrade acceptance and publication checks are recorded in the [release plan](docs/releases/V1_3_RELEASE_PLAN.md), [release notes](RELEASE_NOTES.md) and [publication record](releases/v1.3.0-publication.json).
+The candidate passed an upgrade and rollback using a saved v1.3.0 library with 829 records. All six public assets matched their recorded SHA-256 digests. [Upgrade and rollback](docs/validation/V1_3_1_RELEASE_ACCEPTANCE.md) · [Publication record](releases/v1.3.1-publication.json)
 
 ## Limitations
 
@@ -166,7 +160,7 @@ git diff --check
 
 Keep the English and Chinese README and usage guides in sync when changing commands or behavior. See [contribution guidelines](CONTRIBUTING.md) for the review and release workflow and [security reporting](SECURITY.md) for sensitive findings.
 
-Dependency auditing queries public advisory services. See [dependency maintenance](docs/guides/DEPENDENCIES.md) for Python auditing, SDK overrides and compatibility checks. The [December audit](docs/validation/COMPREHENSIVE_AUDIT_20261202.md) records the current development changes and remaining acceptance work; these changes are not part of the published v1.3.0 artifacts.
+Dependency auditing queries public advisory services. See [dependency maintenance](docs/guides/DEPENDENCIES.md) for Python auditing, SDK overrides and compatibility checks. The [December audit](docs/validation/COMPREHENSIVE_AUDIT_20261202.md) covers the fixes included in v1.3.1 and the remaining acceptance work.
 
 The eight root Python commands remain compatibility entries. Implementation lives in `src/steam_library_toolkit/`; its `resources/` contains the browser page, schemas, built-in rules and Node bridge. Examples are in `examples/`, developer scripts in `tools/`, and retired experiments in `legacy/`. See [repository layout](docs/ARCHITECTURE.md).
 

@@ -1,6 +1,6 @@
 # Release notes / 版本说明
 
-[v1.3.1 候选说明 / Candidate notes](docs/releases/V1_3_1_RELEASE_NOTES.md)
+[v1.3.1 版本说明 / Release notes](docs/releases/V1_3_1_RELEASE_NOTES.md)
 
 ## v1.3.0 — 安装包、命令入口与构建追溯 / Packaging, commands and build provenance
 
