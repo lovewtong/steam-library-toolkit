@@ -141,6 +141,8 @@ The frozen scope, upgrade acceptance and publication checks are recorded in the 
 - Test reports: [performance](docs/validation/R2_PERFORMANCE_BASELINE.md), [Windows workflow](docs/validation/R3_WINDOWS_ACCEPTANCE.md), [bug fixes](docs/validation/AUDIT_REMEDIATION.md)
 - [Current account scenarios](docs/validation/REAL_SCENARIO_VALIDATION.md) · [v1.3.0 scope](docs/releases/V1_3_RELEASE_PLAN.md)
 
+On the development branch after v1.3.1, the local picker can preview, apply and undo a classification, switch between specified libraries and filter by playtime, ownership, controller support or multiplayer. Use `steam-library history --help` for verified backup, restore and cleanup. [Usage](USAGE.md)
+
 The detailed guides and test reports are mostly in Chinese.
 
 ## Maintainers

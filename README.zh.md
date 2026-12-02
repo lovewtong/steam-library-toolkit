@@ -141,6 +141,8 @@ $steamAccount = 'YOUR_STEAMID64'
 - 测试记录：[性能](docs/validation/R2_PERFORMANCE_BASELINE.md)、[Windows 使用流程](docs/validation/R3_WINDOWS_ACCEPTANCE.md)、[Bug 修复](docs/validation/AUDIT_REMEDIATION.md)
 - [当前账号场景](docs/validation/REAL_SCENARIO_VALIDATION.md) · [v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)
 
+v1.3.1 之后的开发版支持在本地页面预览、应用和撤回分类校正，切换指定的库，并按时长、所有权、手柄和多人支持筛选。备份、恢复和清理运行历史的命令见 `steam-library history --help`。[使用说明](USAGE.zh.md)
+
 详细说明和测试记录目前主要使用中文。
 
 ## 维护者
