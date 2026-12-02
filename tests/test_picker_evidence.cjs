@@ -20,6 +20,17 @@ const document = {
 const context = vm.createContext({document, fetch: () => new Promise(() => {})});
 vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
 
+test('play filters intersect and keep unknown, historical and zero distinct', () => {
+  const row = {playtime_minutes: 0, playtime_state: 'known_zero', is_controller: false, is_multiplayer: null, ownership: 'shared'};
+  assert.ok(context.matchesPlayFacets(row, 'zero', 'no', 'unknown', 'shared'));
+  assert.ok(!context.matchesPlayFacets(row, 'zero', 'no', 'no', 'shared'));
+  assert.ok(context.matchesPlayFacets({}, 'unknown', 'unknown', 'unknown', 'unknown'));
+  assert.ok(!context.matchesPlayFacets({...row, playtime_state:'historical'}, 'zero', '', '', ''));
+  assert.ok(context.renderPlayFacets({...row, playtime_state:'historical'}).includes('历史 0 分钟'));
+  assert.equal(context.timeBand({playtime_minutes:119, playtime_state:'known_nonzero'}), 'short');
+  assert.equal(context.timeBand({playtime_minutes:120, playtime_state:'known_nonzero'}), 'long');
+});
+
 test('first observation year and month intersect and unknown never becomes 1970', () => {
   const game = {first_seen_year: '2026', first_seen_month: '2026-10', first_seen_at: '2026-10-05T00:00:00+00:00'};
   assert.equal(context.matchesFirstSeen(game, '2026', '10'), true);

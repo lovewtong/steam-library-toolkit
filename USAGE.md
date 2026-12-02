@@ -132,6 +132,10 @@ The classifiers select explicit `game` types by default. `--include-type all` in
 
 The picker uses Chinese classification labels in both documentation modes. Refresh the browser after publishing a new run. `--open INDEX` launches a game in Steam; it is not a preview operation.
 
+The development picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
+
+To edit a saved run, start `steam-library picker --serve --input outputs/corrected.json --edit-classification`. Choose **校正分类**, select a category, enter the evidence and preview the changes in both classifiers. Confirmation publishes a new generation at the selected input. **撤回上次校正** previews and reverses the most recent browser edit while that generation is current. The browser keeps old generations and stores the effective rules with each new one. To reuse a correction in a future collection, copy the AppID entry from that generation’s `classification_overrides.json` into your personal rules. [Correction examples](docs/guides/CLASSIFICATION_OVERRIDES.md)
+
 The review queue is available on main and in v1.1.0 or later, not v1.0.0:
 
 ```powershell

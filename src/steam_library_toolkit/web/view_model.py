@@ -19,6 +19,22 @@ def field_evidence(game):
     return {'fields': result}
 
 
+def play_facets(row):
+    evidence = row.get('playtime_evidence')
+    play = evidence.get('playtime_forever') if isinstance(evidence, dict) else None
+    if not isinstance(play, dict):
+        play = row.get('playtime') if isinstance(row.get('playtime'), dict) else {}
+    state = play.get('state')
+    minutes = play.get('value', play.get('minutes', row.get('playtime_minutes')))
+    if row.get('playtime_available') is False or state == 'unknown' or type(minutes) is not int or minutes < 0:
+        minutes, state = None, 'unknown'
+    elif state not in ('known_zero', 'known_nonzero', 'historical'):
+        state = 'unverified'
+    return {'playtime_minutes': minutes, 'playtime_state': state,
+            **{key: row.get(key) if type(row.get(key)) is bool else None
+               for key in ('is_multiplayer', 'is_controller')}}
+
+
 def normalized_games(games):
     if not isinstance(games, list):
         raise ValueError("PICKER_DATA_INVALID")
@@ -39,6 +55,7 @@ def normalized_games(games):
         result.append({"appid": str(value), "name": game["name"], "run_id": game.get("run_id"),
                        **manufacturer_fields(game),
                        **observation,
+                       **play_facets(game),
                        **membership_fields(game),
                        'first_seen_evidence': {'state': observation['first_seen_status'],
                                                'source': observation['first_seen_source']},

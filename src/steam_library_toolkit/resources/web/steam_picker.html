@@ -22,11 +22,16 @@
     .game a { color: var(--accent); text-decoration: none; padding: 0.25rem 0.5rem; background: rgba(102,192,244,0.2); border-radius: 4px; }
     .game a:hover { background: rgba(102,192,244,0.35); }
     .tip { font-size: 0.8rem; color: var(--muted); margin-top: 1rem; }
+    dialog { background: var(--bg); color: var(--text); width: min(34rem, 90vw); border: 1px solid var(--accent); border-radius: 6px; }
+    dialog label { display: grid; gap: .25rem; margin: .7rem 0; }
+    dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    button, dialog input, dialog textarea, dialog select { font: inherit; }
   </style>
 </head>
 <body>
   <h1>Steam 游戏库 · 按分类选游戏</h1>
   <p class="count" id="run">正在读取采集结果…</p>
+  <label id="libraryLabel" hidden>账号与运行 <select id="libraryChoice"></select></label>
   <div class="filters">
     <label>核心玩法 <select id="primary"><option value="">全部</option></select></label>
     <label>细分流派 <select id="sub"><option value="">全部</option></select></label>
@@ -37,13 +42,36 @@
     <label>发行商 <select id="publishers"><option value="">全部</option></select></label>
     <label>首次观察年份 <select id="firstSeenYear"><option value="">全部</option></select></label>
     <label>月份（UTC） <select id="firstSeenMonth"><option value="">全部</option></select></label>
+    <label>游玩时长 <select id="timeBand"><option value="">全部</option><option value="zero">0 分钟</option><option value="short">1–119 分钟</option><option value="long">至少 2 小时</option><option value="historical">历史记录</option><option value="unverified">旧格式未核验</option><option value="unknown">未知</option></select></label>
+    <label>手柄支持 <select id="controller"><option value="">全部</option><option value="yes">是</option><option value="no">否</option><option value="unknown">未知</option></select></label>
+    <label>多人模式 <select id="multiplayer"><option value="">全部</option><option value="yes">是</option><option value="no">否</option><option value="unknown">未知</option></select></label>
+    <label>所有权 <select id="ownership"><option value="">全部</option><option value="account_license">本账号许可</option><option value="shared">家庭共享</option><option value="unknown">未知</option></select></label>
     <span class="count" id="count">0 款</span>
   </div>
   <div class="list" id="list"></div>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">校正分类</h2>
+    <form id="reviewForm">
+      <div id="ruleInputs">
+        <label>表格主类 <select id="reviewCategory" required></select></label>
+        <label>校正依据 <textarea id="reviewReason" rows="2" maxlength="2000" required></textarea></label>
+        <details><summary>其他已核对字段</summary>
+          <label>附加规则（JSON 对象，可含参考资料、细分流派、氛围、强度、推荐语及厂商）<textarea id="reviewExtra" rows="6" spellcheck="false"></textarea></label>
+        </details>
+      </div>
+      <pre id="reviewDiff" aria-live="polite"></pre>
+      <button type="submit">预览变化</button>
+      <button id="reviewApply" type="button" disabled>确认并生成新运行</button>
+      <button id="reviewClose" type="button">关闭</button>
+    </form>
+  </dialog>
   <p class="tip">安装版使用 <code>steam-library picker --serve --input library.json</code> 启动服务；源码兼容入口为 <code>python steam_picker.py --serve --input library.json</code>。请替换为自己的库路径。点击「在 Steam 中打开」会唤起 Steam 启动游戏。</p>
 
   <script>
     let data = [];
+    let editor = null, reviewApp = null, reviewAction = null, acceptedPreview = null;
+    const libraryId = typeof location === 'undefined' ? '0' : new URL(location.href).searchParams.get('library') || '0';
+    const libraryQuery = '?library=' + encodeURIComponent(libraryId);
     const primaryEl = document.getElementById("primary");
     const subEl = document.getElementById("sub");
     const vibeEl = document.getElementById("vibe");
@@ -55,6 +83,27 @@
     const firstSeenMonthEl = document.getElementById('firstSeenMonth');
     const countEl = document.getElementById("count");
     const listEl = document.getElementById("list");
+    const facets = ['timeBand', 'controller', 'multiplayer', 'ownership'].map(id => document.getElementById(id));
+
+    function timeBand(game) {
+      if (['historical', 'unverified'].includes(game.playtime_state)) return game.playtime_state;
+      if (!['known_zero', 'known_nonzero'].includes(game.playtime_state) ||
+          !Number.isInteger(game.playtime_minutes) || game.playtime_minutes < 0) return 'unknown';
+      return game.playtime_minutes === 0 ? 'zero' : game.playtime_minutes < 120 ? 'short' : 'long';
+    }
+
+    function matchesPlayFacets(game, time, controller, multiplayer, ownership) {
+      const tri = value => value === true ? 'yes' : value === false ? 'no' : 'unknown';
+      return (!time || timeBand(game) === time) && (!controller || tri(game.is_controller) === controller)
+        && (!multiplayer || tri(game.is_multiplayer) === multiplayer) && (!ownership || (game.ownership || 'unknown') === ownership);
+    }
+
+    function renderPlayFacets(game) {
+      const tri = value => value === true ? '是' : value === false ? '否' : '未知';
+      const prefix = {historical: '历史 ', unverified: '旧格式未核验 '}[game.playtime_state] || '';
+      const duration = timeBand(game) === 'unknown' ? '未知' : prefix + game.playtime_minutes + ' 分钟';
+      return `<div class="meta">时长：${escapeHtml(duration)} · 手柄：${tri(game.is_controller)} · 多人：${tri(game.is_multiplayer)}</div>`;
+    }
 
     function distinct(arr) {
       const s = new Set(arr.filter(Boolean));
@@ -125,8 +174,10 @@
       const vibe = vibeEl.value.trim();
       const intensity = intensityEl.value.trim();
       const name = nameEl.value.trim().toLowerCase();
+      const selections = facets.map(el => el.value);
       const filtered = data.filter(g => {
         const a = g.analysis || {};
+        if (!matchesPlayFacets(g, ...selections)) return false;
         if (!matchesFirstSeen(g, firstSeenYearEl.value, firstSeenMonthEl.value)) return false;
         if (!matchesManufacturer(g.developers, developersEl.value) || !matchesManufacturer(g.publishers, publishersEl.value)) return false;
         if (primary && (a.primary || '').trim() !== primary) return false;
@@ -141,8 +192,10 @@
         const a = g.analysis || {};
         const url = "steam://rungameid/" + g.appid;
         return `<div class="game">
-          <div><span class="name">${escapeHtml(g.name)}</span><div class="meta">${escapeHtml(a.primary || "")} · ${escapeHtml(a.sub || "")} · ${escapeHtml(a.vibe || "")} · ${escapeHtml(a.intensity || "")}</div><div class="slogan">${escapeHtml(a.slogan || "")}</div>${renderMembership(g)}${renderManufacturers(g)}${renderFirstSeen(g)}${renderEvidence(g)}</div>
-          <a href="${url}">在 Steam 中打开</a>
+          <div><span class="name">${escapeHtml(g.name)}</span><div class="meta">${escapeHtml(a.primary || "")} · ${escapeHtml(a.sub || "")} · ${escapeHtml(a.vibe || "")} · ${escapeHtml(a.intensity || "")}</div><div class="slogan">${escapeHtml(a.slogan || "")}</div>${renderMembership(g)}${renderPlayFacets(g)}${renderManufacturers(g)}${renderFirstSeen(g)}${renderEvidence(g)}</div>
+          <div>${editor ? '<button type="button" data-edit="' + g.appid + '">校正分类</button>' : ''}
+          ${editor?.undo_appid === g.appid ? '<button type="button" data-undo="' + g.appid + '">撤回上次校正</button>' : ''}
+          <a href="${url}">在 Steam 中打开</a></div>
         </div>`;
       }).join("");
     }
@@ -185,12 +238,78 @@
     publishersEl.addEventListener('change', filter);
     firstSeenYearEl.addEventListener('change', filter);
     firstSeenMonthEl.addEventListener('change', filter);
+    facets.forEach(el => el.addEventListener('change', filter));
 
-    fetch("/api/library", {cache: "no-store"})
+    const byId = id => document.getElementById(id);
+    const dialog = byId('reviewDialog'), form = byId('reviewForm'), diff = byId('reviewDiff'), apply = byId('reviewApply');
+    function clearPreview() { acceptedPreview = null; apply.disabled = true; diff.textContent = ''; }
+    form.addEventListener('input', clearPreview);
+    byId('reviewClose').addEventListener('click', () => dialog.close());
+    listEl.addEventListener('click', event => {
+      const target = event.target.closest('button[data-edit],button[data-undo]');
+      if (!target || !editor) return;
+      clearPreview();
+      reviewAction = target.dataset.undo ? 'undo' : 'edit';
+      reviewApp = data.find(game => game.appid === (target.dataset.undo || target.dataset.edit));
+      const {main_category, reason, ...extra} = reviewApp.review_rule || {};
+      byId('reviewTitle').textContent = (reviewAction === 'undo' ? '撤回分类校正 · ' : '校正分类 · ') + reviewApp.name;
+      byId('ruleInputs').hidden = reviewAction === 'undo';
+      byId('reviewReason').disabled = byId('reviewCategory').disabled = reviewAction === 'undo';
+      byId('reviewCategory').replaceChildren(new Option('请选择主类', ''), ...editor.categories.map(c => new Option(c, c)));
+      byId('reviewCategory').value = main_category || '';
+      byId('reviewReason').value = reason || '';
+      byId('reviewExtra').value = JSON.stringify(extra, null, 2);
+      dialog.showModal();
+    });
+    function currentChange() {
+      const change = {action: reviewAction, revision: editor.revision, appid: reviewApp.appid};
+      if (reviewAction === 'edit') {
+        const extra = JSON.parse(byId('reviewExtra').value || '{}');
+        if (!extra || Array.isArray(extra) || typeof extra !== 'object') throw new Error('附加规则需要 JSON 对象。');
+        change.rule = {...extra, main_category: byId('reviewCategory').value, reason: byId('reviewReason').value};
+      }
+      return change;
+    }
+    async function reviewRequest(route, body) {
+      const response = await fetch('/api/review/' + route + libraryQuery, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || '请求未完成，请刷新后重试。');
+      return result;
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault(); clearPreview();
+      try {
+        const change = currentChange(), result = await reviewRequest('preview', change);
+        if (!dialog.open || JSON.stringify(change) !== JSON.stringify(currentChange())) return;
+        const labels = {main_category:'表格主类', primary:'网页主类', sub:'细分流派', vibe:'氛围', intensity:'强度', slogan:'推荐语', developers:'开发商', publishers:'发行商'};
+        const differences = Object.keys(labels).filter(k => JSON.stringify(result.before[k]) !== JSON.stringify(result.after[k]));
+        diff.textContent = differences.map(k => labels[k] + '：' + (result.before[k] ?? '未知') + ' → ' + (result.after[k] ?? '未知')).join('\n') || '分类值相同，本次更新校正依据。';
+        diff.textContent += '\n生效规则：' + JSON.stringify(result.rule, null, 2);
+        acceptedPreview = {...change, preview: result.preview}; apply.disabled = false;
+      } catch (error) { clearPreview(); diff.textContent = error.message; }
+    });
+    apply.addEventListener('click', async () => {
+      if (!acceptedPreview) return;
+      const request = acceptedPreview;
+      clearPreview();
+      try { await reviewRequest('apply', request); location.reload(); }
+      catch (error) { diff.textContent = error.message; }
+    });
+
+    fetch('/api/libraries', {cache: 'no-store'}).then(r => r.json()).then(choices => {
+      if (!choices.length) return;
+      const select = byId('libraryChoice');
+      choices.forEach(c => select.add(new Option([c.name, c.account, c.run_id || c.status].filter(Boolean).join(' · '), c.id)));
+      select.value = libraryId;
+      byId('libraryLabel').hidden = false;
+      select.addEventListener('change', () => { location.search = '?library=' + encodeURIComponent(select.value); });
+    }).catch(() => {});
+    fetch("/api/library" + libraryQuery, {cache: "no-store"})
       .then(r => { if (!r.ok) throw new Error('library unavailable'); return r.json(); })
       .then(json => {
         data = json.games;
         const run = json.run;
+        editor = run.editor || null;
         document.getElementById('run').textContent = run.run_id
           ? `采集时间：${run.generated_at || '未知'} · 状态：${run.status} · 账号：${run.account || '未知'} · 运行：${run.run_id}`
           : '旧格式分类：未核验实时来源，请采集后使用 --input 指定运行。';

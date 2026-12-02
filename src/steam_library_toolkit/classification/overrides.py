@@ -20,6 +20,13 @@ def unique_object(pairs):
 def read_rules(path):
     try:
         data = json.loads(Path(path).read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
+    except ValueError:
+        raise ValueError('CLASSIFICATION_OVERRIDE_INVALID：校正规则格式无效') from None
+    return validated_rules(data)
+
+
+def validated_rules(data):
+    try:
         if (not isinstance(data, dict) or set(data) != {'schema_version', 'apps'}
                 or type(data['schema_version']) is not int or data['schema_version'] != 1
                 or not isinstance(data['apps'], dict)):
@@ -28,7 +35,7 @@ def read_rules(path):
         from steam_library_toolkit.sources.metadata import MANUFACTURER_FIELDS, manufacturer_names
         allowed = {'main_category', 'reason', 'reference', 'sub', 'vibe', 'intensity', 'slogan', *MANUFACTURER_FIELDS}
         for appid, rule in data['apps'].items():
-            if (not appid.isascii() or not appid.isdigit() or str(int(appid)) != appid
+            if (not isinstance(appid, str) or not appid.isascii() or not appid.isdigit() or str(int(appid)) != appid
                     or not 0 < int(appid) <= 0xffffffff or not isinstance(rule, dict)
                     or 'reason' not in rule or not set(rule) <= allowed
                     or not {'main_category', *MANUFACTURER_FIELDS}.intersection(rule)
