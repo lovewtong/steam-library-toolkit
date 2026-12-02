@@ -64,11 +64,24 @@ class RunHistoryTests(unittest.TestCase):
         for failure in ('copy', 'pointer'):
             dest = self.root / ('recovery-' + failure)
             failure_point = (patch.object(shutil, 'copyfileobj', side_effect=OSError('copy failed'))
-                             if failure == 'copy' else patch.object(Path, 'replace', side_effect=OSError('publish failed')))
+                             if failure == 'copy' else patch('steam_library_toolkit.cli.history.publish_new_pointer',
+                                                             side_effect=OSError('publish failed')))
             with failure_point, self.assertRaises(OSError):
                 copy_run(self.archive, dest)
             self.assertFalse(dest.exists())
             self.assertTrue(copy_run(self.archive, dest).is_file())
+
+    def test_pointer_created_during_restore_is_never_replaced(self):
+        from unittest.mock import patch
+        from steam_library_toolkit.cli.history import publish_new_pointer
+        destination = self.root / 'contended-recovery'
+        def contender(pending, pointer):
+            pointer.write_bytes(b'other publisher')
+            publish_new_pointer(pending, pointer)
+        with patch('steam_library_toolkit.cli.history.publish_new_pointer', contender), self.assertRaises(FileExistsError):
+            copy_run(self.archive, destination)
+        self.assertEqual((destination / 'games.current.json').read_bytes(), b'other publisher')
+        self.assertEqual(len(list(destination.iterdir())), 1)
 
     def test_foreign_account_hardlinked_backup_and_extra_files(self):
         import hashlib

@@ -3,6 +3,7 @@ import argparse
 from contextlib import ExitStack, suppress
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -113,9 +114,20 @@ def copy_run(source, destination):
                 rollback.callback(pending.unlink, missing_ok=True)
                 temp.write(raw)
             pointer = manifest_path(output)
-            pending.replace(pointer)
+            publish_new_pointer(pending, pointer)
             rollback.pop_all()
+            with suppress(OSError):
+                pending.unlink(missing_ok=True)
             return pointer
+
+
+def publish_new_pointer(pending, pointer):
+    # Windows rename is exclusive. POSIX rename would replace an existing
+    # file, so use the same no-overwrite hard link as the review exporter.
+    if os.name == 'nt':
+        pending.rename(pointer)
+    else:
+        os.link(pending, pointer)
 
 
 def remove_empty(path):
