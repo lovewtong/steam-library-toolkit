@@ -2,7 +2,7 @@
 
 [中文 README](README.zh.md) · [English](USAGE.md)
 
-### 运行历史（v1.3.1 之后的开发版）
+## 运行历史（v1.4.0）
 
 用 `steam-library history list --input games.json` 查看运行历史。
 用 `steam-library history backup --input games.json --to backup-01` 备份当前运行。
@@ -47,7 +47,7 @@ steam-library picker --serve --input library.json
 
 源码环境继续用 `npm ci`。安装后的 `steam-library node --install` 使用包内锁文件，将依赖安装到 `<数据目录>/.steam_node`；可通过 `STEAM_LIBRARY_NODE_HOME` 指定独立 Node 目录，已有的非托管目录会被拒绝。安装需要网络，但不执行 Steam 认证。已有非标准位置的依赖也可通过 `NODE_PATH` 指定。Python API-only、快照导入和保存库处理不需要客户端桥接。
 
-十二月开发版会先在相邻临时目录安装托管运行环境，确认模块能加载后再切换。安装失败时保留原环境；成功时也会保留旧目录，并打印 `.runtime-backup-*` 备份路径，备份不会自动删除。源码目录中的 `npm ci` 仍按 npm 的正常行为原地替换依赖。
+从 v1.3.1 起，程序会先在相邻临时目录安装托管运行环境，确认模块能加载后再切换。安装失败时保留原环境；成功时也会保留旧目录，并打印 `.runtime-backup-*` 备份路径，备份不会自动删除。源码目录中的 `npm ci` 仍按 npm 的正常行为原地替换依赖。
 
 更新或恢复运行环境前先停止采集。可捕获的错误和 Ctrl+C 会在切换失败时恢复旧目录；两次目录重命名之间断电或被强制终止，仍可能需要手动恢复。若原目录缺失，先检查保留备份中的托管标记和包文件，再把备份重命名回原路径。若两个目录都存在，保留两者，确认使用哪一个后再移动。这只恢复 Node 依赖，游戏库运行记录和凭据另行保存。
 
@@ -144,7 +144,7 @@ outputs/
 
 无论阅读哪种语言的文档，当前页面分类标签都使用中文。发布新运行后刷新浏览器。`--open INDEX` 会在 Steam 中启动游戏，不是预览操作。
 
-开发版页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
+v1.4.0 的页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
 
 要校正已保存的运行，执行 `steam-library picker --serve --input outputs/corrected.json --edit-classification`。点「校正分类」，选择主类并填写依据，预览表格和网页两处变化，确认后会在所选输入路径生成新运行。只要该运行仍是当前运行，「撤回上次校正」就能预览并撤回最近一次网页校正。旧运行会保留。校正随已核验的源库进入补全与重分类结果，同账号在同一输出目标再次采集时也会沿用。暂时缺席的游戏回来后仍采用原校正。其他账号和独立采集目标各自保存规则。手柄及多人筛选只采用已核验 AppID 的字段观察。[校正规则示例](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
@@ -156,7 +156,7 @@ outputs/
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json
 ```
 
-开发商／发行商筛选、首次观察日期和家庭采集已在 v1.2.0 和 `main`，v1.0.0 和 v1.1.0 不包含这些功能。上方包安装命令属于 v1.2.0 之后的开发功能，该发行标签仍使用根目录脚本。用法见[厂商说明](docs/guides/MANUFACTURER_FACETS.md)和[时间分类](docs/guides/TIME_CLASSIFICATION.md)。收藏计划使用 README 中的命令预览和导出，不要交给旧 Node 写回工具。
+开发商／发行商筛选、首次观察日期和家庭采集已在 v1.2.0 和 `main`，v1.0.0 和 v1.1.0 不包含这些功能。上述安装包命令适用于 v1.3.0 及以后的版本，v1.2.0 使用根目录脚本。用法见[厂商说明](docs/guides/MANUFACTURER_FACETS.md)和[时间分类](docs/guides/TIME_CLASSIFICATION.md)。收藏计划使用 README 中的命令预览和导出，不要交给旧 Node 写回工具。
 
 ## 证据与故障排查
 
