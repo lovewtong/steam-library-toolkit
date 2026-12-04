@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "41028e1f2b2dfa3a8b863d28771a159848692b52",
+  "reviewed_at": "2026-12-04",
+  "scope": "对历史 155 项样本之外的两个 AppID 补充主类回归。子类只记录预期输出。",
+  "samples": [
+    {
+      "appid": 100,
+      "name": "Counter-Strike: Condition Zero Deleted Scenes",
+      "genres": [],
+      "baseline": {
+        "main_category": "其他",
+        "primary": "其他",
+        "sub": "待核对"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reference": "https://valvearchive.com/Games/Counter-Strike%20Condition%20Zero/Documents/Counter_Strike_Condition_Zero_Prima_Official_eGuide.pdf#page=78"
+    },
+    {
+      "appid": 2103130,
+      "name": "中国式相亲",
+      "genres": [],
+      "baseline": {
+        "main_category": "其他",
+        "primary": "其他",
+        "sub": "待核对"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reference": "https://store.steampowered.com/app/2103130/?cc=cn&l=schinese"
+    }
+  ]
+}

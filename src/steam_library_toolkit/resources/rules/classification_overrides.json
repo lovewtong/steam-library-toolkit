@@ -1007,6 +1007,131 @@
       "sub": "仙侠 MMORPG",
       "reason": "2026-12-02 第一方资料核对。蒸汽平台 1541840 的游戏介绍写明海外版、仙家门派、阵营对战与秘境探索；发行方列出的类型包括大型多人在线和角色扮演。",
       "reference": "https://store.steamchina.com/app/1541840/_/"
+    },
+    "43110": {
+      "main_category": "射击",
+      "reason": "2010 年 PC 原版在 GOG 的类型为射击，视角为第一人称。",
+      "reference": "https://www.gog.com/en/game/metro_2033"
+    },
+    "43160": {
+      "main_category": "射击",
+      "reason": "Steam 社区对应 Complete Edition，原版产品说明以第一人称射击描述其战斗。",
+      "reference": "https://www.gog.com/en/game/metro_last_light_complete_edition"
+    },
+    "1449560": {
+      "main_category": "射击",
+      "reason": "Deep Silver 确认 PC 增强版使用独立库条目，其作品介绍将核心玩法列为第一人称射击。",
+      "reference": "https://www.deepsilver.com/games/metro-exodus/news/metro-exodus-pc-enhanced-out-now"
+    },
+    "100": {
+      "main_category": "射击",
+      "reason": "Valve 为 Deleted Scenes 单独发布战役任务。Prima 官方攻略的同名章节记录了这些任务中的枪战。",
+      "reference": "https://valvearchive.com/Games/Counter-Strike%20Condition%20Zero/Documents/Counter_Strike_Condition_Zero_Prima_Official_eGuide.pdf#page=78"
+    },
+    "15150": {
+      "main_category": "模拟经营",
+      "reason": "Windows 原版商店介绍写明玩家选择并照顾一只虚拟猫，育碧 PC 手册补充了喂食与训练等操作。",
+      "reference": "https://web.archive.org/web/20160510062431id_/http://store.steampowered.com/app/15150"
+    },
+    "438490": {
+      "main_category": "RPG",
+      "reason": "万代南梦宫的 PC 双作介绍将讨伐荒神的玩法归为动作角色扮演。438490 对应 Rage Burst。",
+      "reference": "https://en.bandainamcoent.eu/god-eater/god-eater-2-rage-burst-god-eater-resurrection"
+    },
+    "439700": {
+      "main_category": "射击",
+      "reason": "此 AppID 的商店标题为 Z1 Battle Royale: Test Server。Daybreak 在同页说明其 King of the Kill 渊源和枪械玩法。",
+      "reference": "https://store.steampowered.com/app/439700/"
+    },
+    "460870": {
+      "main_category": "RPG",
+      "reason": "万代南梦宫把 Resurrection 与续作分别列为 PC 上的动作角色扮演作品。Steam 社区确认了前者的独立条目。",
+      "reference": "https://en.bandainamcoent.eu/god-eater/god-eater-2-rage-burst-god-eater-resurrection"
+    },
+    "524440": {
+      "main_category": "射击",
+      "reason": "育碧说明初代《全境封锁》使用独立测试客户端，游戏的核心战斗为第三人称掩体射击。",
+      "reference": "https://news.ubisoft.com/en-us/article/53r6MiFGeQjV9dWS7uDKZ5/the-division-looking-back-on-2-years-of-live-operations"
+    },
+    "623990": {
+      "main_category": "射击",
+      "reason": "育碧的 FAQ 确认《围攻》测试客户端独立安装，用来测试这款团队战术射击游戏的更新。",
+      "reference": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/1WEhJmxxT6dAn1Gw2YjH3G/test-server-faq"
+    },
+    "681820": {
+      "main_category": "RPG",
+      "reason": "软星的 Steam 上线公告对应原作配音版，方块游戏将这版《仙剑奇侠传四》列为角色扮演。",
+      "reference": "https://store.cubejoy.com/html/en/store/boxgoodsdetail/detail2.html"
+    },
+    "717690": {
+      "main_category": "射击",
+      "reason": "Starbreeze 和本 AppID 的发售公告都把这款合作游戏归为第一人称射击。",
+      "reference": "https://www.starbreeze.com/news/starbreeze-releases-new-cinematic-trailer-for-overkills-the-walking-dead-revealing-the-co-op-action-shooters-first-character-aidan/"
+    },
+    "760620": {
+      "main_category": "RPG",
+      "reason": "101XP 在原版的 Steam 公告中将其定义为单人冒险 RPG，耕作、采矿和制作是其中的沙盒玩法。",
+      "reference": "https://store.steampowered.com/news/posts/?appgroupname=Deiland&appids=760620&enddate=1605354541&feed=steam_community_announcements"
+    },
+    "774941": {
+      "main_category": "射击",
+      "reason": "Offworld 在此 AppID 发布 Squad 公开测试公告，正式作品的开发者介绍写明战术第一人称射击。",
+      "reference": "https://steamcommunity.com/games/774941/announcements/detail/2914348681187470400"
+    },
+    "884050": {
+      "main_category": "RPG",
+      "reason": "原 Steam 商店介绍写明主角培养、地下城探索和战斗，按角色成长与冒险归入 RPG。",
+      "reference": "https://web.archive.org/web/20190417153843id_/https://store.steampowered.com/app/884050/"
+    },
+    "892520": {
+      "main_category": "射击",
+      "reason": "开发团队在同一篇公告中给出 World War 3 PTE 的库内名称，并介绍测试版本的枪战和团队死斗玩法。",
+      "reference": "https://store.steampowered.com/news/posts/?appids=674020&enddate=1637931686&feed=steam_community_announcements"
+    },
+    "1007390": {
+      "main_category": "动作/冒险",
+      "reason": "此 AppID 的成就写明挥剑、格挡和首领战，发行方的玩法介绍将这些战斗描述为俯视角砍杀。",
+      "reference": "https://steamcommunity.com/achievements/1007390"
+    },
+    "1256690": {
+      "main_category": "休闲/益智",
+      "reason": "二代的商店介绍说明各关需要在规定次数内折纸，得到目标形状。",
+      "reference": "https://web.archive.org/web/20210511084354id_/https://store.steampowered.com/app/1256690/Hot_And_Lovely_2/"
+    },
+    "1292790": {
+      "main_category": "休闲/益智",
+      "reason": "原 Steam 商店介绍了按扫雷规则揭格、交换图片碎片完成拼图的过关方式。",
+      "reference": "https://web.archive.org/web/20200702074331id_/https://store.steampowered.com/app/1292790/"
+    },
+    "1304060": {
+      "main_category": "休闲/益智",
+      "reason": "发行后的原版商店介绍写明从画面寻找提示并完成各关小游戏，按关卡解谜归类。",
+      "reference": "https://web.archive.org/web/20200522064751id_/https://store.steampowered.com/app/1304060/Midsummer/"
+    },
+    "1831250": {
+      "main_category": "RPG",
+      "reason": "开发团队将作品定位为 CRPG 与策略的混合体。玩家可选择作为战士、商人等角色驾驶车辆探索废土、承接委托或交易，主类取 RPG。",
+      "reference": "https://store.steampowered.com/app/1831250/?cc=cn&l=schinese"
+    },
+    "2103130": {
+      "main_category": "模拟经营",
+      "reason": "开发者说明玩家在恋爱模拟之外还需经营相亲会所、招募会员并为其安排配对。",
+      "reference": "https://store.steampowered.com/app/2103130/?cc=cn&l=schinese"
+    },
+    "2172510": {
+      "main_category": "休闲/益智",
+      "reason": "原版商店说明玩家点击鼠标控制炼妖壶反弹，击退敌人并逐关完成挑战。按弹射闯关归入休闲组。",
+      "reference": "https://web.archive.org/web/20221124063052id_/https://store.steampowered.com/app/2172510/"
+    },
+    "3417590": {
+      "main_category": "射击",
+      "reason": "Focus 的 FAQ 对应 Steam 上独立的 Space Marine 2 测试客户端，发行说明将其战斗归为第三人称射击。",
+      "reference": "https://community.focus-entmt.com/focus-entertainment/space-marine-2/blogs/174-public-test-server-faq"
+    },
+    "2871050": {
+      "main_category": "射击",
+      "reason": "原商店正文描述拾取武器进行战斗训练，其截图展示玩家以第一人称瞄准开火并显示弹药计数。按画面中可核对的战斗方式归入射击。",
+      "reference": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2871050/ss_e029089fe37db8ae3cfbd1ec1b2bde10d28cae57.1920x1080.jpg?t=1710939137"
     }
   }
 }

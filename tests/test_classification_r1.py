@@ -41,8 +41,16 @@ class R1ClassificationTests(unittest.TestCase):
             with self.subTest(appid=row['appid'], name=row['name']):
                 self.assertEqual(row['actual'], row['expected'])
                 self.assertEqual(row['mismatches'], [])
-        self.assertEqual(report['evidence_status'],
-                         {'refreshed': 25, 'unavailable': 2, 'historical_not_refreshed': 4})
+        self.assertEqual(report['evidence_status'], {'refreshed': 27, 'historical_not_refreshed': 4})
+        by_id = {row['appid']: row for row in report['results']}
+        self.assertEqual(by_id[15150]['evidence_status'], 'refreshed')
+        halo = by_id[2871050]
+        self.assertEqual(halo['evidence_status'], 'refreshed')
+        self.assertEqual(halo['actual'], {'main_category': '射击', 'primary': '射击 (FPS/TPS)', 'sub': '待核对'})
+        for evidence in (halo['fields']['primary'], halo['table_fields']['main_category']):
+            self.assertEqual(evidence['state'], 'reviewed')
+            self.assertIn('/apps/2871050/ss_e029089fe37db8ae3cfbd1ec1b2bde10d28cae57', evidence['reference'])
+        self.assertEqual(halo['fields']['sub']['state'], 'unknown')
 
     def test_all_builtin_rules_survive_renaming_and_do_not_overclaim_field_review(self):
         expected = {str(s['appid']): s['expected'] for s in self.editorial_samples}
@@ -55,7 +63,13 @@ class R1ClassificationTests(unittest.TestCase):
                     five, table = classify_one(game, self.rules), classify_library([game], self.rules)[0]
                     self.assertEqual(table['main_category'], expected[aid]['main_category'])
                     self.assertEqual(five['analysis']['primary'], expected[aid]['primary'])
-                    self.assertEqual(five['analysis']['sub'], expected[aid]['sub'])
+                    if 'sub' in rule:
+                        self.assertEqual(five['analysis']['sub'], expected[aid]['sub'])
+                    else:
+                        uncorrected = classify_one(game, {})['analysis']
+                        expected_sub = (uncorrected['sub'] if uncorrected['primary'] == five['analysis']['primary']
+                                        else '待核对')
+                        self.assertEqual(five['analysis']['sub'], expected_sub)
                     for field, evidence in five['classification_evidence']['fields'].items():
                         reviewed = field == 'primary' or field in rule
                         self.assertEqual(evidence['state'] == 'reviewed', reviewed)

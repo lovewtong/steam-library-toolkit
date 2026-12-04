@@ -44,10 +44,11 @@ class ClassificationBatchTests(unittest.TestCase):
 
     def test_saved_rebuild_resolves_only_selected_items_and_plan_agrees(self):
         ids = tuple(s['appid'] for s in self.samples)
-        rows, audit = run_bundle('batch-before', ids + (15150,))
+        unknown_id = 4294967295
+        rows, audit = run_bundle('batch-before', ids + (unknown_id,))
         by_id = {s['appid']: s for s in self.samples}
         for row in rows:
-            sample = by_id.get(row['appid'], {'name': 'Petz Catz 2', 'genres': []})
+            sample = by_id.get(row['appid'], {'name': 'Unclassified Fixture', 'genres': []})
             row.update({key: copy.deepcopy(sample[key]) for key in ('name', 'genres')})
         before_rows = copy.deepcopy(rows)
         previous = {aid: rule for aid, rule in self.rules.items() if int(aid) not in ids}
@@ -57,7 +58,7 @@ class ClassificationBatchTests(unittest.TestCase):
             with patch('steam_library_toolkit.classification.overrides.load_overrides', return_value=previous):
                 publish_run(source, rows, audit)
             old_report, *_ = build_review(source)
-            self.assertEqual({i['appid'] for i in old_report['items']}, set(ids) | {15150})
+            self.assertEqual({i['appid'] for i in old_report['items']}, set(ids) | {unknown_id})
             self.assertTrue(all(i['priority'] == 1 for i in old_report['items']))
             original_files = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
             with patch('steam_library_toolkit.classification.overrides.load_overrides', return_value=self.rules):
@@ -70,14 +71,14 @@ class ClassificationBatchTests(unittest.TestCase):
                 row['run_id'] = audit['run_id']
             self.assertEqual(after_rows, before_rows)
             report, *_ = build_review(target)
-            self.assertEqual([i['appid'] for i in report['items']], [15150])
+            self.assertEqual([i['appid'] for i in report['items']], [unknown_id])
             self.assertIn('primary_unknown', report['items'][0]['reasons'])
             table = {r['appid']: r for r in json.loads(resolve_artifact(target, 'classified.json').read_bytes())}
             shown = {int(g['appid']): g for g in PickerLibrary(target).read()['games']}
             frozen = read_rules(resolve_artifact(target, 'classification_overrides.json'))
             self.assertEqual(set(frozen), {str(aid) for aid in ids})
             plan, *_ = build_plan(target, ACCOUNT)
-            self.assertEqual(set(plan['eligible_appids']), set(ids) | {15150})
+            self.assertEqual(set(plan['eligible_appids']), set(ids) | {unknown_id})
             for aid, sample in by_id.items():
                 with self.subTest(appid=aid):
                     expected = sample['expected']
