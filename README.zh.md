@@ -39,7 +39,7 @@
 在 PowerShell 中执行：
 
 ```powershell
-git clone --branch v1.3.1 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.4.0 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
@@ -47,7 +47,7 @@ python -m venv .venv
 npm ci
 ```
 
-以上命令安装 v1.3.1 标签。从 wheel 安装时，下载后运行 `python -m pip install ./steam_library_toolkit-1.3.1-py3-none-any.whl`。使用客户端采集时，再运行 `steam-library node --install` 准备依赖。已安装的命令见 `steam-library --help`。[v1.3.1 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+如果使用 wheel 安装包，下载 v1.4.0 的 wheel 后运行 `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`。使用客户端采集时，再运行 `steam-library node --install` 准备依赖。[下载发行包](https://github.com/lovewtong/steam-library-toolkit/releases)
 
 源码运行时，默认配置、缓存和输出仍位于仓库根目录；wheel 安装后默认使用当前工作目录。启动命令前设置 `STEAM_LIBRARY_HOME` 可选择其他数据目录，显式 `--input`、`--output` 路径按原有方式处理。详见[安装后的用法](USAGE.zh.md#安装后的命令与数据目录)。
 
@@ -110,9 +110,9 @@ $steamAccount = 'YOUR_STEAMID64'
 
 ## 版本
 
-当前版本为 v1.3.1，标签指向 `39c7b55`。此版加强了游戏库和商店数据的核对，托管 Node 环境更新失败时会恢复旧环境，并修正了导出与打包问题。[版本说明](docs/releases/V1_3_1_RELEASE_NOTES.md) · [下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+v1.4.0 支持在网页里校正分类、切换已保存的库，按时长、所有权、手柄或多人支持筛选游戏。`history` 命令可以备份和恢复已核验的运行，也可以先预览、再清理已备份的旧运行。[v1.4.0 说明与升级步骤](docs/releases/V1_4_RELEASE_NOTES.md)
 
-候选使用含 829 条记录的 v1.3.0 历史库完成了实际升级和回退。公开的六个附件均通过 SHA-256 比对。[升级与回退](docs/validation/V1_3_1_RELEASE_ACCEPTANCE.md) · [发布记录](releases/v1.3.1-publication.json)
+需要回退到 v1.3.1 时，请使用该版本原有的 wheel 和升级前的数据备份。[v1.3.1 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
 ## 已知限制
 
@@ -134,8 +134,6 @@ $steamAccount = 'YOUR_STEAMID64'
 - [发布说明](RELEASE_NOTES.md) · [稳定版范围](docs/releases/STABLE_RELEASE_SCOPE.md)
 - 测试记录：[性能](docs/validation/R2_PERFORMANCE_BASELINE.md)、[Windows 使用流程](docs/validation/R3_WINDOWS_ACCEPTANCE.md)、[Bug 修复](docs/validation/AUDIT_REMEDIATION.md)
 - [当前账号场景](docs/validation/REAL_SCENARIO_VALIDATION.md) · [v1.3.0 范围](docs/releases/V1_3_RELEASE_PLAN.md)
-
-v1.3.1 之后的开发版支持在本地页面预览、应用和撤回分类校正，切换指定的库，并按时长、所有权、手柄和多人支持筛选。备份、恢复和清理运行历史的命令见 `steam-library history --help`。[使用说明](USAGE.zh.md)
 
 详细说明和测试记录目前主要使用中文。
 

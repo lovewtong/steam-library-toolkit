@@ -2,7 +2,7 @@
 
 [English README](README.md) · [简体中文](USAGE.zh.md)
 
-### Run history (development version after v1.3.1)
+## Run history (v1.4.0)
 
 Use `steam-library history list --input games.json` to see runs. Back up the
 current run with `steam-library history backup --input games.json --to backup-01`.
@@ -51,7 +51,7 @@ steam-library picker --serve --input library.json
 
 In a checkout, `npm ci` remains the normal Node setup. For an installed package, `steam-library node --install` uses the bundled lockfile and installs dependencies into `<data directory>/.steam_node`. Set `STEAM_LIBRARY_NODE_HOME` to choose a separate Node directory; existing unmanaged directories are rejected. Installation needs network access and does not authenticate to Steam. For a nonstandard existing dependency location, `NODE_PATH` is also supported. Python API-only, snapshot and saved-library workflows do not need the client bridge.
 
-The December development version installs managed runtime updates in a temporary sibling directory and checks that the modules load before switching. A failed install keeps the existing runtime. Successful updates retain the previous directory at the printed `.runtime-backup-*` path; nothing removes these backups automatically. Source-checkout `npm ci` still replaces dependencies in place.
+Since v1.3.1 the toolkit installs managed runtime updates in a temporary sibling directory and checks that the modules load before switching. A failed install keeps the existing runtime. Successful updates retain the previous directory at the printed `.runtime-backup-*` path; nothing removes these backups automatically. Source-checkout `npm ci` still replaces dependencies in place.
 
 Stop collection before updating or restoring a runtime. Caught errors and Ctrl+C restore the previous directory if the switch fails; a power loss or forced process termination between directory renames may still need manual recovery. If the active directory is missing, inspect the retained backup's marker and package files, then rename that backup to the original runtime path. If both directories exist, preserve both and verify which one to use before moving anything. This procedure restores Node dependencies only; library runs and credentials are separate.
 
@@ -148,7 +148,7 @@ The classifiers select explicit `game` types by default. `--include-type all` in
 
 The picker uses Chinese classification labels in both documentation modes. Refresh the browser after publishing a new run. `--open INDEX` launches a game in Steam; it is not a preview operation.
 
-The development picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
+The v1.4.0 picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
 
 To edit a saved run, start `steam-library picker --serve --input outputs/corrected.json --edit-classification`. Choose **校正分类**, select a category, enter the evidence and preview the changes in both classifiers. Confirmation publishes a new generation at the selected input. **撤回上次校正** previews and reverses the most recent browser edit while that generation is current. The browser keeps old generations. Corrections follow the verified source through enrichment and reclassification, and carry forward when collecting the same account at the same output. They also apply if a temporarily absent game returns. Other accounts and independent library targets keep their own rules. Controller and multiplayer values require an observation bound to the game’s AppID. [Correction examples](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
@@ -160,7 +160,7 @@ The review queue is available on main and in v1.1.0 or later, not v1.0.0:
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json
 ```
 
-Developer/publisher filters, first-observation dates and family collection are available in v1.2.0 and on `main`, but are not included in v1.0.0 or v1.1.0. The package-installation commands above are development features after v1.2.0; use root scripts on that release tag. See [manufacturer usage](docs/guides/MANUFACTURER_FACETS.md) and [time classification](docs/guides/TIME_CLASSIFICATION.md). Use the README's commands to preview and export plans; do not pass them to legacy Node writers.
+Developer/publisher filters, first-observation dates and family collection are available in v1.2.0 and on `main`, but are not included in v1.0.0 or v1.1.0. The package-installation commands above require v1.3.0 or later. Use the root scripts with v1.2.0. See [manufacturer usage](docs/guides/MANUFACTURER_FACETS.md) and [time classification](docs/guides/TIME_CLASSIFICATION.md). Use the README's commands to preview and export plans; do not pass them to legacy Node writers.
 
 ## Evidence and troubleshooting
 

@@ -39,7 +39,7 @@ Use Windows with Steam installed and signed in. The project has been tested with
 From PowerShell:
 
 ```powershell
-git clone --branch v1.3.1 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.4.0 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
@@ -47,7 +47,7 @@ python -m venv .venv
 npm ci
 ```
 
-These commands install the v1.3.1 tag. For a wheel installation, download the wheel and run `python -m pip install ./steam_library_toolkit-1.3.1-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. Installed commands are listed under `steam-library --help`. [v1.3.1 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+For a wheel installation, download the v1.4.0 wheel and run `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. [Release downloads](https://github.com/lovewtong/steam-library-toolkit/releases)
 
 In a source checkout, default configuration, cache and output paths remain at the repository root. An installed wheel uses the current working directory. Set `STEAM_LIBRARY_HOME` before starting a command to choose another data directory; explicit `--input` and `--output` paths retain their usual meaning. See [installed usage](USAGE.md#installed-commands-and-data-directories).
 
@@ -110,9 +110,9 @@ This check runs offline. See [advanced usage](USAGE.md) for account selection, s
 
 ## Versions
 
-The current release is v1.3.1 at `39c7b55`. It checks library and store data more closely, preserves the previous managed Node runtime if an update fails, and fixes export and packaging issues. [Release notes](docs/releases/V1_3_1_RELEASE_NOTES.md) · [Downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+v1.4.0 adds browser classification edits, filters for playtime, ownership, controller and multiplayer support, and a selector for saved libraries. The `history` command backs up and restores verified runs and can prune a backed-up run after a preview. [v1.4.0 notes and upgrade instructions](docs/releases/V1_4_RELEASE_NOTES.md)
 
-The candidate passed an upgrade and rollback using a saved v1.3.0 library with 829 records. All six public assets matched their recorded SHA-256 digests. [Upgrade and rollback](docs/validation/V1_3_1_RELEASE_ACCEPTANCE.md) · [Publication record](releases/v1.3.1-publication.json)
+For a rollback to v1.3.1, use its original wheel and your pre-upgrade data backup. [v1.3.1 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
 ## Limitations
 
@@ -134,8 +134,6 @@ The candidate passed an upgrade and rollback using a saved v1.3.0 library with 8
 - [Release notes](RELEASE_NOTES.md) · [Stable scope](docs/releases/STABLE_RELEASE_SCOPE.md)
 - Test reports: [performance](docs/validation/R2_PERFORMANCE_BASELINE.md), [Windows workflow](docs/validation/R3_WINDOWS_ACCEPTANCE.md), [bug fixes](docs/validation/AUDIT_REMEDIATION.md)
 - [Current account scenarios](docs/validation/REAL_SCENARIO_VALIDATION.md) · [v1.3.0 scope](docs/releases/V1_3_RELEASE_PLAN.md)
-
-On the development branch after v1.3.1, the local picker can preview, apply and undo a classification, switch between specified libraries and filter by playtime, ownership, controller support or multiplayer. Use `steam-library history --help` for verified backup, restore and cleanup. [Usage](USAGE.md)
 
 The detailed guides and test reports are mostly in Chinese.
 
