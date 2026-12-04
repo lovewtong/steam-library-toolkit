@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from steam_library_toolkit.cli.classify_table import classify_library
-from steam_library_toolkit.cli.classify_five import classify_one
+from steam_library_toolkit.cli.classify_five import classify_one, slogan_fallback
 from steam_library_toolkit.classification.overrides import load_overrides
 from steam_library_toolkit.storage.runs import publish_run, resolve_artifact
 from support import run_bundle
@@ -100,15 +100,33 @@ class ClassificationQualityTests(unittest.TestCase):
 
     def test_explicit_details_win_and_sub_change_invalidates_old_slogan(self):
         game = {'appid': 1, 'name': 'BioShock'}
-        rule = {'main_category': '射击', 'sub': '用户细分', 'reason': '只核对两个字段'}
-        result = classify_one(game, {'1': rule})
-        self.assertEqual(result['analysis']['sub'], '用户细分')
-        self.assertEqual(result['classification_evidence']['fields']['sub']['state'], 'reviewed')
-        self.assertEqual(result['classification_evidence']['fields']['slogan']['state'], 'generated')
+        rule = {'sub': '用户细分', 'reason': '只核对两个字段'}
+        for main in ('射击', '休闲/益智', '其他'):
+            with self.subTest(main=main):
+                result = classify_one(game, {'1': {**rule, 'main_category': main}})
+                self.assertEqual(result['analysis']['sub'], '用户细分')
+                self.assertEqual(result['analysis']['slogan'], '《BioShock》的细分类为用户细分。')
+                fields = result['classification_evidence']['fields']
+                self.assertEqual(fields['sub']['state'], 'reviewed')
+                self.assertEqual(fields['slogan'], {'source': 'template', 'state': 'generated'})
         rule.update(main_category='其他', vibe='自定氛围', intensity='低', slogan='自定推荐语')
         result = classify_one(game, {'1': rule})
         self.assertEqual(result['analysis']['slogan'], '自定推荐语')
         self.assertTrue(all(f['state'] == 'reviewed' for f in result['classification_evidence']['fields'].values()))
+
+    def test_primary_only_templates_preserve_unknown_details_and_legacy_calls(self):
+        game = {'appid': 1, 'name': 'BioShock'}
+        for main, primary, expected in (
+            ('休闲/益智', '解谜/休闲', '《BioShock》：解谜/休闲，细分体验待核对。'),
+            ('其他', '其他', '《BioShock》：分类依据不足，待核对。'),
+        ):
+            with self.subTest(main=main):
+                self.assertEqual(slogan_fallback(game['name'], primary), expected)
+                result = classify_one(game, {'1': {'main_category': main, 'reason': '只核对主类'}})
+                self.assertEqual(result['analysis']['slogan'], expected)
+                fields = result['classification_evidence']['fields']
+                self.assertEqual(fields['sub']['state'], 'unknown')
+                self.assertEqual(fields['slogan'], {'source': 'template', 'state': 'generated'})
 
     def test_publication_freezes_field_evidence_and_preserves_library(self):
         with tempfile.TemporaryDirectory() as directory:

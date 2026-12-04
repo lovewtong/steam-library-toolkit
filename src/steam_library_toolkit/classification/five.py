@@ -188,7 +188,6 @@ KNOWN = {
     "age of wonders 4": {"primary": "策略/模拟", "sub": "4X奇幻", "vibe": "奇幻史诗", "intensity": "高", "slogan": "奇幻文明再一回合。"},
     "afterimage": {"primary": "动作/冒险", "sub": "银河恶魔城", "vibe": "手绘奇幻", "intensity": "高", "slogan": "美型银河城。"},
     "spirited thief": {"primary": "动作/冒险", "sub": "潜行", "vibe": "日式", "intensity": "中", "slogan": "忍者潜行偷东西。"},
-    "soul stalker": {"primary": "动作/冒险", "sub": "魂系", "vibe": "黑暗", "intensity": "高", "slogan": "类魂动作。"},
     "arkanoid": {"primary": "解谜/休闲", "sub": "打砖块", "vibe": "复古", "intensity": "低", "slogan": "打砖块经久不衰。"},
     "castle of alchemists": {"primary": "策略/模拟", "sub": "塔防/建造", "vibe": "奇幻", "intensity": "中", "slogan": "炼金术士守城堡。"},
     "no more heroes 3": {"primary": "动作/冒险", "sub": "砍杀", "vibe": "无厘头", "intensity": "中", "slogan": "杀手打工买周边。"},
@@ -218,14 +217,12 @@ KNOWN = {
     "rungore": {"primary": "策略/模拟", "sub": "卡牌 roguelike", "vibe": "地牢", "intensity": "中", "slogan": "地牢卡牌爬塔。"},
     "kind words 2": {"primary": "解谜/休闲", "sub": "写信治愈", "vibe": "治愈", "intensity": "低", "slogan": "写温暖的话治愈彼此。"},
     "on your tail": {"primary": "冒险", "sub": "侦探", "vibe": "动物村", "intensity": "低", "slogan": "动物村侦探。"},
-    "what the fog": {"primary": "动作/冒险", "sub": " roguelike", "vibe": "吸血鬼幸存者类", "intensity": "中", "slogan": "幸存者类割草。"},
     "ghostrunner 2": {"primary": "动作/冒险", "sub": "跑酷砍杀", "vibe": "赛博朋克", "intensity": "高", "slogan": "一刀死跑酷续作。"},
     "cobalt core": {"primary": "策略/模拟", "sub": "卡牌 roguelike", "vibe": "太空", "intensity": "中", "slogan": "太空卡牌 roguelike。"},
     "wizard of legend 2": {"primary": "动作/冒险", "sub": " roguelike", "vibe": "魔法地牢", "intensity": "高", "slogan": "法师地牢 roguelike。"},
     "sucker for love: date to die for": {"primary": "独立/叙事", "sub": "恋爱+克苏鲁", "vibe": "邪典恋爱", "intensity": "中", "slogan": "和古神谈恋爱。"},
     "endless monday": {"primary": "独立/叙事", "sub": "叙事", "vibe": "职场", "intensity": "低", "slogan": "无限周一模拟器。"},
     "station to station": {"primary": "策略/模拟", "sub": "铁路拼图", "vibe": "解压", "intensity": "低", "slogan": "连铁路造景。"},
-    "operation: polygon storm": {"primary": "策略/模拟", "sub": "塔防", "vibe": "多边形", "intensity": "中", "slogan": "多边形塔防。"},
     "everholm": {"primary": "策略/模拟", "sub": "建造", "vibe": "治愈", "intensity": "低", "slogan": "小岛建造治愈。"},
     "like a dragon gaiden": {"primary": "动作/冒险", "sub": "动作冒险", "vibe": "极道叙事", "intensity": "中", "slogan": "桐生一马隐姓埋名再就业。"},
     "nice day for fishing": {"primary": "解谜/休闲", "sub": "钓鱼", "vibe": "治愈", "intensity": "低", "slogan": "钓鱼摸鱼。"},
@@ -238,15 +235,11 @@ KNOWN = {
     "tomb raider": {"primary": "动作/冒险", "sub": "冒险解谜", "vibe": "古墓探险", "intensity": "中", "slogan": "劳拉经典古墓探险。"},
     "summerhouse": {"primary": "解谜/休闲", "sub": "建造放松", "vibe": "治愈", "intensity": "低", "slogan": "搭小房子放松。"},
     "ad fundum": {"primary": "独立/叙事", "sub": "叙事RPG", "vibe": "轻松", "intensity": "低", "slogan": "轻松叙事RPG。"},
-    "beholder: conductor": {"primary": "策略/模拟", "sub": "反乌托邦模拟", "vibe": "黑暗", "intensity": "中", "slogan": "当房东监视房客。"},
     "the jackbox megapicker": {"primary": "解谜/休闲", "sub": "派对工具", "vibe": "工具", "intensity": "低", "slogan": "派对游戏挑选器。"},
-    "spin hero": {"primary": "角色扮演 (RPG)", "sub": "策略RPG", "vibe": "独立", "intensity": "中", "slogan": "旋转英雄策略。"},
     "ninjam!": {"primary": "解谜/休闲", "sub": "派对动作", "vibe": "轻松", "intensity": "低", "slogan": "同屏乱斗。"},
     "grid ranger": {"primary": "动作/冒险", "sub": "竞速", "vibe": "独立", "intensity": "中", "slogan": "网格竞速。"},
-    "man i just wanna go home": {"primary": "解谜/休闲", "sub": "休闲", "vibe": "治愈", "intensity": "低", "slogan": "只想回家。"},
     "monster hunter wilds beta": {"primary": "动作/冒险", "sub": "共斗狩猎", "vibe": "史诗", "intensity": "高", "slogan": "野化测试服。"},
     "escape from tarkov": {"primary": "射击 (FPS/TPS)", "sub": "硬核大逃杀", "vibe": "硬核拟真", "intensity": "高", "slogan": "跑刀与心跳，拟真到自闭。"},
-    "skillshot city": {"primary": "动作/冒险", "sub": "体育", "vibe": "街头", "intensity": "中", "slogan": "街头技巧球。"},
     "movavi video suite": {"primary": "策略/模拟", "sub": "实用工具", "vibe": "工具", "intensity": "低", "slogan": "视频编辑软件，非游戏。"},
     "postal: brain damaged": {"primary": "射击 (FPS/TPS)", "sub": "复古FPS", "vibe": "恶搞", "intensity": "中", "slogan": "POSTAL 复古射爆。"},
     "immortality": {"primary": "独立/叙事", "sub": "互动电影", "vibe": "悬疑", "intensity": "中", "slogan": "剪片子找真相。"},
@@ -312,7 +305,9 @@ def intensity_from_genres(genres):
         return "高"
     return "未知"
 
-def slogan_fallback(name, primary):
+def slogan_fallback(name, primary, reviewed_sub=None):
+    if reviewed_sub:
+        return f"《{name}》的细分类为{reviewed_sub}。"
     return f"《{name}》：分类依据不足，待核对。" if primary == '其他' else f"《{name}》：{primary}，细分体验待核对。"
 
 def _classify_one(game):
@@ -378,7 +373,7 @@ def classify_one(game, overrides=None):
         analysis['primary'] = primary
         fields['primary'] = {**evidence(rule), 'state': 'reviewed'}
         if changed or sub_changed or not known:
-            analysis['slogan'] = slogan_fallback(game.get('name', ''), primary)
+            analysis['slogan'] = slogan_fallback(game.get('name', ''), primary, rule.get('sub'))
             fields['slogan'] = {'source': 'template', 'state': 'generated'}
         for key in ('sub', 'vibe', 'intensity', 'slogan'):
             if key in rule:

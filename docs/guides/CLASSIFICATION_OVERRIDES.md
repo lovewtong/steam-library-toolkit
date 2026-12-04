@@ -40,7 +40,9 @@ classification_evidence.fields 为每个五维字段（表格为 main_category/t
 
 从 v1.4.0 起，可以在本地网页逐款校正和撤回，命令见[中文使用说明](../../USAGE.zh.md)。同一次确认同步更新表格和五维分类，每个 AppID 仍采用一条完整规则。会继承上次规则的附加字段，可在「其他已核对字段」中修改或删除过时的理由引用、细项与厂商值。请在预览中查看整条规则。若保存分类与当前版本重算结果有差异，编辑前先对旧库执行一次上述独立重分类。
 
-内置规则现有 193 条。固定的 155 项复核清单已逐款取得主类依据。12 月 4 日的 25 条新规则只确认主类，其中两款来自补充样本。[逐款来源与版本核对](../validation/CLASSIFICATION_FOLLOWUP_20261204.md) · [批次 02 记录](../validation/CLASSIFICATION_BATCH_02.md)
+内置规则现有 310 条。最近一次核对了 117 项曾依赖名称推断的主类，其中 19 项也核实了子类。页面生成推荐语时会使用已经核对的子类，用户填写的推荐语优先展示。[P2 分类复核与样本](../validation/CLASSIFICATION_P2_20261204.md)
+
+此前固定的 155 项复核清单已逐款取得主类依据。12 月 4 日的 P1 批次增加了 25 条主类规则，其中两款来自补充样本。[P1 逐款来源与版本核对](../validation/CLASSIFICATION_FOLLOWUP_20261204.md) · [批次 02 记录](../validation/CLASSIFICATION_BATCH_02.md)
 
 R1 的 31 款中，Petz Catz 2 按 Windows 原版商店与手册确认，Endless halo 按原商店的说明与实机画面确认，另有 4 款沿用历史证据。注册样本覆盖所有内置规则的改名与字段证据检查。早期的“其他 14→3”记录了另一批历史产物。[R1 原始记录](../validation/R1_CLASSIFICATION_REVIEW.md) · [批次 01](../validation/CLASSIFICATION_BATCH_01.md) · [早期核对记录](../validation/CLASSIFICATION_REVIEW.md)
 
