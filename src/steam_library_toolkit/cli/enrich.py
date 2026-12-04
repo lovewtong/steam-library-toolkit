@@ -9,6 +9,7 @@ from pathlib import Path
 from steam_library_toolkit.sources.store import cached_store_details
 from steam_library_toolkit.paths import CACHE_DIR, library_target
 from steam_library_toolkit.storage.lock import collection_lock
+from steam_library_toolkit.storage.browser_rules import BrowserRulesConflict, prepare_derived_rules
 from steam_library_toolkit.storage.runs import (check_previous, manifest_path, new_run_metadata, publish_run,
                         resolve_artifact, read_generation)
 from steam_library_toolkit.sources.reconcile import utc_now
@@ -48,6 +49,7 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         check_previous(output, rows, audit)
         if audit['status'] == 'suspicious_change':
             raise RuntimeError('SUSPICIOUS_REMOVAL：目标现有成员与源库差异过大，请使用新的输出路径')
+        prepare_derived_rules(source, output, audit)
         metadata = {'enabled': True, 'scope': 'selected_apps' if appids else 'all_apps',
                     'requested': len(selected), 'apps': {}, 'started_at': utc_now(),
                     'workers': workers, 'coverage_before': coverage(rows),
@@ -108,6 +110,9 @@ def main(argv=None):
     except KeyboardInterrupt:
         print('已取消补全；请以 current.json 指向的完整运行为准')
         return 130
+    except BrowserRulesConflict as error:
+        print(f'补全失败：{error}')
+        return 1
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
         # Arbitrary paths, response bodies and instance values must not leak from errors.
         code = str(error).split('：', 1)[0]

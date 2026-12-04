@@ -152,6 +152,8 @@ The development picker can filter by observed playtime, controller support, mult
 
 To edit a saved run, start `steam-library picker --serve --input outputs/corrected.json --edit-classification`. Choose **校正分类**, select a category, enter the evidence and preview the changes in both classifiers. Confirmation publishes a new generation at the selected input. **撤回上次校正** previews and reverses the most recent browser edit while that generation is current. The browser keeps old generations. Corrections follow the verified source through enrichment and reclassification, and carry forward when collecting the same account at the same output. They also apply if a temporarily absent game returns. Other accounts and independent library targets keep their own rules. Controller and multiplayer values require an observation bound to the game’s AppID. [Correction examples](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
+When you refresh an existing output from the same source with `enrich` or `reclassify`, the rules from the last refresh serve as a baseline. Edits to different games carry forward from both libraries. If both copies changed the same game differently, or the available history cannot establish which rule to keep, the command reports the affected AppIDs and keeps the current output. Compare the rules for those games, or choose a new output path to see the source results separately. Restoring an older copy of the source to its original path makes its restored rules the input to the next refresh.
+
 The review queue is available on main and in v1.1.0 or later, not v1.0.0:
 
 ```powershell

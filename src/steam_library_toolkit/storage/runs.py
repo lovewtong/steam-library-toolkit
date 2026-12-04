@@ -200,9 +200,8 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
     from steam_library_toolkit.classification.overrides import load_overrides, scoped_rules, validated_rules
     overrides = (load_overrides() if overrides is None else
                  validated_rules({"schema_version": 1, "apps": overrides}))
-    # The source audit brings its scoped rules through enrich/reclassify. A
-    # fresh collection inherits them from the previous generation at this
-    # target. Keep rules for temporarily missing games in the verified audit.
+    # Derivations have already merged their source and target rules under lock.
+    # A new collection carries forward the previous rules and their merge base.
     if not candidate:
         scoped = audit.get('browser_rules')
         if scoped is None and manifest_path(output).is_file():
@@ -210,6 +209,15 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
             previous = current['steam_library.audit.json']
             if previous['steam_id'] == audit['steam_id'] and trusted_current_membership(previous):
                 scoped = previous.get('browser_rules')
+                audit['browser_rules_lineage'] = previous.get('browser_rules_lineage', previous['run_id'])
+                if 'browser_rules_base' in previous:
+                    audit['browser_rules_base'] = previous['browser_rules_base']
+        if 'browser_rules_lineage' not in audit:
+            # A first browser edit on a pre-lineage run continues that run's stream.
+            lineage = (audit['parent_run']['run_id']
+                       if audit.get('operation') in ('browser_classification_edit', 'browser_classification_undo')
+                       else run_id)
+            audit['browser_rules_lineage'] = lineage
         if scoped is not None:
             apps = scoped_rules(scoped, audit['steam_id'])
             overrides.update(apps)
