@@ -6,6 +6,19 @@
     "schema_version": {"const": 2},
     "run_id": {"type": "string", "minLength": 1},
     "steam_id": {"type": ["string", "null"], "pattern": "^[0-9]{17}$"},
+    "browser_rules_lineage": {"$ref": "#/$defs/ruleLineage"},
+    "browser_rules_base": {
+      "type": "object",
+      "required": ["steam_id", "run_id", "source_lineage", "source_key", "source_manifest", "apps"],
+      "properties": {
+        "steam_id": {"type": "string", "pattern": "^[0-9]{17}$"},
+        "run_id": {"$ref": "#/$defs/ruleLineage"},
+        "source_lineage": {"$ref": "#/$defs/ruleLineage"},
+        "source_key": {"$ref": "#/$defs/sha256"},
+        "source_manifest": {"$ref": "#/$defs/sha256"},
+        "apps": {"type": "object"}
+      }
+    },
     "status": {"enum": ["ok", "degraded", "suspicious_change"]},
     "membership": {"enum": ["client_snapshot", "accessible_snapshot", "candidate_union"]},
     "sources": {"type": "object", "additionalProperties": {"type": "object", "required": ["state", "count"], "properties": {
@@ -13,5 +26,10 @@
       "count": {"type": "integer", "minimum": 0}}}},
     "summary": {"type": "object", "required": ["records", "types", "playtime_known"], "properties": {
       "records": {"type": "integer", "minimum": 0}, "types": {"type": "object"}, "playtime_known": {"type": "integer", "minimum": 0}}}
-  }
+  },
+  "$defs": {
+    "ruleLineage": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "dependentRequired": {"browser_rules_base": ["browser_rules_lineage", "browser_rules"]}
 }

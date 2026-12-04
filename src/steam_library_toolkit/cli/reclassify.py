@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from steam_library_toolkit.storage.lock import collection_lock
+from steam_library_toolkit.storage.browser_rules import BrowserRulesConflict, prepare_derived_rules
 from steam_library_toolkit.storage.runs import resolve_artifact, manifest_path, new_run_metadata, publish_run, check_previous, read_generation
 from steam_library_toolkit.paths import library_target
 
@@ -37,6 +38,7 @@ def reclassify(source, output):
         check_previous(output, rows, audit)
         if audit['status'] == 'suspicious_change':
             raise ValueError('RECLASSIFY_SOURCE_INVALID：目标成员缩减超过保护阈值')
+        prepare_derived_rules(source, output, audit)
         return publish_run(output, rows, audit)
 
 
@@ -47,6 +49,8 @@ def main():
     args = parser.parse_args()
     try:
         output, pointer, warnings = reclassify(args.input, args.output)
+    except BrowserRulesConflict as error:
+        parser.exit(1, f'重建失败：{error}\n')
     except (OSError, ValueError, RuntimeError, KeyError, TypeError):
         parser.exit(1, '重建失败：请检查输入运行、校正规则和独立输出路径\n')
     except KeyboardInterrupt:

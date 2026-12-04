@@ -22,9 +22,10 @@ def validate_artifacts(rows, audit, snapshot=None):
         raise ValueError("SCHEMA_INVALID：重复 AppID")
     if audit["summary"]["records"] != len(rows):
         raise ValueError("SCHEMA_INVALID：摘要条数不一致")
-    if 'browser_rules' in audit:
-        from steam_library_toolkit.classification.overrides import scoped_rules
-        scoped_rules(audit['browser_rules'], audit['steam_id'])
+    from steam_library_toolkit.classification.overrides import scoped_rules
+    for field in ('browser_rules', 'browser_rules_base'):
+        if field in audit:
+            scoped_rules(audit[field], audit['steam_id'])
     if audit['summary']['types'] != dict(Counter(row['app_type'] for row in rows)):
         raise ValueError('SCHEMA_INVALID：摘要应用类型计数不一致')
     if audit.get('membership') == 'accessible_snapshot':
