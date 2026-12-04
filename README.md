@@ -47,7 +47,7 @@ python -m venv .venv
 npm ci
 ```
 
-For a wheel installation, download the v1.4.0 wheel and run `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. [Release downloads](https://github.com/lovewtong/steam-library-toolkit/releases)
+For a wheel installation, download the v1.4.0 wheel and run `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. [Release downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
 
 In a source checkout, default configuration, cache and output paths remain at the repository root. An installed wheel uses the current working directory. Set `STEAM_LIBRARY_HOME` before starting a command to choose another data directory; explicit `--input` and `--output` paths retain their usual meaning. See [installed usage](USAGE.md#installed-commands-and-data-directories).
 
@@ -111,6 +111,8 @@ This check runs offline. See [advanced usage](USAGE.md) for account selection, s
 ## Versions
 
 v1.4.0 adds browser classification edits, filters for playtime, ownership, controller and multiplayer support, and a selector for saved libraries. The `history` command backs up and restores verified runs and can prune a backed-up run after a preview. [v1.4.0 notes and upgrade instructions](docs/releases/V1_4_RELEASE_NOTES.md)
+
+The v1.4.0 tag points to `41028e1`. Upgrade and rollback were checked with 829 saved records, and all six public release assets matched the frozen checksums. [Acceptance results](docs/validation/V1_4_RELEASE_ACCEPTANCE.md) · [Download verification](releases/v1.4.0-publication.json)
 
 For a rollback to v1.3.1, use its original wheel and your pre-upgrade data backup. [v1.3.1 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
 
