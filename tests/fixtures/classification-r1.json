@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-09-28",
+  "reviewed_at": "2026-12-04",
   "baseline_commit": "58b4428",
   "selection": "固定 31 个 AppID：原 16 规则、3 待核对、7 名称规则、5 genres 推断；风险导向样本，不用于估计全库准确率。只保留公开游戏身份和分类输入，不含账号、成员资格、时长或私人规则。",
   "scope": [
@@ -87,14 +87,15 @@
         "sub": "宠物模拟"
       },
       "expected": {
-        "main_category": "其他",
-        "primary": "其他",
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
         "sub": "待核对"
       },
-      "action": "unknown",
-      "evidence_status": "unavailable",
-      "reference": "https://store.steampowered.com/app/15150/",
-      "note": "未取得 PC 版第一方玩法说明；移除未经身份核对的 Petz Catz 名称规则，不跨平台推断。"
+      "action": "add_appid_override",
+      "evidence_status": "refreshed",
+      "reference": "https://web.archive.org/web/20160510062431id_/http://store.steampowered.com/app/15150",
+      "note": "Windows 原版商店介绍写明玩家选择并照顾一只虚拟猫，育碧 PC 手册补充了喂食与训练等操作。",
+      "followup_reviewed_at": "2026-12-04"
     },
     {
       "appid": 205930,
@@ -685,14 +686,15 @@
         "sub": "待核对"
       },
       "expected": {
-        "main_category": "其他",
-        "primary": "其他",
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
         "sub": "待核对"
       },
-      "action": "unknown",
-      "evidence_status": "unavailable",
-      "reference": "https://store.steampowered.com/app/2871050/",
-      "note": "商店入口不可获取，受限第一方检索没有结果；不凭 Halo 名称猜测，不以未知证明下架或不存在。"
+      "action": "add_appid_override",
+      "evidence_status": "refreshed",
+      "reference": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2871050/ss_e029089fe37db8ae3cfbd1ec1b2bde10d28cae57.1920x1080.jpg?t=1710939137",
+      "note": "原商店正文描述拾取武器进行战斗训练，其截图展示玩家以第一人称瞄准开火并显示弹药计数。按画面中可核对的战斗方式归入射击。",
+      "followup_reviewed_at": "2026-12-04"
     }
   ]
 }

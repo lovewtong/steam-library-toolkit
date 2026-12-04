@@ -40,6 +40,8 @@ classification_evidence.fields 为每个五维字段（表格为 main_category/t
 
 从 v1.4.0 起，可以在本地网页逐款校正和撤回，命令见[中文使用说明](../../USAGE.zh.md)。同一次确认同步更新表格和五维分类，每个 AppID 仍采用一条完整规则。会继承上次规则的附加字段，可在「其他已核对字段」中修改或删除过时的理由引用、细项与厂商值。请在预览中查看整条规则。若保存分类与当前版本重算结果有差异，编辑前先对旧库执行一次上述独立重分类。
 
-内置规则现有 168 条。固定的 155 项复核清单中，2026 年 10 月核对了 129 项，12 月按第一方资料补充了 3 项，还有 23 项保留原分类。两次决定及来源见[批次 02 记录](../validation/CLASSIFICATION_BATCH_02.md)。其他样本见 [R1](../validation/R1_CLASSIFICATION_REVIEW.md)、[批次 01](../validation/CLASSIFICATION_BATCH_01.md)和[早期核对记录](../validation/CLASSIFICATION_REVIEW.md)。注册样本覆盖所有内置规则的改名与字段证据检查。
+内置规则现有 193 条。固定的 155 项复核清单已逐款取得主类依据。12 月 4 日的 25 条新规则只确认主类，其中两款来自补充样本。[逐款来源与版本核对](../validation/CLASSIFICATION_FOLLOWUP_20261204.md) · [批次 02 记录](../validation/CLASSIFICATION_BATCH_02.md)
 
-原有 KNOWN 名称规则尚未全部迁移到 AppID；早期记录的“其他 14→3”属于历史产物。R1 固定样本中 2 项仍为未知，4 项仅沿用历史证据，不能将不同样本计数混用。名称匹配已增加词边界及商标/空白规范化，但仍是启发式。元数据字段状态、类别 ID 与有限并发见 [补全说明](METADATA_ENRICHMENT.md)；未知时长研究和自动收藏写回仍为后续工作。
+R1 的 31 款中，Petz Catz 2 按 Windows 原版商店与手册确认，Endless halo 按原商店的说明与实机画面确认，另有 4 款沿用历史证据。注册样本覆盖所有内置规则的改名与字段证据检查。早期的“其他 14→3”记录了另一批历史产物。[R1 原始记录](../validation/R1_CLASSIFICATION_REVIEW.md) · [批次 01](../validation/CLASSIFICATION_BATCH_01.md) · [早期核对记录](../validation/CLASSIFICATION_REVIEW.md)
+
+其余 KNOWN 规则仍通过名称推断，匹配时检查词边界并规范化商标和空白。未知时长研究和自动收藏写回仍为后续工作。元数据字段状态、类别 ID 与并发设置见[补全说明](METADATA_ENRICHMENT.md)。

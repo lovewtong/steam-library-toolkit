@@ -28,32 +28,62 @@ class ClassificationBatch02Tests(unittest.TestCase):
 
     def test_frozen_expectations_baseline_and_field_scope(self):
         self.assertEqual(len({s['appid'] for s in self.samples}), 155)
-        self.assertEqual(len(self.reviewed), 132)
+        self.assertEqual(self.reviewed, {s['appid'] for s in self.samples})
         followup = {s['appid'] for s in self.samples if s.get('followup_reviewed_at') == '2026-12-02'}
         self.assertEqual(followup, {349040, 998940, 1541840})
+        main_only = {s['appid'] for s in self.samples if s.get('followup_reviewed_at') == '2026-12-04'}
+        self.assertEqual(len(main_only), 23)
+        self.assertTrue({43110, 43160, 1449560, 2871050} <= main_only)
         report = evaluate(self.fixture)
         self.assertEqual(report['matched'], 155)
-        self.assertEqual(report['evidence_status'], {'refreshed': 132, 'unavailable': 23})
+        self.assertEqual(report['evidence_status'], {'refreshed': 155})
         for sample in self.samples:
             with self.subTest(appid=sample['appid']):
                 before = classify_one(sample, self.previous)
                 self.assertEqual({'main_category': classify_library([sample], self.previous)[0]['main_category'],
                                   **{k: before['analysis'][k] for k in ('primary', 'sub')}}, sample['baseline'])
                 fields = classify_one(sample, self.rules)['classification_evidence']['fields']
-                if sample['appid'] in self.reviewed:
-                    rule = self.rules[str(sample['appid'])]
-                    self.assertEqual(set(rule), {'main_category', 'reason', 'reference'} |
-                                     ({'sub'} if sample['appid'] != 34330 else set()))
-                    self.assertEqual(fields['primary']['state'], 'reviewed')
-                    self.assertEqual(fields['primary']['reference'], sample['reference'])
-                    self.assertEqual(fields['sub']['state'] == 'reviewed', 'sub' in rule)
-                else:
-                    self.assertEqual(sample['expected'], sample['baseline'])
-                    self.assertNotEqual(fields['primary']['state'], 'reviewed')
+                rule = self.rules[str(sample['appid'])]
+                expected_fields = {'main_category', 'reason', 'reference'}
+                if sample['appid'] != 34330 and sample['appid'] not in main_only:
+                    expected_fields.add('sub')
+                self.assertEqual(set(rule), expected_fields)
+                self.assertEqual(fields['primary']['state'], 'reviewed')
+                self.assertEqual(fields['primary']['reference'], sample['reference'])
+                self.assertEqual(fields['sub']['state'] == 'reviewed', 'sub' in rule)
+                if sample['appid'] in (43110, 43160, 1449560):
+                    self.assertEqual(fields['sub']['state'], 'inferred')
+                    self.assertEqual(fields['sub']['source'], 'known_name')
+                if sample['appid'] == 2871050:
+                    self.assertEqual(sample['baseline']['primary'], '其他')
+                    self.assertEqual(sample['expected']['main_category'], '射击')
+                    self.assertEqual(sample['expected']['primary'], '射击 (FPS/TPS)')
+                    self.assertIn('/apps/2871050/ss_e029089fe37db8ae3cfbd1ec1b2bde10d28cae57',
+                                  fields['primary']['reference'])
+                    self.assertEqual(fields['sub']['state'], 'unknown')
                 for field in ('vibe', 'intensity', 'slogan'):
                     self.assertNotEqual(fields[field]['state'], 'reviewed')
 
-    def test_saved_rebuild_preserves_rows_and_pending_items_and_plan_agrees(self):
+    def test_supplemental_samples_only_review_the_primary_category(self):
+        report = evaluate(FIXTURES['p1-supplement'])
+        expected = {100: ('射击', '射击 (FPS/TPS)'), 2103130: ('模拟经营', '策略/模拟')}
+        self.assertEqual({row['appid'] for row in report['results']}, set(expected))
+        self.assertEqual(report['matched'], 2)
+        self.assertEqual(report['evidence_status'], {'refreshed': 2})
+        for row in report['results']:
+            with self.subTest(appid=row['appid']):
+                main, primary = expected[row['appid']]
+                self.assertEqual(row['actual'], {'main_category': main, 'primary': primary, 'sub': '待核对'})
+                self.assertEqual(set(self.rules[str(row['appid'])]), {'main_category', 'reason', 'reference'})
+                for evidence in (row['fields']['primary'], row['table_fields']['main_category']):
+                    self.assertEqual(evidence['state'], 'reviewed')
+                    self.assertEqual(evidence['reference'], row['reference'])
+                self.assertEqual(row['fields']['sub']['state'], 'unknown')
+                self.assertNotEqual(row['table_fields']['tags']['state'], 'reviewed')
+                for field in ('vibe', 'intensity', 'slogan'):
+                    self.assertNotEqual(row['fields'][field]['state'], 'reviewed')
+
+    def test_saved_rebuild_preserves_rows_and_resolves_the_frozen_queue_and_plan_agrees(self):
         ids = tuple(s['appid'] for s in self.samples)
         rows, audit = run_bundle('batch02-before', ids)
         samples = {s['appid']: s for s in self.samples}
@@ -76,8 +106,7 @@ class ClassificationBatch02Tests(unittest.TestCase):
             for row in rebuilt:
                 row['run_id'] = audit['run_id']
             self.assertEqual(rebuilt, original_rows)
-            pending = {i['appid'] for i in build_review(target)[0]['items']}
-            self.assertEqual(pending, set(ids) - self.reviewed)
+            self.assertEqual(build_review(target)[0]['items'], [])
             table = {r['appid']: r for r in json.loads(resolve_artifact(target, 'classified.json').read_bytes())}
             shown = {int(g['appid']): g for g in PickerLibrary(target).read()['games']}
             plan, *_ = build_plan(target, ACCOUNT)
@@ -90,8 +119,7 @@ class ClassificationBatch02Tests(unittest.TestCase):
                     for field in ('primary', 'sub'):
                         self.assertEqual(shown[aid]['analysis'][field], sample['expected'][field])
                     self.assertIn(aid, plan['collections']['核心玩法-' + sample['expected']['primary']])
-                    if aid in self.reviewed:
-                        self.assertEqual(frozen[str(aid)]['reference'], sample['reference'])
+                    self.assertEqual(frozen[str(aid)]['reference'], sample['reference'])
 
     def test_same_names_on_other_appids_do_not_gain_reviewed_status(self):
         for sample in self.samples:
