@@ -20,9 +20,9 @@
 
 ## 如何修改分类结果
 
-1. **改规则**：编辑 `classification_rules.py` 的 `GENRE_RULES` 和 `classify_games.py` 的 `TAG_RULES`。
+1. **改规则**：主类、标签和五维分类的实现都在 `src/steam_library_toolkit/classification/` 下，见下表。
    - **主分类**：按共用优先级对完整 genres 标签进行忽略大小写的精确匹配，不对名称做子串匹配。优先级：射击、RPG、策略、模拟、体育/竞速、动作/冒险、休闲/益智、独立/其他；无可识别标签为其他。该粗分类优先级是编辑选择，不是官方唯一分类。
-   - **标签**：每条规则独立，满足即打上对应标签；支持 `condition`（如 multiplayer/controller/coop/single）或 `keywords`。
+   - **标签**：单人、多人、合作和手柄依据功能或布尔字段判断。玩法关键词只检查标题和每个类型，不跨字段拼词。Steam 集换式卡牌、回合通知等平台功能不参与玩法判断。
 2. **改数据做实验**：存在运行指针时，直接修改平铺 `steam_library.json` 不会改变分类输入；修改运行目录中的文件则会导致哈希校验失败。请将库复制为独立文件（如 `library_manual.local.json`），确保旁边没有同名 `.current.json`，通过 `python classify_games.py -i library_manual.local.json` 单独测试。它属于人工编辑的实验输入，不再是已核验的采集结果；不要覆盖原运行目录。正式调整分类时优先修改规则并重新生成。
 3. **手动覆盖**：使用 classification_overrides.local.json 按 AppID 校正并离线重建，见 [人工校正](CLASSIFICATION_OVERRIDES.md)。不要在分类入口另加一套特例。
 
@@ -30,8 +30,17 @@
 
 | 内容     | 位置 |
 |----------|------|
-| 主分类规则 | `classification_rules.py` → `GENRE_RULES` |
-| 标签规则   | `classify_games.py` → `TAG_RULES` |
+| 主分类规则 | `classification/rules.py` → `GENRE_RULES` |
+| 玩法词语和边界 | `classification/rules.py` → `GameplayText` |
+| 标签规则 | `classification/tables.py` → `TAG_RULES` |
+| 五维细分 | `classification/five.py` → `sub_from_name_and_genres` |
+| 内置单款玩法依据 | `resources/rules/gameplay_evidence.json` |
+
+上表路径相对于 `src/steam_library_toolkit/`。英文词按完整词或短语匹配，忽略大小写和常见连字符差异。比如 `Sports` 不会命中 `RTS`，`Returns` 不代表回合制。中文“灵魂”不能单独支持“类魂”。卡牌标签包括实际使用卡牌的辅助玩法，例如用线索牌还原事件。单有 `Deckbuilder` 仍可能描述骰子或物品构筑。
+
+内置玩法依据按 AppID 精确匹配，可提供一个附加标签、一个细分或两者。每条记录写明判断理由，默认引用该 AppID 的公开商店页，其他来源使用 `reference` 指定。结果保留在 `classified.json` 的 `classification_evidence.fields.tags.appid_evidence` 和五维结果的 `fields.sub` 中。两者仍标为推断，不会确认主类或移出主类复核队列。显式人工细分优先。重建过程离线读取这些依据。
+
+旧运行可继续查看。如需使用新规则或继续网页校正，请用 `steam-library reclassify --input steam_library.json -o rebuilt.json` 生成独立运行，核对后再选用。
 
 ## 输出字段说明
 

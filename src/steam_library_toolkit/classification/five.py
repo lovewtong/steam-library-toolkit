@@ -1,6 +1,8 @@
 """Five-dimension rules and AppID corrections, independent of CLI and storage publishing."""
 import re
-from steam_library_toolkit.classification.rules import genre_primary, genre_category
+from steam_library_toolkit.classification.rules import (
+    GameplayText, ROGUE_TERMS, TURN_TERMS, gameplay_evidence, genre_primary, genre_category,
+)
 
 
 # 名称启发式分类；AppID 校正优先，系列名匹配不代表精确身份确认。
@@ -262,36 +264,36 @@ def primary_from_genres(genres):
     return genre_primary(genres)
 
 def sub_from_name_and_genres(name, genres):
-    n = normalize_name(name)
-    g = " ".join(genres).lower()
-    if "roguelike" in n or "肉鸽" in g or "roguelike" in g:
+    text = GameplayText(name, genres)
+    if text.matches(ROGUE_TERMS):
         return "肉鸽"
-    if "souls" in n or "魂" in n or "soulslike" in n:
+    if (text.matches(('soulslike', 'souls like', 'dark souls', '类魂', '黑暗之魂'))
+            or any(field.startswith('魂系') for field in text.fields)):
         return "类魂"
-    if "metroidvania" in n or "银河" in g or "恶魔城" in g:
+    if text.matches(('metroidvania', '银河恶魔城')):
         return "银河恶魔城"
     # Broad Simulation and title fragments such as 'sim' are not management evidence.
-    if "经营" in g:
+    if any('经营' in g for g in text.genres):
         return "经营模拟"
-    if "生存" in g or "don't starve" in n or "survival" in n:
+    if text.matches(("don't starve", 'survival craft', 'survival crafting', '生存建造', '生存制作')):
         return "生存建造"
-    if "塔防" in g or "tower" in n:
+    if text.matches(('塔防', 'tower defense', 'tower defence')):
         return "塔防"
-    if "卡牌" in g or "card" in n:
+    if text.card_play():
         return "卡牌"
-    if "回合" in g or "turn" in n:
+    if text.matches(TURN_TERMS):
         return "回合策略/战术"
-    if "格斗" in g or "fighting" in n:
+    if text.matches(('格斗', 'fighting')):
         return "格斗"
-    if "竞速" in g or "racing" in n:
+    if text.matches(('竞速', 'racing')):
         return "竞速"
     return "多种元素"
 
 def vibe_from_genres(genres):
-    g = " ".join(genres).lower()
-    if "恐怖" in g or "horror" in g:
+    text = GameplayText('', genres)
+    if text.matches(('恐怖', 'horror')):
         return "黑暗/恐怖"
-    if "策略" in g and "硬核" not in g:
+    if text.matches(('策略',)) and not text.matches(('硬核',)):
         return "策略感"
     return "风格各异"
 
@@ -361,6 +363,11 @@ def classify_one(game, overrides=None):
         for key, fallback in (('sub', '多种元素'), ('vibe', '风格各异'), ('intensity', '未知')):
             if analysis['primary'] == '其他' or analysis[key] == fallback:
                 fields[key] = {'source': 'default', 'state': 'unknown', 'reason': 'not_reviewed'}
+        fact = gameplay_evidence(game)
+        if fact and 'sub' in fact and analysis['primary'] != '其他':
+            analysis['sub'] = fact['sub']
+            fields['sub'] = {'source': 'appid_gameplay', 'state': 'inferred',
+                             'reason': fact['reason'], 'reference': fact['reference']}
     rule = correction(game, overrides)
     if rule and 'main_category' in rule:
         primary = MAIN_TO_PRIMARY[rule['main_category']]
