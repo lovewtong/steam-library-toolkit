@@ -185,6 +185,8 @@ Run `python tools/benchmark_actions.py --summary` for the [English and Chinese a
 
 Run `python tools/benchmark_ablation.py --summary` to see [which evidence changed the suggested category](docs/validation/CLASSIFICATION_P3_8_9_20261213.md) on 108 new games. Use `--explain 1073870` to inspect tag order or `--locales` to compare English and Chinese ratings on the same games. These experiments run offline and leave the default classifier unchanged.
 
+Run `python tools/benchmark_puzzle.py --summary` to compare [specific puzzle objectives and tag majorities](docs/validation/CLASSIFICATION_P3_8_10_20261213.md) on separate samples. Try `--explain 2653790` to see why spotting anomalies can outweigh a walking simulator tag line. Use `--locales` to compare the same decisions against both sets of ratings. This offline tool does not edit your library.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

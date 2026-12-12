@@ -183,6 +183,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_ablation.py --summary`，查看 108 款新样本中[哪些证据改变了分类建议](docs/validation/CLASSIFICATION_P3_8_9_20261213.md)。用 `--explain 1073870` 检查标签顺序的影响，用 `--locales` 比较同一批游戏的中英文参考标注。评测离线运行，默认分类规则保持不变。
 
+运行 `python tools/benchmark_puzzle.py --summary`，在两组新游戏上分别检验[解谜目标和标签多数票](docs/validation/CLASSIFICATION_P3_8_10_20261213.md)。用 `--explain 2653790` 查看为什么寻找异常的任务会改变“步行模拟”的判断，用 `--locales` 对照同一批游戏的中英文参考。工具离线运行，不修改个人库。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
