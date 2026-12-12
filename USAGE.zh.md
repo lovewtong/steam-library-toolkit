@@ -146,6 +146,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 在「玩法建议」中查看前五位的玩法标签和完整描述的判断。只有标签支持时，建议置信度为低。标签与描述冲突时，仍可点「校正分类」自己判断。要预览、确认或撤回校正，在网页命令末尾加 `--edit-classification`。
 
+`tag-preview-v2` 会解释哪些标签能和简介中的玩法并存。例如简介和标签都写了「平台解谜」，另有「平台跳跃」标签时，仍可看到原来的解谜建议。如果前五位还出现 FPS，就保留冲突。采纳前请确认哪种玩法占主导。
+
 目前支持公开环境的 v41 缓存。缺失、损坏或超过 90 天的条目不会参与标签判断，仍可查看描述建议。时间指缓存里应用记录的更新时间。网页刷新时重新读取缓存，需要还原某次结果请保留导出的 JSON。
 
 此选项不联网、不增加库成员，也不改变自动分类。缓存和复核文件请留在本机。用 `python tools/benchmark_store_tags.py` 可离线重跑[公开样本和误判案例](docs/validation/CLASSIFICATION_P3_8_2_20261212.md)。
@@ -168,6 +170,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 ## 检验分类质量
 
 用 `python tools/benchmark_tag_holdout.py --summary` 可以离线比较前三位和前五位 Steam 标签。命令使用[单独抽取的 96 款公开游戏](docs/validation/CLASSIFICATION_P3_8_3_20261212.md)和两份 AI 参考标注。去掉 `--summary` 可查看混淆矩阵与逐类结果。
+
+用 `python tools/benchmark_fusion.py --summary` 比较旧版、新版和仅看描述的结果。[对照报告](docs/validation/CLASSIFICATION_P3_8_4_20261212.md)分开列出了原开发样本、新抽取的普通组和混合玩法组。
 
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 

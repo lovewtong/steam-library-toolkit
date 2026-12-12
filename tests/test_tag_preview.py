@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from steam_library_toolkit.classification.tag_preview import MAX_AGE, attach_tags, validate_tag_report
 from steam_library_toolkit.cli import picker, review_classification
+from steam_library_toolkit.sources.descriptions import parse_descriptions, record_descriptions
 from steam_library_toolkit.storage.runs import manifest_path, publish_run
 from steam_library_toolkit.web.server import PickerLibrary
 from support import run_bundle
@@ -108,6 +109,37 @@ class TagIntegrationTests(unittest.TestCase):
         publish_run(self.library, rows, audit, overrides={
             '990002': {'main_category': '动作/冒险', 'reason': 'Synthetic confirmation'}})
         self.argv = ['--input', str(self.library), '--appinfo', str(self.path)]
+
+    def publish_platformer(self):
+        rows, audit = run_bundle('compound-genre', (990001,))
+        rows[0].update(genres=['Action'], name='Unseen fixture')
+        now = int(time.time())
+        source = dict(state='success', requested_appid=990001, returned_appid=990001,
+                      identity_state='matched', source='store_api', fetched_at=now, read_at=now)
+        block = parse_descriptions({'short_description': 'A puzzle platformer'})
+        record_descriptions(990001, {'app_type': 'game', 'descriptions': block}, source,
+                            audit.setdefault('metadata', {}))
+        publish_run(self.library, rows, audit, overrides={})
+        data = payload([(0, 1625), (1, 5537)], inner=990001)
+        self.path.write_bytes(cache(entry(data, outer=990001, stamp=now)))
+
+    def test_compound_genre_explained_in_cli_and_browser_without_applying_it(self):
+        self.publish_platformer()
+        before = manifest_path(self.library).read_bytes()
+        target = self.path.with_name('report.json')
+        with redirect_stdout(io.StringIO()) as out:
+            review_classification.main(self.argv + ['-o', str(target)])
+        report = json.loads(target.read_bytes())
+        validate_tag_report(report)
+        item = report['items'][0]
+        self.assertEqual(item['table']['main_category'], '动作/冒险')
+        result = item['tag_preview']
+        self.assertEqual((result['rule_version'], result['candidate']), ('tag-preview-v2', '休闲/益智'))
+        self.assertIn(result['reason'], out.getvalue())
+        self.assertEqual(result.pop('tag_ids'), [1625, 5537])
+        web = PickerLibrary(self.library, appinfo=self.path).read()
+        self.assertEqual(web['games'][0]['tag_preview'], result)
+        self.assertEqual(manifest_path(self.library).read_bytes(), before)
 
     def test_cli_browser_parity_without_description_records_or_changes_to_the_saved_run(self):
         data = payload([(0, 1663), (1, 987654)], inner=990001, extra=[field(b'other', b'private')])

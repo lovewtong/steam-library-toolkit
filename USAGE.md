@@ -148,7 +148,9 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 .\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --appinfo "$cache"
 ```
 
-Only public-universe v41 caches are supported. The preview checks the first five positions for specific gameplay tags alongside the full description. A tag alone gives a low-confidence suggestion. Conflicts stay open for manual review. Missing, invalid or older-than-90-day records leave the description as the only evidence. Age refers to the cached app record. The browser reads the current cache on reload. Keep the JSON export for an exact replay.
+Only public-universe v41 caches are supported. The preview checks the first five tag positions alongside the full description. A tag alone gives a low-confidence suggestion. Missing, invalid or older-than-90-day records leave the description as the only evidence. Age refers to the cached app record. The browser reads the current cache on reload. Keep the JSON export for an exact replay.
+
+`tag-preview-v2` can keep an existing description suggestion when the tags describe two parts of the same game. For example, if both the summary and a tag say “puzzle platformer”, a Platformer tag alone no longer cancels the puzzle suggestion. An additional FPS tag still leaves it open for review. Check the explanation and both sources before accepting a suggestion.
 
 This option doesn't contact Steam, add games or change automatic classification. Add `--edit-classification` to the picker command to preview, confirm or undo a manual correction. Keep the cache and review files private. Run `python tools/benchmark_store_tags.py` for an offline comparison on [public examples and known errors](docs/validation/CLASSIFICATION_P3_8_2_20261212.md).
 
@@ -170,6 +172,8 @@ Choose **玩法建议 → 已按描述改类** to see only applied changes and t
 ## Check classification quality
 
 To compare the first three and first five Steam tag positions on a separate [96-game public sample](docs/validation/CLASSIFICATION_P3_8_3_20261212.md), run `python tools/benchmark_tag_holdout.py --summary`. The command uses frozen inputs. Drop `--summary` for confusion matrices and class-level results. The reference labels come from two AI reviews.
+
+Run `python tools/benchmark_fusion.py --summary` to compare v1, v2 and descriptions alone. The [paired evaluation](docs/validation/CLASSIFICATION_P3_8_4_20261212.md) reports the original development set, a new general sample and a mixed-genre sample separately.
 
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 

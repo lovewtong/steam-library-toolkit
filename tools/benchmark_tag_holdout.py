@@ -9,9 +9,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'tests' / 'fixtures'
 FIXTURE = FIXTURES / 'classification-tag-holdout.json'
-# Only store genres observed in this frozen fixture. Keep free text out of the public data.
+# Only store genres observed in the frozen fixtures. Keep free text out of the public data.
 GENRES = {'Action', 'Adventure', 'Casual', 'Early Access', 'Free To Play', 'Indie',
-          'Massively Multiplayer', 'RPG', 'Racing', 'Simulation', 'Sports', 'Strategy'}
+          'Massively Multiplayer', 'RPG', 'Racing', 'Simulation', 'Software Training', 'Sports', 'Strategy'}
 if not __package__:
     sys.path.insert(0, str(ROOT / 'src'))
 
@@ -73,7 +73,7 @@ def _verify_row(row):
         seen.add(pair)
 
 
-def _predictions(genres, tags, hits):
+def _predictions(genres, tags, hits, *, version=tag_preview.LEGACY_VERSION):
     """Call the real rule functions without passing identity, reviewer labels or review history."""
     current, proof = genre_category(genres)
     item = {'table': {'main_category': current, 'primary_evidence': proof},
@@ -87,7 +87,7 @@ def _predictions(genres, tags, hits):
         for width in (3, 5):
             # Truncate before matching. An unknown first tag still occupies a position.
             evidence = {'state': 'present', 'matches': tag_preview.match_tags(tags[:width])}
-            result[f'{group}{width}'] = tag_preview.combine(item, evidence)
+            result[f'{group}{width}'] = tag_preview.combine(item, evidence, version=version)
     return current, result
 
 
@@ -140,16 +140,22 @@ def evaluate(rows):
             'combined5_vs_description': paired('description', 'combined5'), 'policies': policies}
 
 
-def benchmark():
+def load_fixture():
     raw = FIXTURE.read_bytes().replace(b'\r\n', b'\n')
     fixture = json.loads(raw, object_pairs_hook=unique_object)
     _check(set(fixture) == {'windows', 'rows'} and set(fixture['windows']) == {'0', '1500', '6500', '18500'})
     prior = json.loads((FIXTURES / 'classification-store-tags.json').read_bytes())
-    expected = draw(fixture['windows'], {row['appid'] for row in prior})
+    prior_ids = {row['appid'] for row in prior}
+    expected = draw(fixture['windows'], prior_ids)
     rows = fixture['rows']
     _check([(row['window'], row['appid']) for row in rows] == expected)
+    return raw, fixture, prior_ids
+
+
+def benchmark():
+    raw, fixture, _ = load_fixture()
     return {'fixture_sha256': hashlib.sha256(raw).hexdigest(),
-            'versions': [descriptions.RULE_VERSION, tag_preview.RULE_VERSION], **evaluate(rows)}
+            'versions': [descriptions.RULE_VERSION, tag_preview.LEGACY_VERSION], **evaluate(fixture['rows'])}
 
 
 def main():

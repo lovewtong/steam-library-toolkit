@@ -10,7 +10,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT / 'src'))
 
 from steam_library_toolkit.classification.rules import genre_category
-from steam_library_toolkit.classification.tag_preview import RULE_VERSION, combine, match_tags
+from steam_library_toolkit.classification.tag_preview import LEGACY_VERSION, combine, match_tags
 
 if __package__:
     from .classification_metrics import build_metrics
@@ -37,9 +37,9 @@ def benchmark():
         item = {'table': {'main_category': category, 'primary_evidence': proof},
                 'picker': {'evidence': {'fields': {}}}, 'applied_override': None,
                 'description_preview': {'decision': 'unavailable', 'hits': []}}
-        candidate[aid] = combine(item, {'state': 'present', 'matches': match_tags(tags)})
+        candidate[aid] = combine(item, {'state': 'present', 'matches': match_tags(tags)}, version=LEGACY_VERSION)
     truth = {game['appid']: game['label'] for game in games if game['appid'] in table}
-    return {'rule_version': RULE_VERSION, 'fixture_sha256': hashlib.sha256(raw).hexdigest(),
+    return {'rule_version': LEGACY_VERSION, 'fixture_sha256': hashlib.sha256(raw).hexdigest(),
             'selected': len(seen), 'unavailable': len(seen) - len(table),
             'metrics': build_metrics(truth, table, candidate=candidate)}
 
