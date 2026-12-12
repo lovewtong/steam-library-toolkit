@@ -1,0 +1,2747 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "7769660f919f53eb7cf281f6b970e25eceb97af7",
+  "reviewed_at": "2026-12-04",
+  "scope": "按公开 AppID 核对名称推断。以商店标题回放表格主类、页面主类和子类。",
+  "samples": [
+    {
+      "appid": 3590,
+      "name": "Plants vs. Zombies GOTY Edition",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "塔防"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "塔防"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=3590&cc=us&l=english"
+    },
+    {
+      "appid": 6120,
+      "name": "Shank",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=6120&cc=us&l=english"
+    },
+    {
+      "appid": 6860,
+      "name": "Hitman: Blood Money",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "潜行暗杀"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "潜行暗杀"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=6860&cc=us&l=english"
+    },
+    {
+      "appid": 21010,
+      "name": "Watchmen: The End is Nigh",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=21010&cc=us&l=english"
+    },
+    {
+      "appid": 21030,
+      "name": "Watchmen: The End is Nigh Part 2",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=21030&cc=us&l=english"
+    },
+    {
+      "appid": 35140,
+      "name": "Batman: Arkham Asylum Game of the Year Edition",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "潜行格斗与侦探解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=35140&cc=us&l=english"
+    },
+    {
+      "appid": 102840,
+      "name": "Shank 2",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=102840&cc=us&l=english"
+    },
+    {
+      "appid": 200260,
+      "name": "Batman: Arkham City - Game of the Year Edition",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=200260&cc=us&l=english"
+    },
+    {
+      "appid": 200510,
+      "name": "XCOM: Enemy Unknown",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=200510&cc=us&l=english"
+    },
+    {
+      "appid": 203140,
+      "name": "Hitman: Absolution™",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "潜行暗杀"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "潜行暗杀"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=203140&cc=us&l=english"
+    },
+    {
+      "appid": 203160,
+      "name": "Tomb Raider Game of the Year",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=203160&cc=us&l=english"
+    },
+    {
+      "appid": 208650,
+      "name": "Batman™: Arkham Knight",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=208650&cc=us&l=english"
+    },
+    {
+      "appid": 209000,
+      "name": "Batman™: Arkham Origins",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=209000&cc=us&l=english"
+    },
+    {
+      "appid": 217290,
+      "name": "Din's Curse",
+      "genres": [
+        "动作",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "动作RPG/地牢"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "动作RPG/地牢"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=217290&cc=us&l=english"
+    },
+    {
+      "appid": 219740,
+      "name": "Don't Starve",
+      "genres": [
+        "冒险",
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=219740&cc=us&l=english"
+    },
+    {
+      "appid": 227300,
+      "name": "Euro Truck Simulator 2",
+      "genres": [
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "驾驶模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "驾驶模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=227300&cc=us&l=english"
+    },
+    {
+      "appid": 228280,
+      "name": "Baldur's Gate: Enhanced Edition",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=228280&cc=us&l=english"
+    },
+    {
+      "appid": 234140,
+      "name": "Mad Max",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=234140&cc=us&l=english"
+    },
+    {
+      "appid": 242700,
+      "name": "Injustice: Gods Among Us Ultimate Edition",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "格斗"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "格斗"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=242700&cc=us&l=english"
+    },
+    {
+      "appid": 243970,
+      "name": "Invisible, Inc.",
+      "genres": [
+        "动作",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制潜行"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制潜行"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=243970&cc=us&l=english"
+    },
+    {
+      "appid": 244210,
+      "name": "Assetto Corsa",
+      "genres": [
+        "独立",
+        "竞速",
+        "模拟",
+        "体育"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "拟真竞速"
+      },
+      "expected": {
+        "main_category": "体育/竞速",
+        "primary": "体育/竞速",
+        "sub": "拟真赛车"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://assettocorsa.gg/assetto-corsa/"
+    },
+    {
+      "appid": 257350,
+      "name": "Baldur's Gate II: Enhanced Edition",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=257350&cc=us&l=english"
+    },
+    {
+      "appid": 268500,
+      "name": "XCOM® 2",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=268500&cc=us&l=english"
+    },
+    {
+      "appid": 270880,
+      "name": "American Truck Simulator",
+      "genres": [
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "驾驶模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "驾驶模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=270880&cc=us&l=english"
+    },
+    {
+      "appid": 282070,
+      "name": "This War of Mine",
+      "genres": [
+        "冒险",
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=282070&cc=us&l=english"
+    },
+    {
+      "appid": 289070,
+      "name": "Sid Meier’s Civilization® VI",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=289070&cc=us&l=english"
+    },
+    {
+      "appid": 290100,
+      "name": "Bulwark: Falconeer Chronicles",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "建造策略"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "沙盒城市建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=290100&cc=us&l=english"
+    },
+    {
+      "appid": 292030,
+      "name": "The Witcher 3: Wild Hunt — Remastered",
+      "genres": [
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "开放世界RPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "开放世界RPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=292030&cc=us&l=english"
+    },
+    {
+      "appid": 304390,
+      "name": "FOR HONOR™",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冷兵器对战"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冷兵器对战"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=304390&cc=us&l=english"
+    },
+    {
+      "appid": 308600,
+      "name": "Skillshot City",
+      "genres": [
+        "动作",
+        "独立",
+        "免费开玩",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "体育"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "大逃杀/技能构筑"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=308600&cc=us&l=english"
+    },
+    {
+      "appid": 315210,
+      "name": "Suicide Squad: Kill the Justice League",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "合作射击"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "第三人称动作射击"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=315210&cc=us&l=english"
+    },
+    {
+      "appid": 321800,
+      "name": "Icewind Dale: Enhanced Edition",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=321800&cc=us&l=english"
+    },
+    {
+      "appid": 323190,
+      "name": "Frostpunk",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=323190&cc=us&l=english"
+    },
+    {
+      "appid": 363860,
+      "name": "MythForce",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "合作清版"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "第一人称地牢动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://www.beamdog.com/games/mythforce/"
+    },
+    {
+      "appid": 364360,
+      "name": "Total War: WARHAMMER",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=364360&cc=us&l=english"
+    },
+    {
+      "appid": 391220,
+      "name": "Rise of the Tomb Raider™",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=391220&cc=us&l=english"
+    },
+    {
+      "appid": 394360,
+      "name": "Hearts of Iron IV",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=394360&cc=us&l=english"
+    },
+    {
+      "appid": 418340,
+      "name": "RWBY: Grimm Eclipse",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版动作"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=418340&cc=us&l=english"
+    },
+    {
+      "appid": 435150,
+      "name": "Divinity: Original Sin 2 - Definitive Edition",
+      "genres": [
+        "冒险",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=435150&cc=us&l=english"
+    },
+    {
+      "appid": 457140,
+      "name": "Oxygen Not Included",
+      "genres": [
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=457140&cc=us&l=english"
+    },
+    {
+      "appid": 466300,
+      "name": "Planescape: Torment: Enhanced Edition",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=466300&cc=us&l=english"
+    },
+    {
+      "appid": 466560,
+      "name": "Northgard: Definitive Edition",
+      "genres": [
+        "冒险",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "RTS"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "RTS"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=466560&cc=us&l=english"
+    },
+    {
+      "appid": 489630,
+      "name": "Warhammer 40,000: Gladius - Relics of War",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "4X回合"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "4X回合"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=489630&cc=us&l=english"
+    },
+    {
+      "appid": 504390,
+      "name": "Along the Edge",
+      "genres": [
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "视觉小说"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "视觉小说"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=504390&cc=us&l=english"
+    },
+    {
+      "appid": 529340,
+      "name": "Victoria 3",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=529340&cc=us&l=english"
+    },
+    {
+      "appid": 555950,
+      "name": "Danganronpa Another Episode: Ultra Despair Girls",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "第三人称射击"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "第三人称射击"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=555950&cc=us&l=english"
+    },
+    {
+      "appid": 582010,
+      "name": "Monster Hunter: World",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "共斗狩猎"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "共斗狩猎"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=582010&cc=us&l=english"
+    },
+    {
+      "appid": 594570,
+      "name": "Total War: WARHAMMER II",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=594570&cc=us&l=english"
+    },
+    {
+      "appid": 600130,
+      "name": "Valfaris",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版射击"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版射击"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=600130&cc=us&l=english"
+    },
+    {
+      "appid": 632470,
+      "name": "Disco Elysium - The Final Cut",
+      "genres": [
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG/叙事"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG/叙事"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=632470&cc=us&l=english"
+    },
+    {
+      "appid": 700600,
+      "name": "Evil Genius 2: World Domination",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=700600&cc=us&l=english"
+    },
+    {
+      "appid": 704450,
+      "name": "Neverwinter Nights: Enhanced Edition",
+      "genres": [
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=704450&cc=us&l=english"
+    },
+    {
+      "appid": 704510,
+      "name": "Mercury Fallen",
+      "genres": [
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "基地建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "基地建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=704510&cc=us&l=english"
+    },
+    {
+      "appid": 707030,
+      "name": "POSTAL 4: No Regerts",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "黑色幽默射击"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "开放世界第一人称射击"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=707030&cc=us&l=english"
+    },
+    {
+      "appid": 750920,
+      "name": "Shadow of the Tomb Raider: Definitive Edition",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=750920&cc=us&l=english"
+    },
+    {
+      "appid": 774361,
+      "name": "Blasphemous",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=774361&cc=us&l=english"
+    },
+    {
+      "appid": 838350,
+      "name": "The Scroll of Taiwu : Beyond The Dome",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "武侠沙盒"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "武侠沙盒"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=838350&cc=us&l=english"
+    },
+    {
+      "appid": 847360,
+      "name": "Super Lucky's Tale",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=847360&cc=us&l=english"
+    },
+    {
+      "appid": 860950,
+      "name": "Mark of the Ninja: Remastered",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版潜行"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版潜行"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=860950&cc=us&l=english"
+    },
+    {
+      "appid": 882100,
+      "name": "XCOM®: Chimera Squad",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合制战术"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=882100&cc=us&l=english"
+    },
+    {
+      "appid": 887060,
+      "name": "Asterix & Obelix XXL 2",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=887060&cc=us&l=english"
+    },
+    {
+      "appid": 916440,
+      "name": "Anno 1800",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "城建模拟"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "城建模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=916440&cc=us&l=english"
+    },
+    {
+      "appid": 979120,
+      "name": "Autonauts",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "自动化建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "自动化建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=979120&cc=us&l=english"
+    },
+    {
+      "appid": 985890,
+      "name": "Streets of Rage 4",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "横版清版"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=985890&cc=us&l=english"
+    },
+    {
+      "appid": 1038300,
+      "name": "New Super Lucky's Tale",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1038300&cc=us&l=english"
+    },
+    {
+      "appid": 1085220,
+      "name": "Figment 2: Creed Valley",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作解谜"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1085220&cc=us&l=english"
+    },
+    {
+      "appid": 1086940,
+      "name": "Baldur's Gate 3",
+      "genres": [
+        "冒险",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1086940&cc=us&l=english"
+    },
+    {
+      "appid": 1101790,
+      "name": "War Mongrels",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "即时战术"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "即时战术"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1101790&cc=us&l=english"
+    },
+    {
+      "appid": 1109690,
+      "name": "Asterix & Obelix XXL 3  - The Crystal Menhir",
+      "genres": [
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1109690&cc=us&l=english"
+    },
+    {
+      "appid": 1124260,
+      "name": "Snowtopia: Ski Resort Builder",
+      "genres": [
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "滑雪场经营"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "滑雪场经营"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1124260&cc=us&l=english"
+    },
+    {
+      "appid": 1142710,
+      "name": "Total War: WARHAMMER III",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "大战略+即时战斗"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1142710&cc=us&l=english"
+    },
+    {
+      "appid": 1184370,
+      "name": "Pathfinder: Wrath of the Righteous - Enhanced Edition",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "CRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1184370&cc=us&l=english"
+    },
+    {
+      "appid": 1222670,
+      "name": "The Sims™ 4",
+      "genres": [
+        "冒险",
+        "休闲",
+        "模拟",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生活模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生活模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1222670&cc=us&l=english"
+    },
+    {
+      "appid": 1227650,
+      "name": "Bang-On Balls: Chronicles",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台收集"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "3D平台收集"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1227650&cc=us&l=english"
+    },
+    {
+      "appid": 1237320,
+      "name": "Sonic Frontiers",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放世界跑酷"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "开放区域动作冒险"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1237320&cc=us&l=english"
+    },
+    {
+      "appid": 1244800,
+      "name": "Terraformers",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "火星殖民"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "火星殖民"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1244800&cc=us&l=english"
+    },
+    {
+      "appid": 1261520,
+      "name": "Asterix & Obelix XXL: Romastered",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "清版/冒险"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1261520&cc=us&l=english"
+    },
+    {
+      "appid": 1269300,
+      "name": "This Means Warp",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "roguelike 太空"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "飞船管理 Roguelite"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1269300&cc=us&l=english"
+    },
+    {
+      "appid": 1270580,
+      "name": "Mind Over Magic",
+      "genres": [
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "魔法学院建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "魔法学院建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1270580&cc=us&l=english"
+    },
+    {
+      "appid": 1299690,
+      "name": "Gori: Cuddly Carnage",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作砍杀"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作砍杀"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1299690&cc=us&l=english"
+    },
+    {
+      "appid": 1412890,
+      "name": "Frail Hearts: Versicorae Domlion",
+      "genres": [
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "JRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "JRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1412890&cc=us&l=english"
+    },
+    {
+      "appid": 1432910,
+      "name": "Godlike Burger",
+      "genres": [
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1432910&cc=us&l=english"
+    },
+    {
+      "appid": 1456200,
+      "name": "Initial Drift Online",
+      "genres": [
+        "动作",
+        "独立",
+        "大型多人在线",
+        "竞速",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "漂移竞速"
+      },
+      "expected": {
+        "main_category": "体育/竞速",
+        "primary": "体育/竞速",
+        "sub": "漂移竞速"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1456200&cc=us&l=english"
+    },
+    {
+      "appid": 1486630,
+      "name": "Intravenous",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "俯视角潜行"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "俯视角潜行"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1486630&cc=us&l=english"
+    },
+    {
+      "appid": 1509510,
+      "name": "Settlement Survival",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "生存建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1509510&cc=us&l=english"
+    },
+    {
+      "appid": 1510580,
+      "name": "Toy Tinker Simulator",
+      "genres": [
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "修理模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "修理模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1510580&cc=us&l=english"
+    },
+    {
+      "appid": 1521070,
+      "name": "The Pegasus Expedition",
+      "genres": [
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "4X叙事"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "4X叙事"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1521070&cc=us&l=english"
+    },
+    {
+      "appid": 1555150,
+      "name": "Pocket Bravery",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "格斗"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "格斗"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1555150&cc=us&l=english"
+    },
+    {
+      "appid": 1608700,
+      "name": "Soundfall",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "节奏射击"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "节奏射击"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1608700&cc=us&l=english"
+    },
+    {
+      "appid": 1649010,
+      "name": "Miasma Chronicles",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合战术"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "回合战术"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1649010&cc=us&l=english"
+    },
+    {
+      "appid": 1701520,
+      "name": "Afterimage",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1701520&cc=us&l=english"
+    },
+    {
+      "appid": 1714240,
+      "name": "Soul Stalker",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "魂系"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "弹幕生存 Roguelike"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1714240&cc=us&l=english"
+    },
+    {
+      "appid": 1724770,
+      "name": "Castle Of Alchemists",
+      "genres": [
+        "动作",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "塔防/建造"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "塔防/建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1724770&cc=us&l=english"
+    },
+    {
+      "appid": 1744330,
+      "name": "No More Heroes 3",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "砍杀"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "砍杀"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1744330&cc=us&l=english"
+    },
+    {
+      "appid": 1755300,
+      "name": "Smart Factory Tycoon",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "经营模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1755300&cc=us&l=english"
+    },
+    {
+      "appid": 1767170,
+      "name": "Super Bullet Break",
+      "genres": [
+        "冒险",
+        "休闲",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "卡牌 roguelike"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "卡牌构筑 Roguelite"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1767170&cc=us&l=english"
+    },
+    {
+      "appid": 1809540,
+      "name": "Nine Sols",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "银河恶魔城"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1809540&cc=us&l=english"
+    },
+    {
+      "appid": 1810820,
+      "name": "Etrian Odyssey III HD",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1810820&cc=us&l=english"
+    },
+    {
+      "appid": 1844380,
+      "name": "Warhammer Age of Sigmar: Realms of Ruin",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "RTS"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "RTS"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1844380&cc=us&l=english"
+    },
+    {
+      "appid": 1868170,
+      "name": "Etrian Odyssey II HD",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1868170&cc=us&l=english"
+    },
+    {
+      "appid": 1868180,
+      "name": "Etrian Odyssey HD",
+      "genres": [
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "DRPG"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1868180&cc=us&l=english"
+    },
+    {
+      "appid": 1887840,
+      "name": "Another Crab's Treasure",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "类魂"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "类魂"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1887840&cc=us&l=english"
+    },
+    {
+      "appid": 1907720,
+      "name": "Autonauts vs Piratebots",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "自动化建造"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "自动化建造"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1907720&cc=us&l=english"
+    },
+    {
+      "appid": 1915380,
+      "name": "Garden Life: A Cozy Simulator",
+      "genres": [
+        "休闲",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "园艺模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "园艺模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1915380&cc=us&l=english"
+    },
+    {
+      "appid": 1931180,
+      "name": "Lost Skies",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "合作生存"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "合作生存"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1931180&cc=us&l=english"
+    },
+    {
+      "appid": 1989070,
+      "name": "Synergy",
+      "genres": [
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "模拟"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1989070&cc=us&l=english"
+    },
+    {
+      "appid": 2118120,
+      "name": "Kind Words 2 (lofi city pop)",
+      "genres": [
+        "休闲",
+        "独立",
+        "大型多人在线"
+      ],
+      "baseline": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "写信治愈"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "写信治愈"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2118120&cc=us&l=english"
+    },
+    {
+      "appid": 2139020,
+      "name": "What the Fog",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "roguelike"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "合作动作 Roguelite"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2139020&cc=us&l=english"
+    },
+    {
+      "appid": 2179850,
+      "name": "Cobalt Core",
+      "genres": [
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "卡牌 roguelike"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "卡牌 roguelike"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2179850&cc=us&l=english"
+    },
+    {
+      "appid": 2272400,
+      "name": "Station to Station",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "铁路拼图"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "铁路线路解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2272400&cc=us&l=english"
+    },
+    {
+      "appid": 2310160,
+      "name": "Operation: Polygon Storm",
+      "genres": [
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "塔防"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "兵种部署与拉锯战"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2310160&cc=us&l=english"
+    },
+    {
+      "appid": 2375550,
+      "name": "Like a Dragon Gaiden: The Man Who Erased His Name",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作冒险"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "动作冒险"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2375550&cc=us&l=english"
+    },
+    {
+      "appid": 2400770,
+      "name": "Dungeon Tycoon",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "地牢经营"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "地牢经营"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2400770&cc=us&l=english"
+    },
+    {
+      "appid": 2525380,
+      "name": "Tomb Raider IV-VI Remastered",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "冒险解谜"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2525380&cc=us&l=english"
+    },
+    {
+      "appid": 2825530,
+      "name": "Beholder: Conductor",
+      "genres": [
+        "冒险",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "反乌托邦模拟"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "列车乘务与监视"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2825530&cc=us&l=english"
+    },
+    {
+      "appid": 2917350,
+      "name": "Spin Hero",
+      "genres": [
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "策略RPG"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "转轮牌组构筑"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2917350&cc=us&l=english"
+    },
+    {
+      "appid": 3010070,
+      "name": "Man I Just Wanna Go Home",
+      "genres": [
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "休闲"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "分支视觉小说"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category",
+        "sub"
+      ],
+      "reference": "https://store.steampowered.com/api/appdetails?appids=3010070&cc=us&l=english"
+    }
+  ]
+}

@@ -1132,6 +1132,610 @@
       "main_category": "射击",
       "reason": "原商店正文描述拾取武器进行战斗训练，其截图展示玩家以第一人称瞄准开火并显示弹药计数。按画面中可核对的战斗方式归入射击。",
       "reference": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2871050/ss_e029089fe37db8ae3cfbd1ec1b2bde10d28cae57.1920x1080.jpg?t=1710939137"
+    },
+    "3590": {
+      "main_category": "策略",
+      "reason": "年度版的商店介绍以布置不同植物、防守房屋和应对各类僵尸为核心，关卡地形会影响布阵。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=3590&cc=us&l=english"
+    },
+    "6120": {
+      "main_category": "动作/冒险",
+      "reason": "Klei 将初代 Shank 描述为横向卷轴格斗，玩家用连招与近远程武器闯过成群敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=6120&cc=us&l=english"
+    },
+    "6860": {
+      "main_category": "动作/冒险",
+      "reason": "Blood Money 的任务围绕扮演 47 执行暗杀展开，完成方式影响报酬和恶名。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=6860&cc=us&l=english"
+    },
+    "21010": {
+      "main_category": "动作/冒险",
+      "reason": "第一部让玩家扮演罗夏或夜枭，运用夺械、武术等招式在街头对抗敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=21010&cc=us&l=english"
+    },
+    "21030": {
+      "main_category": "动作/冒险",
+      "reason": "第二部的三个章节中可操控罗夏和夜枭，使用各自的招式进行近身群战。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=21030&cc=us&l=english"
+    },
+    "35140": {
+      "main_category": "动作/冒险",
+      "sub": "潜行格斗与侦探解谜",
+      "reason": "疯人院年度版结合近身连击、潜行制服敌人及侦查工具解谜，玩家可以探索阿卡姆岛。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=35140&cc=us&l=english"
+    },
+    "102840": {
+      "main_category": "动作/冒险",
+      "reason": "续作的介绍明确写明是二维格斗，玩家结合近战、枪械和连续招式击败敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=102840&cc=us&l=english"
+    },
+    "200260": {
+      "main_category": "动作/冒险",
+      "reason": "阿卡姆之城年度版包含本篇与追加内容，玩家操控蝙蝠侠在城区穿行，对抗哥谭反派。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=200260&cc=us&l=english"
+    },
+    "200510": {
+      "main_category": "策略",
+      "reason": "Enemy Unknown 本篇让玩家指挥 XCOM，管理资源和科研，调度作战小队并决定战场行动。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=200510&cc=us&l=english"
+    },
+    "203140": {
+      "main_category": "动作/冒险",
+      "reason": "Absolution 让玩家扮演 47 执行任务，自行选择尾随、伪装或正面战斗。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=203140&cc=us&l=english"
+    },
+    "203160": {
+      "main_category": "动作/冒险",
+      "reason": "对应劳拉起源故事的年度版。开发者将其描述为动作冒险，劳拉在岛上求生、战斗并调查岛屿的历史。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=203160&cc=us&l=english"
+    },
+    "208650": {
+      "main_category": "动作/冒险",
+      "reason": "Arkham Knight 将蝙蝠车驾驶、街头行动和滑翔穿越哥谭结合，商店将本作列为动作与冒险。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=208650&cc=us&l=english"
+    },
+    "209000": {
+      "main_category": "动作/冒险",
+      "reason": "Origins 的前传战役包含侦查案件、街区探索和打击帮派，玩家操控蝙蝠侠滑翔并与敌人交战。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=209000&cc=us&l=english"
+    },
+    "217290": {
+      "main_category": "RPG",
+      "reason": "开发者将 Din’s Curse 定义为动作角色扮演，玩家组合职业、发展角色并帮助随机生成的城镇。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=217290&cc=us&l=english"
+    },
+    "219740": {
+      "main_category": "模拟经营",
+      "reason": "Don’t Starve 单机版强调荒野求生，玩家采集资源、制作物品和建造设施来维持生存。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=219740&cc=us&l=english"
+    },
+    "227300": {
+      "main_category": "模拟经营",
+      "reason": "玩家驾驶卡车在欧洲城市间运货并发展运输公司，属于驾驶与经营模拟。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=227300&cc=us&l=english"
+    },
+    "228280": {
+      "main_category": "RPG",
+      "reason": "初代增强版让玩家定制英雄、招募同伴并在剑湾冒险，开发者明确使用 CRPG 描述本作。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=228280&cc=us&l=english"
+    },
+    "234140": {
+      "main_category": "动作/冒险",
+      "reason": "制作者将 Mad Max 描述为第三人称开放世界动作游戏，玩家在废土中进行地面格斗与车辆战斗。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=234140&cc=us&l=english"
+    },
+    "242700": {
+      "main_category": "动作/冒险",
+      "reason": "终极版产品介绍明确写明为格斗游戏，增加了可操作角色和挑战任务。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=242700&cc=us&l=english"
+    },
+    "243970": {
+      "main_category": "策略",
+      "reason": "玩家指挥特工小队潜入企业，搭配人员、装备和程序，根据随机威胁安排每一步行动。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=243970&cc=us&l=english"
+    },
+    "244210": {
+      "main_category": "体育/竞速",
+      "sub": "拟真赛车",
+      "reason": "原版以赛车模拟为定位，玩家驾驶赛车在赛道上练习、参加单场比赛与赛事周末。",
+      "reference": "https://assettocorsa.gg/assetto-corsa/"
+    },
+    "257350": {
+      "main_category": "RPG",
+      "reason": "博德之门二代增强版保留原作战役，可创建或继承主角、组队冒险并作出影响旅程的选择。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=257350&cc=us&l=english"
+    },
+    "268500": {
+      "main_category": "策略",
+      "reason": "玩家重建并指挥 XCOM，部署反抗军小队，以战术作战夺回受到外星统治的地球。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=268500&cc=us&l=english"
+    },
+    "270880": {
+      "main_category": "模拟经营",
+      "reason": "玩家在美国西部道路上驾驶卡车、承接货运任务，商店将该作列为模拟。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=270880&cc=us&l=english"
+    },
+    "282070": {
+      "main_category": "模拟经营",
+      "reason": "玩家管理被围城市中的平民求生小组，需要应对食物、药品短缺与外出搜寻物资的风险。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=282070&cc=us&l=english"
+    },
+    "289070": {
+      "main_category": "策略",
+      "reason": "文明六代让玩家规划城市区域、研究科技与文化，并同其他文明竞争以达成胜利条件。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=289070&cc=us&l=english"
+    },
+    "290100": {
+      "main_category": "模拟经营",
+      "sub": "沙盒城市建造",
+      "reason": "开发者把建造海上堡垒聚落列为游戏目标，玩家扩展人口和贸易线路，也可在自由建造模式中设计聚落。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=290100&cc=us&l=english"
+    },
+    "292030": {
+      "main_category": "RPG",
+      "reason": "此 AppID 的商店将更新后的 Wild Hunt 称为角色扮演游戏，玩家扮演杰洛特接受委托并在开放世界寻找希里。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=292030&cc=us&l=english"
+    },
+    "304390": {
+      "main_category": "动作/冒险",
+      "reason": "For Honor 的战斗依靠英雄的近战武器与三个方向的攻击、格挡和招架，支持决斗与团队对抗。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=304390&cc=us&l=english"
+    },
+    "308600": {
+      "main_category": "动作/冒险",
+      "sub": "大逃杀/技能构筑",
+      "reason": "开发者介绍了在不断缩小的战区战斗、选择随机技能并复活再战的循环，按竞技生存动作归类。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=308600&cc=us&l=english"
+    },
+    "315210": {
+      "main_category": "射击",
+      "sub": "第三人称动作射击",
+      "reason": "Rocksteady 将此作定义为第三人称动作射击，玩家操控自杀小队成员在大都会执行作战任务。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=315210&cc=us&l=english"
+    },
+    "321800": {
+      "main_category": "RPG",
+      "reason": "冰风谷增强版让玩家创建一队龙与地下城英雄，深入地下城冒险，开发者明确将其列为 CRPG。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=321800&cc=us&l=english"
+    },
+    "323190": {
+      "main_category": "策略",
+      "reason": "作为末日城市的统治者，玩家分配资源、管理市民和基础设施，作出影响社会生存的决定。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=323190&cc=us&l=english"
+    },
+    "363860": {
+      "main_category": "动作/冒险",
+      "sub": "第一人称地牢动作",
+      "reason": "开发者将本作描述为第一人称地牢冒险，玩家使用剑与魔法战斗，每次挑战的地下城会变化。",
+      "reference": "https://www.beamdog.com/games/mythforce/"
+    },
+    "364360": {
+      "main_category": "策略",
+      "reason": "初代全面战争：战锤把回合制帝国经营和即时战斗相结合，玩家指挥阵营、领主与军队。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=364360&cc=us&l=english"
+    },
+    "391220": {
+      "main_category": "动作/冒险",
+      "reason": "在 Rise 的本篇探险中，劳拉在西伯利亚求生，战斗、搜寻古墓并破解环境谜题。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=391220&cc=us&l=english"
+    },
+    "394360": {
+      "main_category": "策略",
+      "reason": "玩家在钢铁雄心四中指挥国家、组织工业与外交并调度战争，开发者将其定位为大战略游戏。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=394360&cc=us&l=english"
+    },
+    "418340": {
+      "main_category": "动作/冒险",
+      "reason": "Grimm Eclipse 的开发者介绍明确为合作砍杀游戏，玩家操控 RWBY 角色与 Grimm 战斗。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=418340&cc=us&l=english"
+    },
+    "435150": {
+      "main_category": "RPG",
+      "reason": "神界：原罪二代终极版强调创建角色、组织队伍、发展同伴关系和回合制战斗，开发者将本作定位为 RPG。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=435150&cc=us&l=english"
+    },
+    "457140": {
+      "main_category": "模拟经营",
+      "reason": "Klei 将本作称为空间殖民地模拟。玩家挖掘并建设基地，维持殖民者的氧气供应、温度和食物。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=457140&cc=us&l=english"
+    },
+    "466300": {
+      "main_category": "RPG",
+      "reason": "Beamdog 在增强版介绍中将其定位为角色扮演。玩家与队友探索异界、参与战斗并调查主角的前世。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=466300&cc=us&l=english"
+    },
+    "466560": {
+      "main_category": "策略",
+      "reason": "Shiro Games 称此决定版为即时战略游戏。玩家指挥维京氏族，分派工作、扩张领地并争夺王座。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=466560&cc=us&l=english"
+    },
+    "489630": {
+      "main_category": "策略",
+      "reason": "Proxy Studios 将本作定义为回合制 4X 战略。玩家领导一个阵营，争夺星球上的资源和控制权。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=489630&cc=us&l=english"
+    },
+    "504390": {
+      "main_category": "独立/其他",
+      "reason": "Nova-box 以插画和大量文本呈现故事，玩家的抉择会改变 Daphné 的生活、人物关系和结局，主类取叙事。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=504390&cc=us&l=english"
+    },
+    "529340": {
+      "main_category": "策略",
+      "reason": "玩家选择一个国家，在一个世纪里权衡不同人口群体的经济需求和政治诉求，决定工业化、改革和外交方向。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=529340&cc=us&l=english"
+    },
+    "555950": {
+      "main_category": "射击",
+      "sub": "第三人称射击",
+      "reason": "Spike Chunsoft 的外传介绍明确写出第三人称射击。玩家以骇客枪发射不同效果的弹药对付黑白熊，途中也需要解谜。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=555950&cc=us&l=english"
+    },
+    "582010": {
+      "main_category": "动作/冒险",
+      "reason": "卡普空介绍的核心循环是实地追踪和狩猎大型怪物，利用素材强化装备，再挑战新的猎物。主类按直接操控猎人的狩猎动作归类。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=582010&cc=us&l=english"
+    },
+    "594570": {
+      "main_category": "策略",
+      "reason": "二代将回合制战役与即时会战结合。玩家在地图上扩军、结盟，并在会战中指挥部队。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=594570&cc=us&l=english"
+    },
+    "600130": {
+      "main_category": "动作/冒险",
+      "reason": "Steel Mantis 将 Valfaris 定位为二维动作平台游戏，玩家在关卡中使用武器交战并挑战首领。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=600130&cc=us&l=english"
+    },
+    "632470": {
+      "main_category": "RPG",
+      "reason": "ZA/UM 的 Final Cut 版本介绍明确定位为角色扮演。玩家以侦探身份分配技能、讯问人物并调查案件。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=632470&cc=us&l=english"
+    },
+    "700600": {
+      "main_category": "策略",
+      "reason": "Rebellion 列出模拟与策略两类。玩家规划巢穴防御、训练部下并部署全球阴谋，按防守和统筹行动的玩法归入策略。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=700600&cc=us&l=english"
+    },
+    "704450": {
+      "main_category": "RPG",
+      "reason": "Beamdog 的增强版收录 Diamond Edition 的内容。玩家在龙与地下城规则下创建角色，选择职业、法术和战斗方式。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=704450&cc=us&l=english"
+    },
+    "704510": {
+      "main_category": "模拟经营",
+      "reason": "Nitrous Butterfly 明确将其定位为殖民地管理模拟。玩家重建地下设施、调度殖民者与机器人并管理资源。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=704510&cc=us&l=english"
+    },
+    "707030": {
+      "main_category": "射击",
+      "sub": "开放世界第一人称射击",
+      "reason": "Running With Scissors 将第四作明确定义为带讽刺喜剧色彩的开放世界第一人称射击游戏。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=707030&cc=us&l=english"
+    },
+    "750920": {
+      "main_category": "动作/冒险",
+      "reason": "此 AppID 的决定版收录本体和挑战古墓。玩家操控劳拉穿越丛林、水下通道和古墓，潜行并解开机关。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=750920&cc=us&l=english"
+    },
+    "774361": {
+      "main_category": "动作/冒险",
+      "reason": "The Game Kitchen 将作品定位为结合砍杀战斗的动作平台游戏。玩家探索地区，升级能力并与敌人交战。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=774361&cc=us&l=english"
+    },
+    "838350": {
+      "main_category": "RPG",
+      "reason": "玩家扮演太吾传人，在武林门派中修习功法、建立关系，并让不同代的传人延续冒险。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=838350&cc=us&l=english"
+    },
+    "847360": {
+      "main_category": "动作/冒险",
+      "reason": "Playful 将这一版描述为平台游戏。玩家操控 Lucky 穿越障碍关卡、解谜并钻地探索。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=847360&cc=us&l=english"
+    },
+    "860950": {
+      "main_category": "动作/冒险",
+      "reason": "Klei 的重制版保留了忍者潜入任务，玩家通过观察、移动和工具避开敌人或暗杀目标。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=860950&cc=us&l=english"
+    },
+    "882100": {
+      "main_category": "策略",
+      "reason": "Firaxis 将 Chimera Squad 的作战方式定义为回合制战术。玩家指挥人类和外星特工组成的小队执行任务。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=882100&cc=us&l=english"
+    },
+    "887060": {
+      "main_category": "动作/冒险",
+      "reason": "该 AppID 对应 XXL 2 的新版。玩家切换两位高卢人，在游乐场中与罗马军团交手并解决谜题。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=887060&cc=us&l=english"
+    },
+    "916440": {
+      "main_category": "策略",
+      "reason": "育碧在策略和模拟两类中收录本作。玩家规划城市和跨地区贸易，协调产能与居民需求，按经济战略归类。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=916440&cc=us&l=english"
+    },
+    "979120": {
+      "main_category": "模拟经营",
+      "reason": "玩家建立殖民地、制造机器人并用图形化指令教它们完成农业和工业生产，通过自动化经营定居点。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=979120&cc=us&l=english"
+    },
+    "985890": {
+      "main_category": "动作/冒险",
+      "reason": "开发团队将第四作定位为街机清版格斗的续作。玩家在横向卷轴关卡中操控角色，用格斗招式击退敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=985890&cc=us&l=english"
+    },
+    "1038300": {
+      "main_category": "动作/冒险",
+      "reason": "Playful 将 New Super Lucky's Tale 定义为三维平台游戏。玩家跳跃、钻地和甩尾，探索关卡并收集书页。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1038300&cc=us&l=english"
+    },
+    "1085220": {
+      "main_category": "动作/冒险",
+      "reason": "Bedtime Digital Games 将本作定义为动作冒险。玩家在心灵世界探索和解谜，并在音乐主题的首领战中交手。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1085220&cc=us&l=english"
+    },
+    "1086940": {
+      "main_category": "RPG",
+      "reason": "Larian 将本作定义为以小队为中心的角色扮演。玩家选择职业和种族，招募队友，通过行动和对话改变故事。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1086940&cc=us&l=english"
+    },
+    "1101790": {
+      "main_category": "策略",
+      "reason": "Destructive Creations 明确写出等距视角的即时战术。玩家分配行动、分散敌人注意力，并利用环境完成潜入任务。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1101790&cc=us&l=english"
+    },
+    "1109690": {
+      "main_category": "动作/冒险",
+      "reason": "第三作围绕水晶巨石展开。玩家操控高卢英雄在各地探索，使用巨石的不同形态并完成关卡和支线。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1109690&cc=us&l=english"
+    },
+    "1124260": {
+      "main_category": "模拟经营",
+      "reason": "TeaForTwo 将本作定位为滑雪度假区建造游戏。玩家规划雪道、安装缆车并建设设施，满足不同水平滑雪者的需求。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1124260&cc=us&l=english"
+    },
+    "1142710": {
+      "main_category": "策略",
+      "reason": "三代介绍写明玩家在战役沙盒中扩张帝国、招募军队，并在即时会战中指挥不同阵营的部队。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1142710&cc=us&l=english"
+    },
+    "1184370": {
+      "main_category": "RPG",
+      "reason": "Owlcat 将 Wrath of the Righteous 增强版定位为角色扮演。玩家选择神话道途，塑造自己的英雄并深入受到恶魔入侵的地区。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1184370&cc=us&l=english"
+    },
+    "1222670": {
+      "main_category": "模拟经营",
+      "reason": "Maxis 介绍玩家可以创建家庭，安排模拟市民的外貌、住宅、社交关系和日常生活。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1222670&cc=us&l=english"
+    },
+    "1227650": {
+      "main_category": "动作/冒险",
+      "reason": "Exit Plan 将作品定位为沙盒冒险，玩家可在可破坏环境中战斗、跳跃并收集物品。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1227650&cc=us&l=english"
+    },
+    "1237320": {
+      "main_category": "动作/冒险",
+      "sub": "开放区域动作冒险",
+      "reason": "Sonic Team 将本作定位为开放区域动作冒险。玩家在群岛上高速探索，也使用专门的战斗系统迎击敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1237320&cc=us&l=english"
+    },
+    "1244800": {
+      "main_category": "策略",
+      "reason": "Asteroid Lab 介绍的殖民建造采用回合制。玩家从每回合提供的项目中选择建筑、规划城市布局并改造火星环境。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1244800&cc=us&l=english"
+    },
+    "1261520": {
+      "main_category": "动作/冒险",
+      "reason": "此 AppID 对应初代 XXL 的 Romastered 版。玩家切换两位主角穿越不同地区，击退拦路的敌人并救出村民。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1261520&cc=us&l=english"
+    },
+    "1269300": {
+      "main_category": "策略",
+      "sub": "飞船管理 Roguelite",
+      "reason": "Outlier 将本作称为飞船管理 Roguelite。玩家根据随机遭遇选择航线、分配资源并在即时战斗中维持舰艇运转。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1269300&cc=us&l=english"
+    },
+    "1270580": {
+      "main_category": "模拟经营",
+      "reason": "开发者将作品定位为殖民地模拟。玩家设计魔法学院的房间、安排生产，并培养法师探索地下区域。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1270580&cc=us&l=english"
+    },
+    "1299690": {
+      "main_category": "动作/冒险",
+      "reason": "玩家操控猫骑着武装悬浮滑板，以连招和滑板特技击退成群玩具。开发者将其称为高速砍杀游戏。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1299690&cc=us&l=english"
+    },
+    "1412890": {
+      "main_category": "RPG",
+      "reason": "开发者称本作为传统日式角色扮演游戏。四名角色各有故事，战斗中按回合选择队员能力应对敌人。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1412890&cc=us&l=english"
+    },
+    "1432910": {
+      "main_category": "模拟经营",
+      "reason": "玩家白天经营太空汉堡店、处理订单，夜间购买食材并升级厨具和陷阱。主类按反复进行的餐厅经营归档。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1432910&cc=us&l=english"
+    },
+    "1456200": {
+      "main_category": "体育/竞速",
+      "sub": "漂移竞速",
+      "reason": "玩家驾驶改装车辆在山路与他人进行上下坡竞赛、漂移并争取排行榜纪录。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1456200&cc=us&l=english"
+    },
+    "1486630": {
+      "main_category": "动作/冒险",
+      "reason": "玩家利用阴影和噪声潜入关卡，也能改用枪战。开发者将其定义为潜行动作游戏。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1486630&cc=us&l=english"
+    },
+    "1509510": {
+      "main_category": "模拟经营",
+      "reason": "开发者将本作描述为生存城市建设游戏。玩家维持聚落的食物、住所和就业，组织生产并建立贸易路线。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1509510&cc=us&l=english"
+    },
+    "1510580": {
+      "main_category": "模拟经营",
+      "reason": "玩家拆装、清洗和修理玩具，靠修复工作取得收入和经验，并可开设玩具博物馆。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1510580&cc=us&l=english"
+    },
+    "1521070": {
+      "main_category": "策略",
+      "reason": "玩家指挥星际远征舰队，同时处理外交、军事、经济和科研。开发者将这些系统定义为带剧情的 4X 大战略。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1521070&cc=us&l=english"
+    },
+    "1555150": {
+      "main_category": "动作/冒险",
+      "reason": "玩家选择招式不同的斗士，在一对一对战中进攻、防守并施放必杀技，属于格斗动作。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1555150&cc=us&l=english"
+    },
+    "1608700": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在音乐地牢中探索、射击并收集装备，操作越贴合节拍，招式就越强。主类按节奏动作冒险归档。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1608700&cc=us&l=english"
+    },
+    "1649010": {
+      "main_category": "策略",
+      "reason": "开发者写明即时探索与回合制战术战斗相结合。玩家在遭遇战中运用并升级队员的武器和能力。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1649010&cc=us&l=english"
+    },
+    "1701520": {
+      "main_category": "动作/冒险",
+      "reason": "开发者将本作定义为二维动作冒险，核心包括高速战斗、不同角色构筑和非线性关卡探索。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1701520&cc=us&l=english"
+    },
+    "1714240": {
+      "main_category": "动作/冒险",
+      "sub": "弹幕生存 Roguelike",
+      "reason": "开发者将作品定义为弹幕生存 Roguelike。玩家同时装备四至六件武器，构筑装备组合并抵御一波波幽灵。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1714240&cc=us&l=english"
+    },
+    "1724770": {
+      "main_category": "策略",
+      "reason": "开发者将塔防与动作战斗并列。玩家布置陷阱、建造防御塔，再操控战士抵御进攻，主类按守城部署归档。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1724770&cc=us&l=english"
+    },
+    "1744330": {
+      "main_category": "动作/冒险",
+      "reason": "玩家操作 Travis 使用光束刀打出连击，并通过首领排位战晋级。开发者明确描述砍杀动作玩法。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1744330&cc=us&l=english"
+    },
+    "1755300": {
+      "main_category": "模拟经营",
+      "reason": "玩家经营机器人工厂，采购机器与原料、规划生产步骤、研究技术，以生产和销售维持工厂运转。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1755300&cc=us&l=english"
+    },
+    "1767170": {
+      "main_category": "策略",
+      "sub": "卡牌构筑 Roguelite",
+      "reason": "开发者将本作定义为牌组构筑策略 Roguelite。玩家收集名为 Bullet 的角色，搭配成队并参与回合制战斗。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1767170&cc=us&l=english"
+    },
+    "1809540": {
+      "main_category": "动作/冒险",
+      "reason": "开发者将本作描述为二维动作平台游戏。玩家探索新昆仑，在以格挡为核心的战斗中迎战强敌。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1809540&cc=us&l=english"
+    },
+    "1810820": {
+      "main_category": "RPG",
+      "reason": "三代 HD 的玩家从十二种职业中组成探险队，发展技能，在 Armoroad 的海底迷宫中寻找沉没的城市。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1810820&cc=us&l=english"
+    },
+    "1844380": {
+      "main_category": "策略",
+      "reason": "开发者将本作列为即时战略。玩家以统帅身份调遣不同阵营的部队，争夺古尔的领土。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1844380&cc=us&l=english"
+    },
+    "1868170": {
+      "main_category": "RPG",
+      "reason": "二代 HD 让玩家从十二种职业组建队伍、发展技能树，攀登世界树并探索 High Lagaard 的浮空城故事。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1868170&cc=us&l=english"
+    },
+    "1868180": {
+      "main_category": "RPG",
+      "reason": "初代 HD 的玩家从九种职业中创建地下城探险队，培养队伍并探索 Etria 附近的世界树迷宫。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1868180&cc=us&l=english"
+    },
+    "1887840": {
+      "main_category": "动作/冒险",
+      "reason": "开发者将本作描述为类魂冒险。玩家扮演寄居蟹探索海底，利用捡到的物品作壳抵御攻击，并习得战斗招式。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1887840&cc=us&l=english"
+    },
+    "1907720": {
+      "main_category": "策略",
+      "reason": "玩家建设并守卫自动化基地，编写机器人程序并指挥部队抵抗海盗机器人。主类按基地防御和军队调度归档。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1907720&cc=us&l=english"
+    },
+    "1915380": {
+      "main_category": "模拟经营",
+      "reason": "玩家在园艺模拟中栽种花卉、布置装饰，把荒废的土地逐步经营成社区花园。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1915380&cc=us&l=english"
+    },
+    "1931180": {
+      "main_category": "动作/冒险",
+      "reason": "玩家探索空中遗迹、研制技术并打造飞船应对环境威胁。开发者将核心玩法描述为可与朋友共同游玩的生存冒险。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1931180&cc=us&l=english"
+    },
+    "1989070": {
+      "main_category": "模拟经营",
+      "reason": "开发者将本作定位为生态城市建造游戏。玩家管理劳工和资源，研究环境、播种和收获植物来发展聚落。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=1989070&cc=us&l=english"
+    },
+    "2118120": {
+      "main_category": "休闲/益智",
+      "reason": "玩家通过写信、交换推荐和参加诗歌活动与真人社区交流。商店将这种自由社交体验列入休闲类型。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2118120&cc=us&l=english"
+    },
+    "2139020": {
+      "main_category": "动作/冒险",
+      "sub": "合作动作 Roguelite",
+      "reason": "玩家协作跳过险地、射击怪群、修理发电机并打开出口，开发者称其为双人合作 Roguelite。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2139020&cc=us&l=english"
+    },
+    "2179850": {
+      "main_category": "策略",
+      "reason": "玩家用卡牌指挥飞船横向移动、躲避来弹或对准火炮输出。开发者将其定义为强调位置战术的牌组构筑游戏。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2179850&cc=us&l=english"
+    },
+    "2272400": {
+      "main_category": "休闲/益智",
+      "sub": "铁路线路解谜",
+      "reason": "开发者将高分战略挑战列为可选内容。各关的核心是连接建筑，优化铁路路线并解开物流难题。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2272400&cc=us&l=english"
+    },
+    "2310160": {
+      "main_category": "策略",
+      "sub": "兵种部署与拉锯战",
+      "reason": "开发者描述双方军队进行拉锯战。玩家选择和部署兵种，组合技能及升级来突破对手。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2310160&cc=us&l=english"
+    },
+    "2375550": {
+      "main_category": "动作/冒险",
+      "reason": "桐生一马以化名行动，在近身战中切换应龙和特工两种格斗风格推进剧情。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2375550&cc=us&l=english"
+    },
+    "2400770": {
+      "main_category": "模拟经营",
+      "reason": "玩家设计地牢布局、雇用怪物、出售道具，通过优化冒险体验吸引英雄再访并赚取收入。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2400770&cc=us&l=english"
+    },
+    "2525380": {
+      "main_category": "动作/冒险",
+      "reason": "此条目收录《古墓丽影》四至六代重制版。玩家以劳拉身份前往古墓和遗迹，追查预言与古代遗物。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2525380&cc=us&l=english"
+    },
+    "2825530": {
+      "main_category": "模拟经营",
+      "sub": "列车乘务与监视",
+      "reason": "本外传让玩家担任列车员，检查车票和行李、监督乘客、维持车厢秩序，并按主管部门的要求处理事件。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2825530&cc=us&l=english"
+    },
+    "2917350": {
+      "main_category": "策略",
+      "sub": "转轮牌组构筑",
+      "reason": "开发者将本作定义为牌组构筑 Roguelike。玩家收集符号形成组合，并用转轮结算战斗，主类取构筑策略。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=2917350&cc=us&l=english"
+    },
+    "3010070": {
+      "main_category": "独立/其他",
+      "sub": "分支视觉小说",
+      "reason": "开发者将作品定位为分支视觉小说。玩家决定一名受困送货员的行动，并可走向十三种不同结局。",
+      "reference": "https://store.steampowered.com/api/appdetails?appids=3010070&cc=us&l=english"
     }
   }
 }
