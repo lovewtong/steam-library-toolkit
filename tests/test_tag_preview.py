@@ -85,6 +85,8 @@ class TagPreviewTests(unittest.TestCase):
     def test_public_store_regression_without_title_appid_or_label_as_evidence(self):
         with patch.object(benchmark_store_tags, 'combine', wraps=benchmark_store_tags.combine) as combine:
             stats = benchmark_store_tags.benchmark()
+        self.assertEqual(stats['fixture_sha256'],
+                         '3bfb30cc07b58a50c85b230f33be67e26b2ea73aeecb0ba98459244ebe3f5cc8')
         self.assertEqual((stats['selected'], stats['unavailable'], combine.call_count), (32, 4, 28))
         for call in combine.call_args_list:
             self.assertFalse({'name', 'appid', 'label'} & call.args[0].keys())

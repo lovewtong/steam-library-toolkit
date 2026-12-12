@@ -20,6 +20,7 @@ Useful references / 常用文档：
 - [Classification rules / 分类规则](guides/CLASSIFICATION_RULES.md) · [Corrections / 人工校正](guides/CLASSIFICATION_OVERRIDES.md) · [Review queue / 复核清单](guides/CLASSIFICATION_REVIEW_QUEUE.md)
 - [Classification benchmark / 分类评估与回归](validation/CLASSIFICATION_P3_8_1_20261212.md)
 - [Steam tag evidence / 本地标签复核、论文依据与误判分析](validation/CLASSIFICATION_P3_8_2_20261212.md)
+- [Independent tag comparison / 96 款公开游戏的标签位置对照](validation/CLASSIFICATION_P3_8_3_20261212.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)

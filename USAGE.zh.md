@@ -167,6 +167,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 ## 检验分类质量
 
+用 `python tools/benchmark_tag_holdout.py --summary` 可以离线比较前三位和前五位 Steam 标签。命令使用[单独抽取的 96 款公开游戏](docs/validation/CLASSIFICATION_P3_8_3_20261212.md)和两份 AI 参考标注。去掉 `--summary` 可查看混淆矩阵与逐类结果。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

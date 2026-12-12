@@ -169,6 +169,8 @@ Choose **玩法建议 → 已按描述改类** to see only applied changes and t
 
 ## Check classification quality
 
+To compare the first three and first five Steam tag positions on a separate [96-game public sample](docs/validation/CLASSIFICATION_P3_8_3_20261212.md), run `python tools/benchmark_tag_holdout.py --summary`. The command uses frozen inputs. Drop `--summary` for confusion matrices and class-level results. The reference labels come from two AI reviews.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
