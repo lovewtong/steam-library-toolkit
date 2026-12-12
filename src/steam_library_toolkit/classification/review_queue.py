@@ -24,8 +24,8 @@ def primary_evidence(game, field):
     return result if isinstance(result, dict) else {}
 
 
-def review_queue(rows, audit, table, games, rules, run, *, descriptions=None):
-    """Use the saved table, normalized picker data and frozen rules together."""
+def validate_review_inputs(rows, audit, table, games, rules, run):
+    """Check the review artifacts even when the run predates description evidence."""
     if (not audit.get('steam_id') or not trusted_current_membership(audit)
             or audit.get('status') not in ('ok', 'degraded')
             or any(not verified_membership_row(r, audit) for r in rows)):
@@ -41,6 +41,12 @@ def review_queue(rows, audit, table, games, rules, run, *, descriptions=None):
             or len(games) != len(selected) or {int(g['appid']) for g in games} != set(selected)
             or not set(rules) <= {str(a) for a in selected}):
         raise ValueError('REVIEW_MEMBERSHIP_MISMATCH')
+    return selected
+
+
+def review_queue(rows, audit, table, games, rules, run, *, descriptions=None):
+    """Use the saved table, normalized picker data and frozen rules together."""
+    selected = validate_review_inputs(rows, audit, table, games, rules, run)
     tables = {r['appid']: r for r in table}
     items = []
     for game in games:

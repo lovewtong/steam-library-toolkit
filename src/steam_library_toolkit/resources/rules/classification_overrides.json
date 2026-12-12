@@ -1816,6 +1816,426 @@
       "main_category": "休闲/益智",
       "reason": "玩家通过逐次提问和回答排除假设，推理还原事件。剧情为每道情境谜题提供线索。",
       "reference": "https://store.steampowered.com/app/4017820/"
+    },
+    "220": {
+      "main_category": "射击",
+      "reason": "玩家以弗里曼的第一人称视角参与抵抗战，枪战贯穿剧情战役，物理互动丰富了战斗方式。",
+      "reference": "https://store.steampowered.com/app/220/"
+    },
+    "1250": {
+      "main_category": "射击",
+      "reason": "玩家与队友以第一人称射击抵御一波波实验体，恐怖生存描述的是战斗氛围和取胜目标。",
+      "reference": "https://store.steampowered.com/app/1250/"
+    },
+    "218620": {
+      "main_category": "射击",
+      "reason": "四人小队合作执行劫案，可选择潜行或正面枪战，技能树与装备成长服务于这些合作射击任务。",
+      "reference": "https://store.steampowered.com/app/218620/"
+    },
+    "231330": {
+      "main_category": "射击",
+      "reason": "商店将寻宝旅程中的第一人称枪战列为主体，把遗迹探索等动作冒险内容列为补充。",
+      "reference": "https://store.steampowered.com/app/231330/"
+    },
+    "250900": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在随机生成的房间中反复挑战敌群和首领，拾取道具改变当局能力，沿用项目弹幕生存与随机闯关作品的动作分组。",
+      "reference": "https://store.steampowered.com/app/250900/"
+    },
+    "251570": {
+      "main_category": "RPG",
+      "reason": "玩家在搜集、建造和抵御丧尸的过程中按五种属性发展技能并通过读书学习新能力，持续的角色成长支持生存沙盒 RPG 定位。",
+      "reference": "https://store.steampowered.com/app/251570/"
+    },
+    "268910": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在横版关卡中边跑边射击，挑战重心是连续的首领对战，沿用项目横版街机动作分组。",
+      "reference": "https://studiomdhr.com/our-games/"
+    },
+    "273350": {
+      "main_category": "射击",
+      "reason": "四名分工各异的猎人组队追猎一名玩家控制的怪物，商店将这种非对称对抗明确列为多人射击。",
+      "reference": "https://store.steampowered.com/app/273350/"
+    },
+    "297000": {
+      "main_category": "策略",
+      "reason": "玩家在战役地图中指挥英雄率领不同生物攻城略地，核心决策围绕回合制的军队调度展开。",
+      "reference": "https://store.steampowered.com/app/297000/"
+    },
+    "311690": {
+      "main_category": "动作/冒险",
+      "reason": "玩家翻滚躲避弹幕，搜集道具并逐层闯过随机地牢。射击是主要战斗方式，按项目的街机弹幕与地牢动作分组保留原类。",
+      "reference": "https://store.steampowered.com/app/311690/"
+    },
+    "324800": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称在随机生成的场景中与恶魔交战，战役将枪战与近战和魔法结合。",
+      "reference": "https://store.steampowered.com/app/324800/"
+    },
+    "327030": {
+      "main_category": "策略",
+      "reason": "玩家按回合指挥虫队，选择站位、利用和破坏地形争取优势，炮击是每回合的战术选择之一。",
+      "reference": "https://store.steampowered.com/app/327030/"
+    },
+    "374280": {
+      "main_category": "射击",
+      "reason": "玩家从不同兵种中挑选角色，在一场场在线交火中完成合约并积累声望。",
+      "reference": "https://store.steampowered.com/app/374280/"
+    },
+    "386970": {
+      "main_category": "独立/其他",
+      "reason": "玩家通过全语音视觉小说追随主人公调查友人死亡与数字记忆的秘密，按项目叙事分组归类。",
+      "reference": "https://store.steampowered.com/app/386970/"
+    },
+    "390710": {
+      "main_category": "动作/冒险",
+      "reason": "玩家操控角色在快节奏的弹幕中一对一交手，故事和街机模式都围绕这种对决展开，沿用项目街机弹幕分组。",
+      "reference": "https://store.steampowered.com/app/390710/"
+    },
+    "396750": {
+      "main_category": "射击",
+      "reason": "玩家驾驶飞船在随机生成的关卡中进行太空射击与缠斗，搜集资源和制作装备用于维持后续航行与战斗。",
+      "reference": "https://store.steampowered.com/app/396750/"
+    },
+    "412830": {
+      "main_category": "独立/其他",
+      "reason": "玩家在视觉小说中决定是否接听电话或回复短信，由此改变剧情和结局，归入项目叙事分组。",
+      "reference": "https://store.steampowered.com/app/412830/"
+    },
+    "447820": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称参加团队枪战，在对抗或合作模式下与队友分工争夺目标和推进战线。",
+      "reference": "https://store.steampowered.com/app/447820/"
+    },
+    "502500": {
+      "main_category": "射击",
+      "reason": "玩家驾驶战机在空中追逐对手并完成作战目标，任务聚焦飞行射击，拟真操控与天气变化影响交战体验。",
+      "reference": "https://store.steampowered.com/app/502500/"
+    },
+    "508190": {
+      "main_category": "RPG",
+      "reason": "玩家扮演苏猎龙收集龙魂来成长，沿途的同伴选择与剧情抉择会影响结局，符合动作 RPG 定位。",
+      "reference": "https://store.steampowered.com/app/508190/"
+    },
+    "512900": {
+      "main_category": "RPG",
+      "reason": "不同职业可以借助特长完成任务，战斗、潜行、说服都有用武之地。城市模拟提供角色互动的环境，玩家不负责经营城市。",
+      "reference": "https://store.steampowered.com/app/512900/"
+    },
+    "518030": {
+      "main_category": "射击",
+      "reason": "本作按模式和难度提供瞄准精度训练，每轮结束记录成绩。按玩家反复练习的射击操作归类，FPS 一词指训练适用的游戏。",
+      "reference": "https://store.steampowered.com/app/518030/"
+    },
+    "527190": {
+      "main_category": "独立/其他",
+      "reason": "玩家通过阅读视觉小说三部曲的终章了解哈尔的梦想与月面都市的经济危机，按项目叙事分组归类。",
+      "reference": "https://store.steampowered.com/app/527190/"
+    },
+    "530890": {
+      "main_category": "动作/冒险",
+      "reason": "玩家探索多处房间、搜寻隐藏道具并跨越陷阱找出逃生路线，第三人称射击和平台跳跃都服务于探索。",
+      "reference": "https://store.steampowered.com/app/530890/"
+    },
+    "548430": {
+      "main_category": "射击",
+      "reason": "矮人小队在随机洞穴中分工探路和采矿，以第一人称合作射击抵挡成群的外星生物。",
+      "reference": "https://store.steampowered.com/app/548430/"
+    },
+    "553850": {
+      "main_category": "射击",
+      "reason": "小队成员以第三人称视角协同射击并执行星球任务，每次任务的结果共同推动银河战局。",
+      "reference": "https://store.steampowered.com/app/553850/"
+    },
+    "555000": {
+      "main_category": "射击",
+      "reason": "玩家操控山羊在竞技场展开快节奏的多人射击死斗，冲撞和跳跃增加了对战方式。",
+      "reference": "https://store.steampowered.com/app/555000/"
+    },
+    "575550": {
+      "main_category": "休闲/益智",
+      "reason": "玩家通过宝石三消与怪物交战，角色技能各异，战斗胜负取决于消除时的判断和技巧。",
+      "reference": "https://store.steampowered.com/app/575550/"
+    },
+    "578080": {
+      "main_category": "射击",
+      "reason": "玩家降落后搜集物资，在不断缩小的安全区里与其他玩家交火，争取成为最后的幸存者。",
+      "reference": "https://store.steampowered.com/app/578080/"
+    },
+    "581320": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称参与近距离交火，与队友协作完成据点争夺等对战或合作任务。",
+      "reference": "https://store.steampowered.com/app/581320/"
+    },
+    "674020": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称参加团队遭遇战，通过射击对抗争夺分数或赢得团队竞赛。",
+      "reference": "https://store.steampowered.com/app/674020/"
+    },
+    "686060": {
+      "main_category": "策略",
+      "reason": "玩家跨代培育猫咪并编排职业小队，在回合战斗中安排站位、移动和能力联动。",
+      "reference": "https://store.steampowered.com/app/686060/"
+    },
+    "692850": {
+      "main_category": "RPG",
+      "reason": "米莉娅姆在横向探索城堡的过程中持续强化武器和法术，角色成长贯穿这款动作角色扮演游戏。",
+      "reference": "https://store.steampowered.com/app/692850/"
+    },
+    "712870": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在二维空间中闪避密集弹幕、清场和挑战首领。按项目已有的街机弹幕分组保留动作主类。",
+      "reference": "https://store.steampowered.com/app/712870/"
+    },
+    "779290": {
+      "main_category": "RPG",
+      "reason": "角色的出身、信念、技能和理智决定对话与事件走向，许多遭遇还可通过交涉或规避解决。",
+      "reference": "https://store.steampowered.com/app/779290/"
+    },
+    "790820": {
+      "main_category": "策略",
+      "reason": "玩家每回合在全局地图上分配指令点，安排队员的行动顺序，再直接操作选中的队员。",
+      "reference": "https://asia.sega.com/val/cht/system/inner.html?page=overview"
+    },
+    "850000": {
+      "main_category": "动作/冒险",
+      "reason": "玩家操控角色探索地图、切换架势战斗并推进复仇故事，赌场牌局仅出现在特定章节。",
+      "reference": "https://store.steampowered.com/app/850000/"
+    },
+    "932850": {
+      "main_category": "模拟经营",
+      "reason": "玩家用卡牌改变地形资源、回应居民愿望并触发发明，间接引导一个文明的发展。",
+      "reference": "https://store.steampowered.com/app/932850/"
+    },
+    "955050": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称射击战斗，穿插技能连招和关卡解谜，逐步推进空中大陆的冒险。",
+      "reference": "https://store.steampowered.com/app/955050/"
+    },
+    "979690": {
+      "main_category": "RPG",
+      "reason": "角色在街区探索和任务中升级并分配技能点，搭配义体和强化能力形成不同的射击战斗风格。",
+      "reference": "https://store.steampowered.com/app/979690/"
+    },
+    "1057680": {
+      "main_category": "独立/其他",
+      "reason": "玩家通过视觉小说阅读同一座小城里三对人物在一个夏天的故事。",
+      "reference": "https://store.steampowered.com/app/1057680/"
+    },
+    "1085660": {
+      "main_category": "射击",
+      "reason": "玩家以守护者身份在剧情任务、合作突袭和竞技对战中进行第一人称射击，职业能力与装备丰富战斗方式。",
+      "reference": "https://store.steampowered.com/app/1085660/"
+    },
+    "1091500": {
+      "main_category": "RPG",
+      "reason": "玩家扮演雇佣兵 V，在夜之城承接委托、改造义体，并以自身选择改变剧情与周围人物的命运。",
+      "reference": "https://www.cyberpunk.net/us/en/cyberpunk-2077"
+    },
+    "1128920": {
+      "main_category": "射击",
+      "reason": "玩家驾驶战机在太空中机动闪避并射击敌舰，搜寻战利品和改装飞船为后续空战提供支持。",
+      "reference": "https://store.steampowered.com/app/1128920/"
+    },
+    "1172470": {
+      "main_category": "射击",
+      "reason": "玩家选用具备不同能力的传奇角色，组成小队参与大逃杀射击对战。",
+      "reference": "https://store.steampowered.com/app/1172470/"
+    },
+    "1174690": {
+      "main_category": "休闲/益智",
+      "reason": "玩家完成六边形拼图获得爱心，抽取卡片属于通关奖励。",
+      "reference": "https://store.steampowered.com/app/1174690/"
+    },
+    "1192640": {
+      "main_category": "休闲/益智",
+      "reason": "玩家旋转图块还原图像，升级能力可辅助解谜，微型视觉小说穿插其中。",
+      "reference": "https://store.steampowered.com/app/1192640/"
+    },
+    "1229490": {
+      "main_category": "射击",
+      "reason": "玩家在第一人称射击关卡中高速移动、闪避并连续击败敌人，连击表现影响关卡评分。",
+      "reference": "https://store.steampowered.com/app/1229490/"
+    },
+    "1245480": {
+      "main_category": "射击",
+      "reason": "玩家驾驶机甲与人工智能搭档搜集结晶，在射击对抗中设法生还并带着物资撤离。",
+      "reference": "https://store.steampowered.com/app/1245480/"
+    },
+    "1272160": {
+      "main_category": "RPG",
+      "reason": "玩家从童年起培养布兰特的属性和技能，历次抉择与成长会改变人物关系、职业道路和故事分支。",
+      "reference": "https://store.steampowered.com/app/1272160/"
+    },
+    "1282410": {
+      "main_category": "策略",
+      "reason": "玩家逐回合指挥小队，利用击败敌人后恢复行动点的机制安排连续行动。",
+      "reference": "https://store.steampowered.com/app/1282410/"
+    },
+    "1285190": {
+      "main_category": "射击",
+      "reason": "玩家扮演秘藏猎人，独自或组队射击闯关、搜集战利品并用技能树调整战斗方式。",
+      "reference": "https://store.steampowered.com/app/1285190/"
+    },
+    "1336490": {
+      "main_category": "模拟经营",
+      "reason": "玩家反复建设定居点、组织生产并协调不同族群的饮食和住房需求，维持聚落在风暴中的生存。",
+      "reference": "https://store.steampowered.com/app/1336490/"
+    },
+    "1359090": {
+      "main_category": "射击",
+      "reason": "玩家在合作任务和小队对战中直接进行第一人称交火，任务规划与有限资源为团队配合增添约束。",
+      "reference": "https://store.steampowered.com/app/1359090/"
+    },
+    "1361210": {
+      "main_category": "射击",
+      "reason": "小队通过射击与近战配合抵御成群敌人、完成巢都任务，职业搭配影响各成员的战斗方式。",
+      "reference": "https://store.steampowered.com/app/1361210/"
+    },
+    "1363080": {
+      "main_category": "模拟经营",
+      "reason": "开发者明确说明城镇建设和管理占据大部分玩法，玩家持续经营村庄、居民生活和生产链。",
+      "reference": "https://store.steampowered.com/news/app/1363080/view/5850813762792298449?l=english"
+    },
+    "1364020": {
+      "main_category": "射击",
+      "reason": "玩家扮演太空操作员，在轨道设施周围自由移动，参与失重环境下的第一人称团队射击对战。",
+      "reference": "https://store.steampowered.com/app/1364020/"
+    },
+    "1369630": {
+      "main_category": "RPG",
+      "reason": "莉莉在探索中解救被诅咒的骑士、获得新技能并搭配遗物调整角色能力，形成不同的动作战斗风格。",
+      "reference": "https://store.steampowered.com/app/1369630/"
+    },
+    "1378290": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称深入城堡，在多章关卡里躲避投射物、射击敌人并挑战首领。",
+      "reference": "https://store.steampowered.com/app/1378290/"
+    },
+    "1593030": {
+      "main_category": "策略",
+      "reason": "玩家依照随机地形安排净化与植被恢复的顺序，分阶段建成各类栖息地后还要回收全部设施。",
+      "reference": "https://store.steampowered.com/app/1593030/"
+    },
+    "1623730": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在开放世界中收集并骑乘帕鲁探索陆海空、挑战地下城，农场和工厂为野外生存提供物资。",
+      "reference": "https://store.steampowered.com/app/1623730/"
+    },
+    "1634860": {
+      "main_category": "动作/冒险",
+      "reason": "玩家驾驶飞船在相互连通的区域探索，通过双摇杆弹幕战挑战地牢首领，找回能力后才能开辟新路线、救回伙伴。",
+      "reference": "https://store.steampowered.com/app/1634860/"
+    },
+    "1721110": {
+      "main_category": "射击",
+      "reason": "玩家独自或组队在沉没遗迹中以第一人称射击闯关，每局选择的模组和祝福会改变战斗方式。",
+      "reference": "https://store.steampowered.com/app/1721110/"
+    },
+    "1818450": {
+      "main_category": "射击",
+      "reason": "玩家在敌对阵营争夺的区域搜集物资、与其他玩家交火，随后携带战利品撤离，装备成长为后续探索提供支持。",
+      "reference": "https://store.steampowered.com/app/1818450/"
+    },
+    "1931770": {
+      "main_category": "休闲/益智",
+      "reason": "玩家从各族的对话与环境中推断符号含义，用笔记本比对和破译五种文字，逐步解开通往塔顶的谜题。",
+      "reference": "https://store.steampowered.com/app/1931770/"
+    },
+    "2005010": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称穿越铸造世界的多处关卡，在高速移动中与成群敌人交火，近战穿插在枪战中。",
+      "reference": "https://store.steampowered.com/app/2005010/"
+    },
+    "2124120": {
+      "main_category": "射击",
+      "reason": "开发商 Perfect Random 将本作定位为单人第一人称射击，玩家在探索和搜集战利品的途中反复进行枪战。",
+      "reference": "https://www.sulfur.tv/about"
+    },
+    "2179490": {
+      "main_category": "射击",
+      "reason": "玩家在多人对局中以第一人称抵御尸群，也能加入僵尸阵营，角色特技和装备围绕两方对抗展开。",
+      "reference": "https://store.steampowered.com/app/2179490/"
+    },
+    "2194530": {
+      "main_category": "模拟经营",
+      "reason": "玩家把荒废别墅改造成旅社，招募员工，通过餐厅、采矿和炼金积累资产，并根据神谕调整经营安排。",
+      "reference": "https://store.steampowered.com/app/2194530/"
+    },
+    "2272250": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称在噩梦关卡中迎战成群怪物，逐步解锁不同武器及与疯狂状态相关的特殊能力。",
+      "reference": "https://store.steampowered.com/app/2272250/"
+    },
+    "2290000": {
+      "main_category": "休闲/益智",
+      "reason": "玩家按地形和建筑之间的相邻关系安排位置，拼出特定图案合并建筑，以布局得分换取后续建筑牌。",
+      "reference": "https://bitfallstudios.de/press/sheet.php?p=terrascape"
+    },
+    "2527450": {
+      "main_category": "独立/其他",
+      "reason": "玩家通过配音、插画和长篇文本阅读围绕匣子传说、家族继承与婚礼展开的和风奇幻视觉小说。",
+      "reference": "https://store.steampowered.com/app/2527450/"
+    },
+    "2547140": {
+      "main_category": "动作/冒险",
+      "reason": "玩家以双摇杆操控角色，在街机式敌潮中移动、闪避并连击得分，沿用项目的弹幕生存动作分组。",
+      "reference": "https://store.steampowered.com/app/2547140/"
+    },
+    "2555950": {
+      "main_category": "策略",
+      "reason": "主角静止时敌人也会停下，玩家反复权衡装备耐久、修复空档与下一步行动，发行方将这套玩法定义为动作策略。",
+      "reference": "https://playism.com/en/game/million-depth/"
+    },
+    "2725260": {
+      "main_category": "RPG",
+      "reason": "玩家在横版探索中救赎人造生命体并招为同伴，搭配同伴技能、升级装备和遗物来塑造角色的战斗风格。",
+      "reference": "https://store.steampowered.com/app/2725260/"
+    },
+    "2882440": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在连续的清版关卡中穿越弹幕，近距离击破敌人会提高奖励和难度。沿用项目的街机动作分组。",
+      "reference": "https://store.steampowered.com/app/2882440/"
+    },
+    "3228590": {
+      "main_category": "射击",
+      "reason": "玩家以第一人称独自或合作夺回飞船，逐区对抗机械敌群和首领，每局再用元素和增幅组合改变射击效果。",
+      "reference": "https://store.steampowered.com/app/3228590/"
+    },
+    "3244350": {
+      "main_category": "独立/其他",
+      "reason": "玩家通过点击画面阅读一段没有分支选项的犯罪悬疑故事，叙事由文本、插画和角色表情推进。",
+      "reference": "https://store.steampowered.com/app/3244350/"
+    },
+    "3489700": {
+      "main_category": "动作/冒险",
+      "reason": "玩家操控伊芙探索人类文明遗迹，在高速连击和首领战中逐步解锁新招式，拼凑地球衰败的真相。",
+      "reference": "https://store.steampowered.com/app/3489700/"
+    },
+    "3733440": {
+      "main_category": "休闲/益智",
+      "reason": "玩家投掷并堆叠箱子、压住按钮生成平台，找出能越过尖刺并抵达传送门的路线。",
+      "reference": "https://store.steampowered.com/app/3733440/"
+    },
+    "4115450": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在影境探索暗道和机关，穿插闪避、化解与连续招式完成即时对决，逐步揭开江湖阴谋。",
+      "reference": "https://store.steampowered.com/app/4115450/"
+    },
+    "4223690": {
+      "main_category": "休闲/益智",
+      "reason": "玩家重新排列打乱的图块还原完整画面，四档难度通过调整拼图片数改变挑战。",
+      "reference": "https://store.steampowered.com/app/4223690/"
+    },
+    "4348910": {
+      "main_category": "模拟经营",
+      "reason": "玩家在空间站经营店铺，选择商品、制作与交易并平衡派系关系，目标是在房租上涨的压力下攒够买店的利润。",
+      "reference": "https://store.steampowered.com/app/4348910/"
+    },
+    "5287300": {
+      "main_category": "射击",
+      "reason": "玩家通过答题和小游戏赢取弹药，在继续挑战与离开题台参加第一人称对战之间作出选择。",
+      "reference": "https://store.steampowered.com/app/5287300/"
     }
   }
 }

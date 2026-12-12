@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from steam_library_toolkit.classification.five import classify_one
-from steam_library_toolkit.classification.review_queue import review_queue
+from steam_library_toolkit.classification.review_queue import review_queue, validate_review_inputs
 from steam_library_toolkit.storage.runs import manifest_path, read_generation, load_library
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.sources.membership import trusted_current_membership
@@ -21,6 +21,7 @@ def _attach_suggestions(run, games, rows, audit, table, rules):
     metadata = audit.get('metadata')
     records = metadata.get('description_evidence') if isinstance(metadata, dict) else None
     if not isinstance(records, dict) or not records:
+        validate_review_inputs(rows, audit, table, games, rules, run['run_id'])
         return
     queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full')
     run['description_preview'] = queue['description_preview']
