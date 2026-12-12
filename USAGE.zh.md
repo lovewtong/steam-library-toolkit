@@ -179,6 +179,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_roles.py --summary` 查看[玩法主次关系评测](docs/validation/CLASSIFICATION_P3_8_7_20261213.md)。用 `--explain 2073790` 查看逃脱目标如何影响解谜分类建议。省略参数可查看改类记录和所有未命中参考主类的游戏。实验不会改动个人库或默认规则。
 
+运行 `python tools/benchmark_actions.py --summary` 查看[中英文动作识别评测](docs/validation/CLASSIFICATION_P3_8_8_20261213.md)。用 `--explain 1859280` 分别查看两种语言的线索。运行 `python tools/compare_action_locales.py` 比较同一批游戏采用中英文参考标注时的得分。两项工具均使用冻结的公开样本，不改动个人库。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
