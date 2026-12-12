@@ -35,18 +35,30 @@ def _valid_fields_and_hits(fields, hits):
     return True
 
 
+def record_issue(appid, record):
+    """Use the same evidence checks for offline previews and repeated enrichment."""
+    if record is None:
+        return 'unavailable'
+    if (not isinstance(record, dict) or not matched(appid, record)
+            or record.get('requested_language') != LANGUAGE or type(record.get('historical')) is not bool):
+        return 'invalid'
+    if record.get('rule_version') != RULE_VERSION:
+        return 'version_mismatch'
+    if set(record) != {'source', 'requested_appid', 'returned_appid', 'identity_state',
+                       'fetched_at', 'read_at', 'requested_language', 'rule_version',
+                       'historical', 'fields', 'hits'}:
+        return 'invalid'
+    if not _valid_fields_and_hits(record.get('fields'), record.get('hits')):
+        return 'invalid'
+    return None
+
+
 def preview(item, record, scope):
     unavailable = {'decision': 'unavailable', 'candidate': None, 'confidence': 'none', 'hits': []}
-    if record is None:
-        return unavailable
-    if (not isinstance(record, dict) or not matched(item['appid'], record)
-            or record.get('requested_language') != LANGUAGE or type(record.get('historical')) is not bool):
-        return {**unavailable, 'decision': 'invalid'}
-    if record.get('rule_version') != RULE_VERSION:
-        return {**unavailable, 'decision': 'version_mismatch'}
+    issue = record_issue(item['appid'], record)
+    if issue:
+        return {**unavailable, 'decision': issue}
     fields, hits = record.get('fields'), record.get('hits')
-    if not _valid_fields_and_hits(fields, hits):
-        return {**unavailable, 'decision': 'invalid'}
     evidence = {k: record[k] for k in ('source', 'requested_language', 'fetched_at', 'read_at',
                                       'identity_state', 'rule_version', 'fields')}
     evidence['reference'] = f"https://store.steampowered.com/app/{item['appid']}/"

@@ -35,6 +35,38 @@ def _frozen_rules(rows, payloads, audit):
     return rules
 
 
+def _retain_description_history(previous_output, metadata, rows):
+    """Keep newer evidence and failed refreshes when retrying the same input."""
+    from steam_library_toolkit.classification.description_preview import record_issue
+    if not previous_output or previous_output.get('operation') != 'metadata_enrichment':
+        return
+    prior = previous_output.get('metadata')
+    if not isinstance(prior, dict):
+        return
+    records, failures = prior.get('description_evidence', {}), prior.get('description_failures', {})
+    if not isinstance(records, dict) or not isinstance(failures, dict):
+        return
+    retained = metadata['description_failures']
+    now = time.time()
+    for row in rows:
+        key = str(row['appid'])
+        record = metadata['description_evidence'].get(key)
+        candidate = records.get(key)
+        if (record_issue(row['appid'], candidate) is None and candidate['fetched_at'] <= now
+                and (not record or candidate['fetched_at'] > record['fetched_at'])):
+            record = metadata['description_evidence'][key] = deepcopy(candidate)
+        # A failure may have reached the published audit even if writing the
+        # cache failed. Only strictly newer verified evidence supersedes it.
+        failed_at = failures.get(key)
+        if type(failed_at) in (int, float) and 0 < failed_at <= now:
+            retained[key] = max(failed_at, retained.get(key, 0))
+        if record and key in retained:
+            if record['fetched_at'] <= retained[key]:
+                record['historical'] = True
+            elif not record['historical']:
+                del retained[key]
+
+
 def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=2, descriptions_only=False):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError('ENRICH_WORKERS_INVALID：并发数必须在 1 到 4 之间')
@@ -70,7 +102,7 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         check_previous(output, rows, audit)
         if audit['status'] == 'suspicious_change':
             raise RuntimeError('SUSPICIOUS_REMOVAL：目标现有成员与源库差异过大，请使用新的输出路径')
-        prepare_derived_rules(source, output, audit)
+        previous_output = prepare_derived_rules(source, output, audit)
         overrides = _frozen_rules(rows, payloads, audit) if descriptions_only else None
         previous = audit.get('metadata') or {}
         scope = 'all_games' if descriptions_only else 'all_apps'
@@ -81,6 +113,9 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
                     'requested': len(selected), 'apps': {}, 'started_at': utc_now(),
                     'workers': workers, 'coverage_before': coverage(rows),
                     'effective_fields': inherit_field_evidence(rows, audit.get('metadata'))}
+        _retain_description_history(previous_output, metadata, rows)
+        # Workers read a snapshot while the main thread records fresh observations.
+        prior_failures = metadata['description_failures'].copy()
         started = time.monotonic()
         audit['metadata'] = metadata
         snapshot_path = library_path.parent / 'client.snapshot.json'
@@ -99,7 +134,7 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
             options = {}
             if descriptions_only:
                 options.update(require_descriptions=True,
-                               failed_at=previous.get('description_failures', {}).get(str(row['appid'])))
+                               failed_at=prior_failures.get(str(row['appid'])))
             details = cached_store_details(row['appid'], cache_dir or CACHE_DIR,
                                            refresh, stats, cancel_event=cancel, observation=observation, **options)
             return details, stats, observation

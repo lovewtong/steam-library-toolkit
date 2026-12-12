@@ -37,7 +37,7 @@ def merge_apps(incoming, local, base):
 
 
 def prepare_derived_rules(source, output, audit):
-    """Called under both locks, before enrichment or writing a new generation."""
+    """Merge edits under both locks and return the prior audit only for the exact same input."""
     account = audit['steam_id']
     incoming = audit.get('browser_rules', {}).get('apps', {})
     source_run = audit['parent_run']['run_id']
@@ -48,6 +48,7 @@ def prepare_derived_rules(source, output, audit):
     lineage = audit['run_id']
     merged = incoming
     previous = None
+    same_input = None
     if manifest_path(output).is_file():
         _, payloads = read_generation(output)
         previous = payloads['steam_library.audit.json']
@@ -59,6 +60,9 @@ def prepare_derived_rules(source, output, audit):
         prior = previous.get('browser_rules_base')
         base = None
         if prior is not None:
+            if (prior['source_manifest'] == manifest_hash
+                    and previous.get('parent_run') == audit['parent_run']):
+                same_input = previous
             if ((prior['source_key'] == pointer_key and prior['source_lineage'] == source_lineage)
                     or prior['source_manifest'] == manifest_hash):
                 base = prior['apps']
@@ -76,3 +80,4 @@ def prepare_derived_rules(source, output, audit):
         'steam_id': account, 'run_id': source_run, 'source_lineage': source_lineage,
         'source_key': pointer_key, 'source_manifest': manifest_hash, 'apps': incoming,
     }
+    return same_input

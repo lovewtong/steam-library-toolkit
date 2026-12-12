@@ -205,6 +205,7 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(preview(item, record, 'full')['decision'], 'conflict')
         self.assertEqual(preview(item, record, 'short')['candidate'], '独立/其他')
         for key, value in (('returned_appid', 1002), ('rule_version', 'future'), ('read_at', None),
+                           ('raw_description', 'unexpected text'),
                            ('hits', [{'field': 'short_description', 'term': 'FPS', 'category': '策略'}])):
             altered = copy.deepcopy(record)
             altered[key] = value
@@ -212,14 +213,94 @@ class DescriptionTests(unittest.TestCase):
         item['applied_override'] = self.rules['1003']
         self.assertEqual(preview(item, record, 'short')['decision'], 'reviewed')
 
-    def test_older_ordinary_cache_cannot_revive_failed_evidence_or_replace_refresh(self):
-        def run(source, second, now, data=None, **kwargs):
-            with patch('steam_library_toolkit.sources.store.time.time', return_value=now), \
-                    patch('steam_library_toolkit.sources.store.get_response', return_value=data) as fetch:
-                _, meta = enrich(source, second, cache_dir=self.cache, appids=[1001], **kwargs)
-                self.assertEqual(fetch.call_count, int(data is not None))
-            return meta
+    def _enrich_at(self, source, target, now, data=None, **kwargs):
+        with patch('steam_library_toolkit.sources.store.time.time', return_value=now), \
+                patch('steam_library_toolkit.sources.store.get_response', return_value=data) as fetch:
+            _, meta = enrich(source, target, cache_dir=self.cache, appids=[1001], **kwargs)
+            self.assertEqual(fetch.call_count, int(data is not None))
+        return meta
 
+    def test_same_input_retry_must_refetch_after_description_cooldown(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))
+        ordinary = self.cache / '1001.json'
+        before = ordinary.read_bytes()
+        run(self.first, self.second, 1100, response(1001, steam_appid=1002),
+            descriptions_only=True, refresh=True)
+        cooled = run(self.first, self.second, 1699, descriptions_only=True)
+        self.assertEqual(cooled['description_failures'], {'1001': 1100})
+        self.assertTrue(cooled['description_evidence']['1001']['historical'])
+        retry = run(self.first, self.second, 1700, response(1001, short_description='visual novel'),
+                    descriptions_only=True)
+        self.assertFalse(retry['description_failures'])
+        self.assertEqual(retry['description_evidence']['1001']['hits'][0]['term'], 'visual novel')
+        self.assertEqual(ordinary.read_bytes(), before)
+        # A normal metadata pass still uses the ordinary cache for other fields.
+        again = run(self.first, self.second, 1701)
+        self.assertEqual(again['description_evidence'], retry['description_evidence'])
+        self.assertEqual(again['apps']['1001']['description_state'], 'retained_newer')
+
+    def test_expired_ordinary_failure_blocks_older_dedicated_success_even_for_new_output(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'),
+            descriptions_only=True)
+        run(self.source, self.second, 1100, response(1001, steam_appid=1002), refresh=True)
+        target = self.root / 'new.json'
+        retry = run(self.source, target, 1701, response(1001, steam_appid=1002), descriptions_only=True)
+        self.assertEqual(retry['description_failures'], {'1001': 1701})
+        self.assertNotIn('1001', retry['description_evidence'])
+
+    def test_same_input_retains_failure_even_when_cache_write_failed(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))
+        with patch('steam_library_toolkit.sources.store.atomic_json', side_effect=OSError):
+            failed = run(self.first, self.second, 1100, response(1001, steam_appid=1002),
+                         descriptions_only=True, refresh=True)
+        self.assertEqual(failed['cache_write_errors'], 1)
+        self.assertFalse((self.cache / 'descriptions-v1' / '1001.json').exists())
+        ordinary = run(self.first, self.second, 1700)
+        self.assertTrue(ordinary['description_evidence']['1001']['historical'])
+        self.assertEqual(ordinary['apps']['1001']['description_state'], 'retained_newer')
+        retry = run(self.first, self.second, 1701, response(1001, short_description='visual novel'),
+                    descriptions_only=True)
+        self.assertFalse(retry['description_failures'])
+        self.assertEqual(retry['description_evidence']['1001']['hits'][0]['term'], 'visual novel')
+
+    def test_destination_history_is_not_imported_from_a_different_source_generation(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))
+        with patch('steam_library_toolkit.sources.store.atomic_json', side_effect=OSError):
+            run(self.first, self.second, 1100, response(1001, steam_appid=1002),
+                descriptions_only=True, refresh=True)
+        # Same account, path and AppIDs, but a new immutable source generation.
+        run(self.source, self.first, 1200)
+        retry = run(self.first, self.second, 1701, descriptions_only=True)
+        self.assertFalse(retry['description_failures'])
+        self.assertFalse(retry['description_evidence']['1001']['historical'])
+
+    def test_newer_verified_destination_clears_the_fixed_sources_failure(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, steam_appid=1002))
+        fresh = run(self.first, self.second, 1100, response(1001, short_description='visual novel'),
+                    descriptions_only=True, refresh=True)
+        # Ordinary negative cache still applies to metadata, but the newer
+        # verified description survives even though the input still says failed.
+        again = run(self.first, self.second, 1101)
+        self.assertEqual(again['apps']['1001']['state'], 'identity_mismatch')
+        self.assertEqual(again['description_evidence'], fresh['description_evidence'])
+        self.assertFalse(again['description_failures'])
+
+    def test_failure_wins_a_tie_between_the_two_caches(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'),
+            descriptions_only=True)
+        run(self.source, self.second, 1000, response(1001, steam_appid=1002), refresh=True)
+        retry = run(self.source, self.root / 'third.json', 1001, descriptions_only=True)
+        self.assertEqual(retry['apps']['1001']['state'], 'identity_mismatch')
+        self.assertNotIn('1001', retry['description_evidence'])
+
+    def test_older_ordinary_cache_cannot_revive_failed_evidence_or_replace_refresh(self):
+        run = self._enrich_at
         run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))
         run(self.first, self.second, 1100, response(1001, steam_appid=1002),
             descriptions_only=True, refresh=True)

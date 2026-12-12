@@ -10,6 +10,9 @@ from steam_library_toolkit.sources.metadata import STORE_GATE, parse_fields
 from steam_library_toolkit.sources.reconcile import app_type, atomic_json
 
 CACHE_SCHEMA_VERSION = 7
+CACHE_TTL = {"success": 7 * 86400, "not_found": 21600, "access_denied": 600,
+             "rate_limited": 60, "parse_error": 60, "transient_error": 30,
+             "identity_missing": 60, "identity_invalid": 60, "identity_mismatch": 600}
 
 
 def get_store_result(appid: int, *, cancel_event=None):
@@ -63,16 +66,14 @@ def get_store_details(appid):
 
 
 def _read_cache(path, appid):
-    ttl = {"success": 7 * 86400, "not_found": 21600, "access_denied": 600,
-           "rate_limited": 60, "parse_error": 60, "transient_error": 30,
-           "identity_missing": 60, "identity_invalid": 60, "identity_mismatch": 600}
+    """Validate a cache entry. Compare observation times before applying its TTL."""
     try:
         cached = json.loads(path.read_text(encoding="utf-8"))
         status = cached['status']
-        if (cached.get('schema_version') == CACHE_SCHEMA_VERSION and status in ttl
+        if (cached.get('schema_version') == CACHE_SCHEMA_VERSION and status in CACHE_TTL
                 and type(cached.get('requested_appid')) is int and cached['requested_appid'] == appid
                 and type(cached['fetched_at']) in (int, float)
-                and 0 <= time.time() - cached['fetched_at'] < ttl[status]
+                and 0 <= cached['fetched_at'] <= time.time()
                 and (status != 'success' or
                      (cached.get('identity_state') == 'matched'
                       and type(cached.get('returned_appid')) is int and cached['returned_appid'] == appid
@@ -95,12 +96,15 @@ def cached_store_details(appid, cache_dir, refresh=False, audit_meta=None, *, ca
             if cache and cache['status'] == 'success' and 'descriptions' not in cache['details']:
                 cache = None
             dedicated = _read_cache(path, appid)
-            if dedicated and (not cache or dedicated['fetched_at'] >= cache['fetched_at']):
-                cache = dedicated
-            # Respect negative-cache cooldowns. After expiry, fetch again rather
-            # than reuse a success predating a failure in the source generation.
+            # On a tie a failure wins. A success must be strictly newer to
+            # restore suggestions, even when retrying from the same input.
+            cache = max((c for c in (dedicated, cache) if c is not None),
+                        key=lambda c: (c['fetched_at'], c['status'] != 'success'), default=None)
             if cache and failed_at is not None and cache['status'] == 'success' and cache['fetched_at'] <= failed_at:
                 cache = None
+        # An expired failure permits a retry, never fallback to an older success.
+        if cache and time.time() - cache['fetched_at'] >= CACHE_TTL[cache['status']]:
+            cache = None
     hit = cache is not None
     if cache is None:
         result = get_store_result(appid, cancel_event=cancel_event)
