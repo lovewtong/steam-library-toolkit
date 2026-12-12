@@ -79,6 +79,9 @@ class DescriptionRuleTests(unittest.TestCase):
 
     def test_optional_modes_do_not_nominate_a_genre_or_hide_a_separate_claim(self):
         for phrase in ('An optional top-down shooter mode', 'a bonus first-person shooter mode',
+                       'An optional top-down shooter game mode', 'optional mode: a top-down shooter',
+                       'optional game mode: an arena shooter', 'bonus mode features a tactical shooter',
+                       '可选模式中的俯视射击', '可選模式裡的側視射擊',
                        'optional mode: third-person shooter', 'a top-down shooter as an optional mode',
                        'a top-down shooter is only an optional mode',
                        '可选的俯视射击模式', '可選的側視射擊模式', '可选模式：第一人称射击', '战术射击仅为可选模式'):
@@ -88,6 +91,7 @@ class DescriptionRuleTests(unittest.TestCase):
                 self.assertEqual(result['hits'], [])
         for short, long, view in (
                 ('A top-down shooter with an optional co-op mode', '俯视射击游戏提供可选的合作模式', '俯视'),
+                ('Optional mode: a puzzle game. A top-down shooter.', '可选模式中的解谜游戏。俯视射击。', '俯视'),
                 ('An optional top-down shooter mode. A tactical shooter.', '可选的俯视射击模式。主打战术射击。', '未知')):
             with self.subTest(short=short):
                 result = suggest('动作/冒险', short, long, genres=['Action'])

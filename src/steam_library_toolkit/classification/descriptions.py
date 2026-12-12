@@ -124,21 +124,21 @@ _NEGATED_END = re.compile(
     r"无需|無需|不必|不能|不要|不需要|不会|不會)"
     r"(?:(?!而是|但|却|不过)[\u3400-\u9fff]){0,8})[\s\"“’']*$")
 _INCIDENTAL_PREFIX = re.compile(
-    r'(?a:\b(?:mini[ -]?game|side[ -]?quest|side mission|(?:bonus|optional) mode)'
+    r'(?a:\b(?:mini[ -]?game|side[ -]?quest|side mission|(?:bonus|optional) (?:game )?mode)\b'
     r'(?: where you| in which you| lets you|,? you can| features?)?)'
-    r'[\s:,"“’\'-]*$|(?a:\belements? of (?:an? )?)$|'
+    r'[\s:,"“’\'-]*(?:(?:an?|the) ["“’\']?)?$|(?a:\belements? of (?:an? )?)$|'
     r'(?:融入|加入了|辅以|輔以|穿插|点缀|點綴)(?:了|一些|少量)?\s*$|'
-    r'(?:小游戏|小遊戲|支线任务|支線任務|次要玩法|可[选選]模式)(?:中|里|裡|的)?(?:,?你?可以)?[\s:,]*$')
+    r'(?:小游戏|小遊戲|支线任务|支線任務|次要玩法|可[选選]模式)[中里裡]?的?(?:,?你?可以)?[\s:,]*$')
 _INCIDENTAL = re.compile(
     r'^["”’\']*(?:(?:游戏|遊戲)?(?:式的?|的|作为|作為)?(?:元素|迷你游戏|小游戏|小遊戲|模式之一|支线任务|支線任務)|'
     r'(?:仅|僅|只)?(?:是|为|為|作为|作為)(?:一个|一個)?可[选選]模式|'
-    r' (?:is (?:only )?|(?:only )?(?:as|in) )(?:an? )?(?:optional|bonus) mode(?a:\b)|'
+    r' (?:is (?:only )?|(?:only )?(?:as|in) )(?:an? )?(?:optional|bonus) (?:game )?mode(?a:\b)|'
     r'[ -]+(?:game[ -]+)?(?:only )?(?:(?:in|as|for) (?:an? |the )?)?(?:optional |bonus )?'
     r'(?:elements?|mini[ -]?games?|side[ -]?quests?|side missions?|inspired)(?a:\b))')
 # Require both sides of "optional <genre> mode" so optional features elsewhere
 # in the sentence cannot suppress a positive genre claim.
 _MODE_PREFIX = re.compile(r'(?:(?a:\b(?:optional|bonus) )|(?:可[选選]|[额額]外)的?\s*)["“’\']?$')
-_MODE_SUFFIX = re.compile(r'^["”’\']?(?: modes?(?a:\b)|\s*(?:游戏|遊戲)?模式)')
+_MODE_SUFFIX = re.compile(r'^["”’\']?(?: (?:game )?modes?(?a:\b)|\s*(?:游戏|遊戲)?模式)')
 _WEAK = frozenset(('fps', 'tps', 'rts', '城市建造', 'city-building', 'city building'))
 
 
