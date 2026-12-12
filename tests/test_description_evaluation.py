@@ -9,7 +9,7 @@ def report(version):
     return {'kind': 'classification_review_queue',
             'description_preview': {'scope': 'full', 'advisory_only': True, 'rule_version': version},
             'items': [{'appid': i, 'table': {'main_category': 'RPG'},
-                       'description_preview': {'decision': 'unavailable', 'confidence': 'none', 'candidate': None}}
+                       'description_preview': {'decision': 'no_signal', 'confidence': 'none', 'candidate': None}}
                       for i in range(1, 7)]}
 
 
@@ -48,6 +48,17 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result['vs_baseline']['net'], -1)
         self.b[2]['alternative'] = '其他'
         self.assertEqual(evaluate(self.old, self.new, self.a, self.b, self.sample)['candidate']['including_alternative'], 2)
+
+    def test_identical_unavailability_stays_in_denominator_but_mixed_eligibility_fails(self):
+        for status in ('unavailable', 'historical', 'reviewed'):
+            with self.subTest(status=status):
+                before = copy.deepcopy(self.old)
+                after = copy.deepcopy(self.new)
+                before['items'][3]['description_preview']['decision'] = status
+                with self.assertRaises(ValueError):
+                    evaluate(before, after, self.a, self.b, self.sample)
+                after['items'][3]['description_preview']['decision'] = status
+                self.assertEqual(evaluate(before, after, self.a, self.b, self.sample)['scored'], 4)
 
     def test_reject_duplicates_missing_ids_and_mixed_exports(self):
         for rows in (self.a[:-1], self.a + self.a[:1], [dict(self.a[0], appid=True)] + self.a[1:]):

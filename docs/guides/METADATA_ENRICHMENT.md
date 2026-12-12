@@ -37,7 +37,8 @@ v1.3.0 已包含 developers/publishers，多值与人工校正、筛选和导出
 - `metadata.apps[AppID].description_state` 记录本次尝试。`metadata.description_evidence[AppID]` 保存版本、请求语言、来源、身份、获取及读取时间、字段状态和命中短语。审计和预览均不保存整段描述。字段状态区分 present、empty、missing 和 invalid。一次成功观察整体替代上次描述证据，避免跨时间拼接。请求失败或身份不符时保留历史记录并停用建议。
 - 描述补全先比较普通缓存与专用缓存的取得时间，再判断有效期。两条记录时间相同且一条失败时，按失败处理。最新记录如为身份错配，冷却期内复用该失败结果，期满后重新请求。更早的成功响应不能恢复建议。
 - `metadata.description_failures` 按 AppID 记录失败时间。重复从同一份源运行补全到同一目标时，程序核对账号、父运行和源清单哈希，保留上次补全中较新的有效描述依据与失败时间。即使失败缓存写盘出错，旧响应也只能用于普通元数据，描述审计记为 `retained_newer`。此时缺少冷却缓存，描述补全可以直接重试。只有更新的、身份匹配的游戏描述才能恢复建议。
-- `review --descriptions` 在原待复核清单上追加 `description_preview`，不读取缓存，不修改主类、标签、校正文件或收藏。旧版本或格式异常的依据不能生成候选。终端只展示有建议的项目，导出保留全部待复核项与原顺序。详见[分类验证记录](../validation/CLASSIFICATION_P3_3_20261212.md)。
+- `review --descriptions` 在原待复核清单上追加 `description_preview`，不读取缓存，不修改主类、标签、校正文件或收藏。终端只展示有建议的项目，导出保留全部待复核项与原顺序。详见[分类验证记录](../validation/CLASSIFICATION_P3_4_20261212.md)。
+- `description-v2` 是判断规则版本，`descriptions-v1/` 是缓存格式目录，二者独立。旧规则记录会显示 `version_mismatch`。用 `enrich --descriptions-only` 对旧运行另存新输出即可重新判断。分批使用同一输入和目标，已升级的同时间戳证据会保留。较新的旧版记录仍可阻止更早的响应覆盖它，但不会生成新版建议。
 
 ## 性能与缓存
 

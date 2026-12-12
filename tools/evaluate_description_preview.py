@@ -90,6 +90,13 @@ def evaluate(baseline, candidate, first, second, sample):
         _prediction(old[i])
         _prediction(new[i])
         _check(_evidence(old[i], versions[0]) == _evidence(new[i], versions[1]))
+        # A failed refresh, unavailable input or manual review changes eligibility,
+        # independently of the rules. Never score it as an algorithm difference.
+        eligibility = {'historical', 'unavailable', 'reviewed'}
+        before = old[i]['description_preview']['decision']
+        after = new[i]['description_preview']['decision']
+        if before in eligibility or after in eligibility:
+            _check(before == after)
 
     agreed = {}
     counts = Counter()
