@@ -33,6 +33,7 @@ from unittest.mock import patch
 import steam_library_toolkit
 from steam_library_toolkit.paths import ROOT, SOURCE_ROOT, RESOURCES, RULES_FILE, node_environment
 from steam_library_toolkit.classification.overrides import load_overrides
+from steam_library_toolkit.classification.tables import match_tags
 from steam_library_toolkit.storage.schema import validate_artifacts
 from steam_library_toolkit.storage.runs import publish_run, new_run_metadata
 from steam_library_toolkit.sources.reconcile import SourceResult, reconcile
@@ -48,6 +49,7 @@ assert SOURCE_ROOT is None
 assert ROOT == Path.cwd()
 assert Path(steam_library_toolkit.__file__).is_relative_to(Path(sys.prefix))
 assert RULES_FILE.is_file() and len(load_overrides()) >= 1
+assert '卡牌' in match_tags({'appid': 646570, 'name': 'Fixture'})
 rows, audit = reconcile([SourceResult('client_library',
     [{'appid': 550, 'name': 'Fixture', 'app_type': 'game'}],
     steam_id='76561198000000001', completeness={'verified': True})])
@@ -177,7 +179,8 @@ def main():
         payload = package_bytes(wheel)
         assert payload == package_bytes(next(direct.glob('*.whl'))), 'sdist/wheel resource drift'
         required = ['resources/web/steam_picker.html', 'resources/rules/CLASSIFICATION_RULES.md',
-                    'resources/rules/classification_overrides.json', 'resources/node_bridge/package.json',
+                    'resources/rules/classification_overrides.json', 'resources/rules/gameplay_evidence.json',
+                    'resources/node_bridge/package.json',
                     'resources/node_bridge/package-lock.json', 'sources/http_worker.py', 'resources/build-info.json']
         assert all('steam_library_toolkit/' + name in payload for name in required)
         with tarfile.open(source) as archive:

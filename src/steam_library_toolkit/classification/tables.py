@@ -4,23 +4,25 @@ import csv
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime, timezone
-from steam_library_toolkit.classification.rules import genre_category
+from steam_library_toolkit.classification.rules import (
+    GameplayText, ROGUE_TERMS, TURN_TERMS, gameplay_evidence, genre_category,
+)
 
 
 # 标签：可多选，用于细粒度描述
 TAG_RULES = [
-    {"tag": "单人", "condition": "single"},           # 仅单人
+    {"tag": "单人", "condition": "single"},           # 支持单人
     {"tag": "多人", "condition": "multiplayer"},     # is_multiplayer True
     {"tag": "合作", "condition": "coop"},            # categories 含 Co-op
     {"tag": "手柄", "condition": "controller"},      # is_controller True
     {"tag": "剧情", "keywords": ["剧情", "Story", "叙事", "Visual Novel", "视觉小说"]},
-    {"tag": "Roguelike", "keywords": ["Roguelike", "Roguelite", "Rogue"]},
+    {"tag": "Roguelike", "keywords": ROGUE_TERMS},
     {"tag": "开放世界", "keywords": ["开放世界", "Open World", "沙盒", "Sandbox"]},
     {"tag": "像素/复古", "keywords": ["像素", "Pixel", "复古", "Retro", "2D"]},
     {"tag": "恐怖", "keywords": ["恐怖", "Horror", "惊悚"]},
-    {"tag": "回合制", "keywords": ["回合", "Turn-based", "Turn-Based"]},
+    {"tag": "回合制", "keywords": TURN_TERMS},
     {"tag": "即时战略", "keywords": ["RTS", "即时战略", "Real-Time Strategy"]},
-    {"tag": "卡牌", "keywords": ["卡牌", "Card", "Deck"]},
+    {"tag": "卡牌", "condition": "card_play"},
     {"tag": "模拟", "keywords": ["模拟", "Simulation", "管理", "建造"]},
 ]
 
@@ -39,30 +41,29 @@ def match_main_category(game: dict) -> str:
 
 
 def match_tags(game: dict) -> list[str]:
-    """匹配多标签。"""
+    return _tags_and_evidence(game)[0]
+
+
+def _tags_and_evidence(game):
+    text = GameplayText(game.get('name'), game.get('genres'))
+    categories = [c.casefold() for c in game.get('categories') or () if isinstance(c, str)]
+    conditions = {
+        'single': game.get('is_multiplayer') is False or any('single-player' in c or '单人' in c for c in categories),
+        'multiplayer': game.get('is_multiplayer') is True,
+        'coop': any('co-op' in c or '合作' in c for c in categories),
+        'controller': game.get('is_controller') is True,
+        'card_play': text.card_play(),
+    }
+    fact = gameplay_evidence(game) or {}
+    evidence = {'source': 'tag_rules', 'state': 'inferred'}
+    if 'tag' in fact:
+        evidence['appid_evidence'] = {k: fact[k] for k in ('tag', 'reason', 'reference')}
     tags = []
-    name = (game.get("name") or "").lower()
-    genres = [x.lower() for x in (game.get("genres") or [])]
-    categories = [x.lower() for x in (game.get("categories") or [])]
-    combined = name + " " + " ".join(genres) + " " + " ".join(categories)
-
     for rule in TAG_RULES:
-        if rule.get("condition") == "multiplayer" and game.get("is_multiplayer") is True:
-            tags.append(rule["tag"])
-        elif rule.get("condition") == "controller" and game.get("is_controller") is True:
-            tags.append(rule["tag"])
-        elif rule.get("condition") == "coop" and any("co-op" in c or "合作" in c for c in categories):
-            tags.append(rule["tag"])
-        elif rule.get("condition") == "single":
-            if game.get("is_multiplayer") is False or any("single-player" in c or "单人" in c for c in categories):
-                tags.append(rule["tag"])
-        elif rule.get("keywords"):
-            for kw in rule["keywords"]:
-                if kw.lower() in combined:
-                    tags.append(rule["tag"])
-                    break
-
-    return list(dict.fromkeys(tags))  # 去重保序
+        if (rule['tag'] == fact.get('tag') or conditions.get(rule.get('condition'))
+                or text.matches(rule.get('keywords', ()))):
+            tags.append(rule['tag'])
+    return list(dict.fromkeys(tags)), evidence
 
 
 def classify_library(library: list, overrides=None) -> list[dict]:
@@ -78,7 +79,7 @@ def classify_library(library: list, overrides=None) -> list[dict]:
         manufacturers = manufacturer_fields(g, rule)
         rule = rule if rule and 'main_category' in rule else None
         main = rule['main_category'] if rule else match_main_category(g)
-        tags = match_tags(g)
+        tags, tag_evidence = _tags_and_evidence(g)
         result.append({
             "run_id": g.get("run_id"),
             "appid": g.get("appid"),
@@ -96,7 +97,7 @@ def classify_library(library: list, overrides=None) -> list[dict]:
                 **(evidence(rule) if rule else genre_category(g.get('genres'))[1]),
                 'fields': {
                     'main_category': {**evidence(rule), 'state': 'reviewed'} if rule else genre_category(g.get('genres'))[1],
-                    'tags': {'source': 'tag_rules', 'state': 'inferred'},
+                    'tags': tag_evidence,
                 }},
             "tags": tags,
             "is_multiplayer": g.get("is_multiplayer"),

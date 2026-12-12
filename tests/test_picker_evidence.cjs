@@ -96,6 +96,13 @@ test('picker distinguishes reviewed, inferred, unknown and generated fields', ()
   assert.ok(context.renderEvidence({}).includes('主类：未记录依据'));
 });
 
+test('picker identifies gameplay evidence separately from a reviewed correction', () => {
+  const rendered = context.renderEvidence({classification_evidence: {fields: {
+    sub: {state: 'inferred', source: 'appid_gameplay', reason: '对战卡牌'},
+  }}});
+  assert.ok(rendered.includes('子类：规则推断 — AppID 玩法依据；对战卡牌'));
+});
+
 test('picker escapes override reasons and references without creating executable links', () => {
   const rendered = context.renderEvidence({classification_evidence: {fields: {
     primary: {state: 'reviewed', reason: '<img src=x onerror=alert(1)>', reference: 'javascript:alert(1)'},
