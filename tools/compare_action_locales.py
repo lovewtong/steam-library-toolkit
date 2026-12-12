@@ -33,16 +33,13 @@ def compare(examples, ratings):
                 for r, zh in paired if r['reference'] != zh]}
 
 
-def sensitivity():
-    frozen = bench.benchmark()
-    raw = FIXTURE.read_bytes().replace(b'\r\n', b'\n')
+def read_ratings(path, source_digest, expected):
+    """Bind a language supplement to the exact evidence file and eligible ID set."""
+    raw = path.read_bytes().replace(b'\r\n', b'\n')
     extra = json.loads(raw, object_pairs_hook=bench.core.calibration.unique_object)
     if (not isinstance(extra, dict) or set(extra) != {'source_sha256', 'ratings'}
-            or extra['source_sha256'] != frozen['fixture_sha256'] or not isinstance(extra['ratings'], list)):
+            or extra['source_sha256'] != source_digest or not isinstance(extra['ratings'], list)):
         raise ValueError('Unexpected source or rating format')
-    examples = {g: frozen['groups'][g]['examples'] for g in bench.STRATA}
-    expected = {e['appid'] for group in examples.values() for e in group
-                if e.get('evidence', {}).get('zh_fields')}
     ratings = {}
     for item in extra['ratings']:
         if (not isinstance(item, list) or len(item) != 3 or not bench.core.fusion.holdout._valid_id(item[0])
@@ -53,7 +50,16 @@ def sensitivity():
         ratings[item[0]] = item[1:]
     if ratings.keys() != expected:
         raise ValueError('Incomplete set of Chinese references')
-    return {'source_sha256': frozen['fixture_sha256'], 'ratings_sha256': hashlib.sha256(raw).hexdigest(),
+    return ratings, hashlib.sha256(raw).hexdigest()
+
+
+def sensitivity():
+    frozen = bench.benchmark()
+    examples = {g: frozen['groups'][g]['examples'] for g in bench.STRATA}
+    expected = {e['appid'] for group in examples.values() for e in group
+                if e.get('evidence', {}).get('zh_fields')}
+    ratings, digest = read_ratings(FIXTURE, frozen['fixture_sha256'], expected)
+    return {'source_sha256': frozen['fixture_sha256'], 'ratings_sha256': digest,
             'groups': {g: compare(rows, ratings) for g, rows in examples.items()}}
 
 
