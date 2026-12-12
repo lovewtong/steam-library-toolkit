@@ -315,6 +315,93 @@ test('description filters intersect, distinguish queue from all games and reset 
   assert.equal(el('undoBar').hidden, true);
 });
 
+const tagSuggestion = {
+  source: 'steam_appinfo', rule_version: 'tag-preview-v1', state: 'present', updated_at: 1700000000,
+  decision: 'suggest', candidate: '射击', picker_primary: '射击 (FPS/TPS)', basis: 'tags', confidence: 'low',
+  reason: '请核对标签是否代表核心玩法。', matches: [{rank: 5, tag_id: 1774, name: 'Shooter', category: '射击'}],
+};
+
+test('combined decisions control filters and drafts, while conflicts retain both sources for manual review', async () => {
+  const {context, el} = createPage();
+  const games = [
+    {appid: '1', name: 'Conflict', description_preview: {...suggestion, reason: '描述依据示例', perspective: '俯视'},
+      tag_preview: {...tagSuggestion, decision: 'conflict', candidate: null, picker_primary: null, confidence: 'none',
+        basis: 'tags_and_description', reason: '标签与描述指向多个主类。'}},
+    {appid: '2', name: 'Tags', category_explanation: {category: '动作/冒险'}, tag_preview: tagSuggestion},
+    {appid: '3', name: 'Text', description_preview: suggestion, tag_preview: {...tagSuggestion, state: 'historical',
+      basis: 'description', candidate: '策略', picker_primary: '策略/模拟', confidence: 'high', reason: '沿用描述判断。'}},
+  ];
+  const run = {editor: {revision: 'rev', categories: ['动作/冒险', '策略', '射击'], undo_appid: '1'},
+    description_preview: {decisions: {suggest: 2}, suggestion_confidence: {high: 2}, rule_version: 'description-v3'},
+    tag_preview: {rule_version: 'tag-preview-v1', source: 'steam_appinfo', read_at: 1700003600, scope: 3,
+      advisory_only: true, states: {present: 2, historical: 1}, decisions: {conflict: 1, suggest: 2}}};
+  const calls = [];
+  context.fetch = async (url, init) => {
+    if (url === '/api/library?library=0') return {ok: true, json: async () => ({games, run})};
+    calls.push({url, body: JSON.parse(init.body)});
+    return {ok: true, json: async () => ({before: {}, after: {}, preview: 'ok'})};
+  };
+  await context.loadLibrary();
+  const select = (key, value) => { el(key).value = value; el(key).events.change(); };
+  const click = (key, id) => el('list').events.click({target: {closest: () => ({dataset: {[key]: id}})}});
+  assert.match(el('suggestionInfo').textContent, /2 条改类建议（高 1、中 0、低 1）.*前 5 位.*2023-11-14 23:13:20 UTC.*tag-preview-v1.*description-v3/);
+  assert.match(el('suggestionInfo').textContent, /可用 2\/3/);
+  assert.equal(el('suggestionStatus').options.find(o => o.value === 'conflict').label, '类别冲突（1）');
+  select('suggestionStatus', 'conflict');
+  assert.equal(el('count').textContent, '1 款');
+  const result = el('list').innerHTML;
+  for (const label of ['类别冲突', '标签与描述指向多个主类。', 'Steam 本地缓存（appinfo.vdf）',
+    '2023-11-14 22:13:20 UTC', '第 5 位「Shooter」（ID 1774）→ 射击', '俯视', '描述依据示例',
+    '简介「塔防游戏」→ 策略', 'data-edit="1"']) assert.ok(result.includes(label), label);
+  assert.doesNotMatch(result, /建议改为|候选主类|data-adopt|data-keep/);
+  assert.match(el('undoBar').innerHTML, /data-undo="1"/);
+  click('adopt', '1');
+  click('keep', '1');
+  assert.ok(!el('reviewDialog').open);
+  click('edit', '1');
+  assert.equal(el('reviewCategory').value, '');
+  el('reviewClose').events.click();
+  select('suggestionStatus', 'suggest');
+  select('suggestionConfidence', 'high');
+  assert.equal(el('count').textContent, '1 款');
+  assert.match(el('list').innerHTML, /建议改为策略.*仅描述.*仅供历史参考.*data-adopt="3"/s);
+  select('suggestionConfidence', 'low');
+  assert.equal(el('count').textContent, '1 款');
+  assert.match(el('list').innerHTML, /建议改为射击.*置信度低.*data-adopt="2"/s);
+  assert.doesNotMatch(el('list').innerHTML, /FPS|TPS/);
+  click('keep', '2');
+  assert.equal(el('reviewCategory').value, '动作/冒险');
+  el('reviewClose').events.click();
+  click('adopt', '2');
+  assert.equal(el('reviewCategory').value, '射击');
+  assert.equal(el('reviewReason').value, '');
+  assert.equal(el('reviewApply').disabled, true);
+  assert.equal(calls.length, 0);
+  el('reviewReason').value = '核对核心玩法';
+  await el('reviewForm').events.submit({preventDefault() {}});
+  assert.deepEqual(calls, [{url: '/api/review/preview?library=0', body: {
+    action: 'edit', revision: 'rev', appid: '2', rule: {main_category: '射击', reason: '核对核心玩法'},
+  }}]);
+  context.setupSuggestions(run.description_preview, {...run.tag_preview, states: {invalid: 3}});
+  assert.match(el('suggestionInfo').textContent, /标签不可用，仅参考描述/);
+});
+
+test('tag evidence escapes text and never revives a deferred description suggestion', () => {
+  const {context} = createPage();
+  vm.runInContext("editor = {categories: ['动作/冒险', '策略', '射击']}", context);
+  const bad = '<img src=x onerror=alert(1)>';
+  for (const decision of ['unchanged', 'reviewed', 'no_signal', 'guarded', 'historical', 'unavailable']) {
+    const game = {appid: '42', description_preview: suggestion, tag_preview: {...tagSuggestion, decision,
+      reason: bad, updated_at: null, matches: [null, {rank: 1, name: bad, category: bad, tag_id: 1},
+        {rank: 6, name: 'Outside', category: '射击', tag_id: 2}]}};
+    const rendered = context.renderSuggestion(game);
+    assert.match(rendered, /&lt;img.*更新时间 未知.*第 1 位「&lt;img.*→ &lt;img/s);
+    assert.doesNotMatch(rendered, /<img|Outside|undefined|1970|建议改为|data-adopt|data-keep/);
+    assert.ok(!context.matchesSuggestion(game, 'suggest', 'high'));
+    assert.ok(context.matchesSuggestion(game, decision, ''));
+  }
+});
+
 test('compact filter summary keeps hidden selections visible and library choice tracks the active generation', async () => {
   const {context, el} = createPage();
   vm.runInContext("choices = [{id:'0', name:'First', run_id:'prior'}, {id:'1', name:'Second', run_id:'other'}]", context);

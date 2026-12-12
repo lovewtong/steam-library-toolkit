@@ -134,9 +134,23 @@ Run `python steam_picker.py --serve --input outputs/described.json`. Choose **�
 
 Append `--edit-classification` to the browser command to review a game. **采纳建议** (adopt) and **保留原类** (keep) preselect the suggested or current table category. Enter your reason, check any extra fields and preview both views. Confirming creates a new run and marks the primary category as reviewed in either case. Close the dialog to leave an uncertain game in the queue. The undo control stays above the results even if the filters hide the game.
 
-Each suggestion lists the fields that support it. High confidence requires an explicit phrase in each description and a matching genre or title. A pair of gameplay actions can support a suggestion. Titles, genres and tags alone cannot generate one.
+Each description suggestion lists the fields that support it. High confidence requires an explicit phrase in each description and a matching genre or title. A pair of gameplay actions can support a suggestion. In this mode, titles, genres and tags alone cannot generate one.
 
 If the command reports an older evidence version, use that run as the input to the first command and choose a fresh output path. Then review the new run. Valid cached descriptions can be reused. The phrases saved in an old audit lack the context needed to evaluate the new rules.
+
+### Review local Steam tags
+
+In a source checkout, pass the path to the Steam client's `appcache/appinfo.vdf` file. Choose either command below. The first exports the queue to a new file and the second opens the local picker. Both require a verified library. A run without descriptions can still use tags.
+
+```powershell
+$cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo.vdf'
+.\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json --appinfo "$cache" -o outputs/tags.local.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --appinfo "$cache"
+```
+
+Only public-universe v41 caches are supported. The preview checks the first five positions for specific gameplay tags alongside the full description. A tag alone gives a low-confidence suggestion. Conflicts stay open for manual review. Missing, invalid or older-than-90-day records leave the description as the only evidence. Age refers to the cached app record. The browser reads the current cache on reload. Keep the JSON export for an exact replay.
+
+This option doesn't contact Steam, add games or change automatic classification. Add `--edit-classification` to the picker command to preview, confirm or undo a manual correction. Keep the cache and review files private. Run `python tools/benchmark_store_tags.py` for an offline comparison on [public examples and known errors](docs/validation/CLASSIFICATION_P3_8_2_20261212.md).
 
 ### Classify games from store descriptions
 
@@ -152,6 +166,18 @@ This offline rebuild uses the corrections saved with the source. To pick up a ne
 Only a high-confidence suggestion backed by a verified store genre can change a primary category. Conflicting, stale, truncated or weak evidence cannot trigger this change. Existing primary corrections and known-title matches are protected. The review queue includes inferred results. In the picker, expand **分类依据** for the evidence. Use **校正分类** to preview and save a correction by AppID, or undo the last edit. Each confirmation creates a new local run.
 
 Choose **玩法建议 → 已按描述改类** to see only applied changes and their evidence. The picker displays **射击** for the old **射击 (FPS/TPS)** value. A camera view requires an explicit shooter phrase. Saved values, filter keys and collection group names retain the old spelling. A category change can move a game between groups. Check the exported plan before using it. This command never writes to Steam.
+
+## Check classification quality
+
+From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/benchmark_unseen.py
+```
+
+The command prints UTF-8 JSON. Compare `table` (saved categories), `candidate` (accept every suggestion) and `applied` (actual opt-in decisions). Look at `changes.scored` before reading `changes.precision`. A zero denominator produces `null`. Each row of `confusion` is a reference category, each column a prediction. Macro F1 averages the categories present in the reference labels.
+
+For two versions of the same review queue, add `--metrics` to `tools/evaluate_description_preview.py`. It also reports the previous version as `baseline`. Supply `--applied` only for a separate opt-in rebuild of the candidate. Keep the exports, sample and reviewer labels private. See the [paired example and limitations](docs/validation/CLASSIFICATION_P3_8_1_20261212.md).
 
 ## Files and backups
 

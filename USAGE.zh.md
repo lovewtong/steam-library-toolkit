@@ -130,9 +130,25 @@ steam-library picker --serve --input library.json
 
 要逐款处理，在上述网页命令末尾加 `--edit-classification`。「采纳建议」和「保留原类」只预填主类。填写依据、核对附加规则、预览并确认后，所选库才会生成新运行。两种选择都会确认该款游戏的主类。拿不准时关闭对话框，游戏会留在队列中。即使本次校正的游戏被筛掉，仍可从列表上方撤回最近一次校正。[复核流程和限制](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
 
-建议旁会列出支持它的字段。可以先看高置信度项，再把仅靠长说明和旁证的低置信度项与商店原文对照。名称、类型和玩法标签单独出现时不会生成建议。详见[判断规则](docs/guides/CLASSIFICATION_RULES.md#玩法建议)。
+建议旁会列出支持它的字段。可以先看高置信度项，再把仅靠长说明和旁证的低置信度项与商店原文对照。在描述模式下，名称、类型和玩法标签单独出现时不会生成建议。详见[判断规则](docs/guides/CLASSIFICATION_RULES.md#玩法建议)。
 
 若终端提示旧版描述依据，请把旧运行作为第一条命令的输入，输出到新路径，再对新运行执行第二条命令。有效的描述缓存可直接复用。旧运行只保留了命中的短语，无法据此重新判断上下文。
+
+### 用本地 Steam 标签辅助复核
+
+在源码目录中指定 Steam 安装目录下的 `appcache/appinfo.vdf`。下面先用 PowerShell 找文件，然后两条命令任选一条，分别用于导出清单和打开网页。输入需要是已核验的分类库。没补过描述的库也能查看标签。
+
+```powershell
+$cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo.vdf'
+.\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json --appinfo "$cache" -o outputs/tags.local.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --appinfo "$cache"
+```
+
+在「玩法建议」中查看前五位的玩法标签和完整描述的判断。只有标签支持时，建议置信度为低。标签与描述冲突时，仍可点「校正分类」自己判断。要预览、确认或撤回校正，在网页命令末尾加 `--edit-classification`。
+
+目前支持公开环境的 v41 缓存。缺失、损坏或超过 90 天的条目不会参与标签判断，仍可查看描述建议。时间指缓存里应用记录的更新时间。网页刷新时重新读取缓存，需要还原某次结果请保留导出的 JSON。
+
+此选项不联网、不增加库成员，也不改变自动分类。缓存和复核文件请留在本机。用 `python tools/benchmark_store_tags.py` 可离线重跑[公开样本和误判案例](docs/validation/CLASSIFICATION_P3_8_2_20261212.md)。
 
 ### 根据商店描述推断主类
 
@@ -148,6 +164,18 @@ steam-library picker --serve --input library.json
 只有简介和长说明都明确指向同一类、还有已核验商店类型旁证的高置信建议才可能改类。冲突、历史、截断和弱证据不会触发改类。已有主类校正和已知名称规则优先。推断结果仍留在复核队列，展开「分类依据」可查看来源，点「校正分类」可按 AppID 预览、确认或撤回最近一次校正。每次确认会生成新运行。
 
 选择「玩法建议 → 已按描述改类」可以只看实际改动的游戏，依据会自动展开。网页把旧标签「射击 (FPS/TPS)」显示为「射击」。只有明确的射击视角短语才会显示具体视角。保存的分类值、筛选键和收藏分组名沿用旧写法。主类变化会影响分组成员，使用前请核对导出的计划。上述命令均不写入 Steam。
+
+## 检验分类质量
+
+在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/benchmark_unseen.py
+```
+
+命令输出 UTF-8 编码的 JSON。对照原表 `table`、假设采用全部建议的 `candidate` 和实际开启推断的 `applied`。看改类精确率 `changes.precision` 前，先看有几次改动能评分（`changes.scored`）。分母为零时输出 `null`。混淆矩阵 `confusion` 的行是参考主类，列是预测主类。宏平均 F1 对参考样本中出现的各类等权平均。
+
+比较同一份队列的两个规则版本时，给 `tools/evaluate_description_preview.py` 加 `--metrics`，旧版结果在 `baseline` 下。只有从候选库单独开启推断重建后才传 `--applied`。清单、样本和评审标签请保存在本机。详见[配对示例与结果解读](docs/validation/CLASSIFICATION_P3_8_1_20261212.md)。
 
 ## 数据文件与备份
 

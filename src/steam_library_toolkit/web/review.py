@@ -10,6 +10,7 @@ from steam_library_toolkit.paths import library_target
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_membership_row
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.storage.lock import collection_lock
+from steam_library_toolkit.storage.output_paths import protect_input_file
 from steam_library_toolkit.storage.runs import manifest_path, new_run_metadata, publish_run, read_generation
 
 
@@ -23,9 +24,18 @@ def reviewable(audit):
 
 
 class ClassificationEditor:
-    def __init__(self, source):
+    def __init__(self, source, *, appinfo=None):
         self.target = library_target(source)
+        self.appinfo = appinfo
+        self._protect_cache()
         self.key = secrets.token_bytes(32)
+
+    def _protect_cache(self):
+        if self.appinfo is not None:
+            protect_input_file(self.appinfo, (
+                self.target, manifest_path(self.target), self.target.with_suffix('.audit.json'),
+                self.target.with_suffix('.collect.lock'), self.target.with_suffix('.candidates.collect.lock'),
+            ))
 
     def signature(self, *parts):
         data = json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
@@ -35,6 +45,9 @@ class ClassificationEditor:
         return self.signature("generation", audit["steam_id"], audit["run_id"])
 
     def change(self, request, apply=False):
+        # A local alias can change while the browser is open. Check before
+        # acquiring even the preview locks, which may create files on disk.
+        self._protect_cache()
         # Use the same OS locks as collect/enrich. A second browser tab or a
         # new collection can invalidate a preview but cannot overwrite its run.
         with collection_lock(self.target):

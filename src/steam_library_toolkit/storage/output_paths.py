@@ -11,6 +11,15 @@ def _same_file(left, right):
         return False
 
 
+def protect_input_file(source, outputs):
+    """Reject aliases, including paths that would create a directory at a missing input."""
+    source = Path(source).resolve()
+    for output in outputs:
+        target = Path(output).resolve()
+        if _same_file(source, target) or target.is_relative_to(source) or source.is_relative_to(target):
+            raise ValueError('INPUT_OUTPUT_CONFLICT')
+
+
 def validate_output_paths(outputs, *, sources=(), allowed_pointers=(), protected=(),
                           error_code='OUTPUT_CONFLICT'):
     """Protect source runs, reserved resources and pairwise output paths.

@@ -16,17 +16,19 @@ from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, uniq
 from steam_library_toolkit.paths import ROOT, RESOURCES
 
 
-def _attach_suggestions(run, games, rows, audit, table, rules):
+def _attach_suggestions(run, games, rows, audit, table, rules, appinfo=None):
     """Add only validated preview fields from the same saved run as the picker."""
     from steam_library_toolkit.classification.description_preview import observation
     metadata = audit.get('metadata')
     records = metadata.get('description_evidence') if isinstance(metadata, dict) else None
     by_id = {}
-    if not isinstance(records, dict) or not records:
+    if appinfo is None and (not isinstance(records, dict) or not records):
         validate_review_inputs(rows, audit, table, games, rules, run['run_id'])
     else:
-        queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full')
+        queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full', appinfo=appinfo)
         run['description_preview'] = queue['description_preview']
+        if appinfo is not None:
+            run['tag_preview'] = queue['tag_preview']
         by_id = {item['appid']: item for item in queue['items']}
     tabs = {t['appid']: t for t in table}
     for game in games:
@@ -36,6 +38,8 @@ def _attach_suggestions(run, games, rows, audit, table, rules):
         if item is not None:
             game['description_preview'] = {
                 **item['description_preview'], 'main_category': item['table']['main_category']}
+            if 'tag_preview' in item:
+                game['tag_preview'] = {k: v for k, v in item['tag_preview'].items() if k != 'tag_ids'}
 
 
 def _explain(tab, record, rule=None):
@@ -82,11 +86,12 @@ def _explain(tab, record, rule=None):
 
 
 class PickerLibrary:
-    def __init__(self, source=None, allow_candidates=False, *, edit=False):
+    def __init__(self, source=None, allow_candidates=False, *, edit=False, appinfo=None):
         self.source = Path(source) if source else ROOT / "steam_library.json"
         self.legacy = source is None
         self.allow_candidates = allow_candidates
-        self.editor = ClassificationEditor(self.source) if edit else None
+        self.appinfo = appinfo
+        self.editor = ClassificationEditor(self.source, appinfo=appinfo) if edit else None
 
     def read(self):
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)
@@ -113,15 +118,19 @@ class PickerLibrary:
                    "count": len(games)}
             can_review = (reviewable(audit) and 'classified.json' in payloads
                           and 'classification_overrides.json' in payloads)
+            if self.appinfo is not None and not can_review:
+                raise ValueError('TAG_PREVIEW_REQUIRES_VERIFIED_RUN')
             if can_review:
                 rules = validated_rules(payloads['classification_overrides.json'])
-                _attach_suggestions(run, games, rows, audit, payloads['classified.json'], rules)
+                _attach_suggestions(run, games, rows, audit, payloads['classified.json'], rules, self.appinfo)
             if self.editor and can_review:
                 for game in games:
                     game["review_rule"] = rules.get(game["appid"])
                 run["editor"] = {"revision": self.editor.revision(audit), "categories": list(MAIN_TO_PRIMARY),
                                  "undo_appid": (audit.get("browser_correction") or {}).get("appid")
                                  if audit.get("operation") == "browser_classification_edit" else None}
+        elif self.appinfo is not None:
+            raise ValueError('TAG_PREVIEW_REQUIRES_VERIFIED_RUN')
         elif self.legacy and (ROOT / "steam_library_classified.json").exists():
             games = normalized_games(json.loads((ROOT / "steam_library_classified.json").read_text(encoding="utf-8")))
             run = {"run_id": None, "status": "legacy_unverified", "count": len(games)}

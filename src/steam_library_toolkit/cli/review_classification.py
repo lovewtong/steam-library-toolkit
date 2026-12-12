@@ -18,7 +18,7 @@ RESERVED_OUTPUTS = {ROOT / name for name in ('config_local.json', 'classificatio
 RESERVED_OUTPUTS.add(BUILTIN_RULES_FILE)
 
 
-def build_review(source, *, descriptions=None):
+def build_review(source, *, descriptions=None, appinfo=None):
     """Use saved values and optional versioned signals, never current names or local overrides."""
     source = Path(source).resolve()
     pointer = source if source.name.endswith('.current.json') else manifest_path(source)
@@ -46,7 +46,7 @@ def build_review(source, *, descriptions=None):
               'membership': audit.get('membership'),
               'membership_sources': {name: s.get('fetched_at') for name, s in audit.get('sources', {}).items()
                                      if name in ('client_library', 'family_library')},
-              **review_queue(rows, audit, table, games, rules, run, descriptions=descriptions)}
+              **review_queue(rows, audit, table, games, rules, run, descriptions=descriptions, appinfo=appinfo)}
     if audit.get('description_policy'):
         # The browser model intentionally omits details. For offline comparison use
         # the saved picker proof independently of the table, plus the genre observation.
@@ -100,12 +100,20 @@ def main(argv=None):
     parser.add_argument('--limit', type=int, default=20, help='终端最多展示多少项；导出始终包含完整队列')
     parser.add_argument('--descriptions', nargs='?', choices=('short', 'full'), const='full',
                         help='离线预览开发者描述建议，short 仅简介，full 含长说明。不会应用分类')
+    parser.add_argument('--appinfo', type=Path, metavar='FILE',
+                        help='只读 Steam 的 appcache/appinfo.vdf，结合完整描述预览玩法标签建议')
     args = parser.parse_args(argv)
+    if args.appinfo and args.descriptions == 'short':
+        parser.error('--appinfo 仅支持完整描述预览，请去掉 --descriptions short')
     if args.limit < 0:
         parser.error('--limit 必须为非负整数')
     try:
-        report, pointer, before, directory = build_review(args.input, descriptions=args.descriptions)
+        report, pointer, before, directory = build_review(args.input, descriptions=args.descriptions,
+                                                         appinfo=args.appinfo)
         if args.output:
+            if args.appinfo:
+                from steam_library_toolkit.storage.output_paths import protect_input_file
+                protect_input_file(args.appinfo, [args.output])
             export_review(args.output, report, pointer, before, directory)
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(1, '复核清单失败：请检查完整运行、成员证据和全新的输出路径。\n')
@@ -115,7 +123,16 @@ def main(argv=None):
     for reason, count in summary['reason_counts'].items():
         print(f'  {REASONS[reason]}：{count}')
     display = report['items']
-    if args.descriptions:
+    if args.appinfo:
+        tags = report['tag_preview']
+        counts = tags['decisions']
+        print(f"标签与描述预览（未应用）：建议 {counts.get('suggest', 0)}，冲突 {counts.get('conflict', 0)}，"
+              f"原类相符 {counts.get('unchanged', 0)}，受限 {counts.get('guarded', 0)}")
+        print('标签缓存状态', tags['states'])
+        if tags['scope'] and not tags['states'].get('present'):
+            print('没有可用标签，请核对 appinfo.vdf 路径、缓存时间与格式（仅支持 v41）。')
+        display = [item for item in display if item['tag_preview']['decision'] in ('suggest', 'conflict')]
+    elif args.descriptions:
         counts = report['description_preview']['decisions']
         levels = report['description_preview']['suggestion_confidence']
         print(f"描述预览（仅待复核项）：建议 {counts.get('suggest', 0)}，冲突 {counts.get('conflict', 0)}，"
@@ -131,7 +148,13 @@ def main(argv=None):
         table = json.dumps(item['table']['main_category'], ensure_ascii=False)
         primary = json.dumps(item['picker']['analysis']['primary'], ensure_ascii=False)
         print(f"P{item['priority']} AppID {item['appid']} {name}：表格 {table} / picker {primary}")
-        if args.descriptions:
+        if args.appinfo:
+            suggestion = item['tag_preview']
+            matches = '、'.join(f"#{m['rank']} {m['name']} → {m['category']}" for m in suggestion['matches'])
+            terms = '、'.join(h['term'] for h in item['description_preview']['hits'])
+            print(f"  前五位匹配（{suggestion['state']}）{matches or '无'}，描述命中「{terms or '无'}」")
+            print(f"  {suggestion['candidate'] or '待核对'}（{suggestion['confidence']}），{suggestion['reason']}")
+        elif args.descriptions:
             suggestion = item['description_preview']
             terms = '、'.join(hit['term'] for hit in suggestion['hits'])
             level = {'high': '高', 'medium': '中', 'low': '低'}[suggestion['confidence']]

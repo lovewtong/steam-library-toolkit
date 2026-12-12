@@ -84,6 +84,8 @@ You can also inspect classifications that need review:
 
 In a source checkout newer than v1.4.0, add `--descriptions` or filter by suggestion and confidence in the local browser. Both use saved store evidence offline. Browsing leaves categories and collections unchanged. [Fill gaps in older runs and review individual games](USAGE.md#preview-gameplay-suggestions).
 
+If Steam lists a shooter under Action, try [reviewing local Steam tags](USAGE.md#review-local-steam-tags). The preview shows the tag positions and flags disagreements with the description.
+
 For a game without an AppID correction, try [description-based classification](USAGE.md#classify-games-from-store-descriptions) in a separate output. The picker shows which phrases and store genres support the result. You can correct one game, preview the change and undo it.
 
 ### Export a collection plan
@@ -135,6 +137,7 @@ For a rollback to v1.3.1, use its original wheel and your pre-upgrade data backu
 - [Document index](docs/README.md)
 - [Advanced usage](USAGE.md) · [进阶用法](USAGE.zh.md)
 - [Classification rules](docs/guides/CLASSIFICATION_RULES.md) · [Personal corrections](docs/guides/CLASSIFICATION_OVERRIDES.md) · [Review queue](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
+- [Run the offline classification benchmark](USAGE.md#check-classification-quality)
 - [Metadata enrichment](docs/guides/METADATA_ENRICHMENT.md) · [Developers and publishers](docs/guides/MANUFACTURER_FACETS.md)
 - [Collection plans](docs/guides/STEAM_SYNC_README.md) · [Time fields](docs/guides/TIME_FIELD_CONTRACT.md) · [Time classification](docs/guides/TIME_CLASSIFICATION.md)
 - [Release notes](RELEASE_NOTES.md) · [Stable scope](docs/releases/STABLE_RELEASE_SCOPE.md)

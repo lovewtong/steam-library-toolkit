@@ -84,6 +84,8 @@ npm ci
 
 源码版支持离线查看玩法建议。命令行加 `--descriptions`，或在本地网页按「玩法建议」和「置信度」筛选。浏览时不会改动分类或收藏。[补齐旧库描述和逐款校正](USAGE.zh.md#预览玩法建议)。
 
+有些射击游戏在商店只写了「动作」。可以[用本地 Steam 标签辅助复核](USAGE.zh.md#用本地-steam-标签辅助复核)，查看命中的是哪个标签、排在第几位，以及和描述有没有冲突。
+
 遇到还没有单款校正的游戏，可以[根据商店描述推断主类](USAGE.zh.md#根据商店描述推断主类)，结果另存为一份新库。展开网页里的「分类依据」就能查看命中词和商店类型。判断不合适时，可以逐款预览、校正和撤回。
 
 ### 导出收藏计划
@@ -135,6 +137,7 @@ v1.4.0 标签指向 `41028e1`。使用 829 条保存记录完成了安装包升�
 - [文档索引](docs/README.md)
 - [进阶用法](USAGE.zh.md) · [Advanced usage](USAGE.md)
 - [分类规则](docs/guides/CLASSIFICATION_RULES.md) · [个人校正](docs/guides/CLASSIFICATION_OVERRIDES.md) · [复核清单](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
+- [离线检验分类质量](USAGE.zh.md#检验分类质量)
 - [元数据补全](docs/guides/METADATA_ENRICHMENT.md) · [开发商与发行商](docs/guides/MANUFACTURER_FACETS.md)
 - [收藏计划](docs/guides/STEAM_SYNC_README.md) · [时间字段](docs/guides/TIME_FIELD_CONTRACT.md) · [时间分类](docs/guides/TIME_CLASSIFICATION.md)
 - [发布说明](RELEASE_NOTES.md) · [稳定版范围](docs/releases/STABLE_RELEASE_SCOPE.md)

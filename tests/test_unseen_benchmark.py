@@ -1,51 +1,67 @@
 """A fixed synthetic challenge. Match counts measure the fixture, not a user library."""
-from collections import Counter
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
-from support import run_bundle
-from steam_library_toolkit.classification.descriptions import RULE_VERSION, suggest
+from steam_library_toolkit.classification.descriptions import RULE_VERSION
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY
-from steam_library_toolkit.classification.pipeline import classify_run
-from steam_library_toolkit.classification.rules import genre_category
-from steam_library_toolkit.sources.descriptions import parse_descriptions, record_descriptions
+from tools import benchmark_unseen as unseen
 
 
 class UnseenBenchmark(unittest.TestCase):
     def test_unseen_gameplay_without_title_or_appid_rules(self):
-        path = Path(__file__).parent / 'fixtures' / 'classification-unseen.json'
-        items = json.loads(path.read_text(encoding='utf-8'))
-        self.assertEqual(len(items), 40)
-        self.assertEqual(Counter(i['label'] for i in items), {k: 5 for k in MAIN_TO_PRIMARY if k != '其他'})
-        rows, audit = run_bundle('synthetic', range(4000050000, 4000050000 + len(items)))
-        meta = audit['metadata'] = {'effective_fields': {}}
-        audit['description_policy'] = RULE_VERSION
-        for row, item in zip(rows, items, strict=True):
-            row.update(genres=item['genres'], name='Anonymous')
-            aid = row['appid']
-            rec = dict(state='success', requested_appid=aid, returned_appid=aid, fetched_at=1000,
-                       read_at=1001, identity_state='matched', source='store_api')
-            block = parse_descriptions({'short_description': item['short'], 'about_the_game': item['long']})
-            record_descriptions(aid, {'app_type': 'game', 'descriptions': block}, rec, meta)
-            meta['effective_fields'][str(aid)] = {'genres': dict(rec, state='present')}
-
-        table, five = classify_run(rows, {}, audit)
-        scores = Counter()
-        for tab, game, item in zip(table, five, items, strict=True):
-            base = genre_category(item['genres'])[0]
-            decision = suggest(base, item['short'], item['long'], genres=item['genres'])
-            self.assertEqual(game['analysis']['primary'], MAIN_TO_PRIMARY[tab['main_category']])
-            expected = item['label']
-            for key, value in [('base', base), ('suggested', decision['candidate'] or base),
-                               ('applied', tab['main_category'])]:
-                scores[key] += value == expected
-                if value != base:
-                    scores[key + '_changed'] += 1
-                    if base == expected:
-                        scores[key + '_regressed'] += 1
+        with patch('steam_library_toolkit.classification.overrides.load_overrides', side_effect=AssertionError), \
+                patch('steam_library_toolkit.sources.store.get_response', side_effect=AssertionError), \
+                patch.object(unseen, 'classify_run', wraps=unseen.classify_run) as classify, \
+                patch.object(unseen, 'review_queue', wraps=unseen.review_queue) as review:
+            policies = unseen.benchmark()['metrics']['policies']
+        self.assertEqual([c.args[2].get('description_policy') for c in classify.call_args_list], [None, RULE_VERSION])
+        for call in classify.call_args_list:
+            rows, rules, _ = call.args
+            self.assertEqual(rules, {})
+            self.assertEqual([r['appid'] for r in rows], list(range(4000050000, 4000050040)))
+            self.assertTrue(all(r['name'] == 'Anonymous' and 'label' not in r for r in rows))
+        review.assert_called_once()
+        self.assertEqual(review.call_args.kwargs['descriptions'], 'full')
+        self.assertEqual(set(policies), {'table', 'candidate', 'applied'})
+        table, candidate, applied = (policies[k] for k in ('table', 'candidate', 'applied'))
+        self.assertEqual(candidate['decisions']['scored']['total'], 40)
+        self.assertEqual({k: v['support'] for k, v in table['per_class'].items() if v['support']},
+                         {k: 5 for k in MAIN_TO_PRIMARY if k != '其他'})
 
         # Floors permit future improvements. Reject gains that hide new automatic regressions.
-        self.assertGreaterEqual(scores['suggested'], 22, scores)
-        self.assertGreaterEqual(scores['applied'], max(21, scores['base']), scores)
-        self.assertEqual(scores['applied_regressed'], 0, scores)
+        self.assertGreaterEqual(candidate['correct'], 22)
+        self.assertGreaterEqual(applied['correct'], max(21, table['correct']))
+        self.assertEqual(applied['changes']['regressed'], 0)
+
+    def test_reject_appid_gameplay_evidence_even_when_primary_does_not_change(self):
+        fact = {'tag': '卡牌', 'reason': 'fixture', 'reference': 'fixture'}
+        with patch('steam_library_toolkit.classification.tables.gameplay_evidence', return_value=fact), \
+                self.assertRaisesRegex(ValueError, 'AppID'):
+            unseen.benchmark()
+
+    def test_cli_reproducible_aggregate_only(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            result = subprocess.run([sys.executable, '-B', unseen.__file__], cwd=cwd,
+                                    capture_output=True, check=True, timeout=30)
+            self.assertEqual(list(Path(cwd).iterdir()), [])
+        self.assertEqual(result.stderr, b'')
+        report = json.loads(result.stdout)
+        self.assertEqual(report, unseen.benchmark())
+        self.assertEqual(set(report), {'rule_version', 'fixture_sha256', 'metrics'})
+        self.assertEqual(report['rule_version'], RULE_VERSION)
+        # A changed challenge needs an explicit rebaseline, even if its scores still pass.
+        self.assertEqual(report['fixture_sha256'],
+                         'cbae9b3180c8fa527dd31220bbd667c688aed30e466aa0d6b282ff1e2c34f7e2')
+        raw = (Path(__file__).parent / 'fixtures' / 'classification-unseen.json').read_bytes()
+        output = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn('appid', output.lower())
+        self.assertNotIn('Anonymous', output)
+        self.assertNotIn('40000500', output)
+        for item in json.loads(raw):
+            self.assertNotIn(item['short'], output)
+            self.assertNotIn(item['long'], output)

@@ -78,6 +78,98 @@ class EvaluationTests(unittest.TestCase):
                 after['items'][3]['description_preview']['decision'] = status
                 self.assertEqual(evaluate(before, after, self.a, self.b, self.sample)['scored'], 4)
 
+    def test_metrics_pair_by_appid_and_use_only_shared_first_choices(self):
+        args = (self.old, self.new, self.a, self.b[::-1], self.sample[::-1])
+        result = evaluate(*args, metrics=True)
+        metrics = result.pop('metrics')
+        self.assertEqual(result, evaluate(*args))
+        self.assertEqual(metrics['schema_version'], 1)
+        policies = metrics['policies']
+        self.assertEqual(set(policies), {'table', 'baseline', 'candidate'})
+        for key, correct, macro in [('table', 2, 2/9), ('baseline', 3, 3/5), ('candidate', 2, 7/18)]:
+            policy = policies[key]
+            self.assertEqual((policy['assigned'], policy['scored'], policy['macro_classes']), (6, 4, 3))
+            self.assertEqual(policy['correct'], result[key]['preferred'])
+            self.assertEqual(policy['accuracy'], correct/4)
+            self.assertAlmostEqual(policy['macro_f1'], macro)
+            self.assertEqual(sum(sum(row.values()) for row in policy['confusion'].values()), 4)
+        candidate = policies['candidate']
+        self.assertEqual(candidate['confusion']['射击']['策略'], 1)
+        self.assertEqual(candidate['confusion']['策略']['射击'], 0)
+        self.assertEqual(candidate['per_class']['策略'], {
+            'support': 1, 'predicted': 3, 'tp': 1, 'fp': 2, 'fn': 0,
+            'precision': 1/3, 'recall': 1, 'f1': 1/2})
+        self.assertEqual(candidate['per_class']['射击']['f1'], 0)
+        self.assertIsNone(candidate['per_class']['射击']['precision'])
+        self.assertIsNone(candidate['per_class']['其他']['f1'])
+        self.assertEqual(candidate['changes'], {
+            'assigned': 5, 'scored': 3, 'coverage': 5/6, 'scored_coverage': 3/4,
+            'correct': 1, 'regressed': 1, 'different_miss': 1, 'net': 0, 'precision': 1/3})
+        self.assertEqual(candidate['by_confidence']['high'], candidate['changes'])
+        self.assertIsNone(candidate['by_confidence']['low']['precision'])
+        self.b[2]['alternative'] = None
+        self.assertEqual(metrics, evaluate(*args, metrics=True)['metrics'])
+
+    def test_metrics_zero_consensus_keeps_counts_and_null_scores(self):
+        for row in self.b:
+            row['confidence'] = 'low'
+        result = evaluate(self.old, self.new, self.a, self.b, self.sample, metrics=True)
+        candidate = result['metrics']['policies']['candidate']
+        self.assertEqual(candidate['scored'], 0)
+        self.assertEqual(candidate['macro_classes'], 0)
+        self.assertIsNone(candidate['macro_f1'])
+        self.assertIsNone(candidate['accuracy'])
+        self.assertIsNone(candidate['changes']['precision'])
+        self.assertIsNone(candidate['decisions']['scored']['abstention_rate'])
+        self.assertEqual(candidate['decisions']['assigned']['coverage'], 5/6)
+        self.assertEqual(candidate['changes']['assigned'], 5)
+        self.assertEqual(candidate['changes']['scored'], 0)
+        json.dumps(result, allow_nan=False)
+
+    def test_supported_coverage_distinguishes_confirmation_and_fallback(self):
+        # Only RPG has reference support here. The false Strategy prediction
+        # counts as a miss, but must not also change the macro denominator.
+        def subset():
+            a, b = self.a[1:4:2], self.b[1:4:2]
+            scores = evaluate(self.old, self.new, a, b, [2, 4], metrics=True)
+            return scores['metrics']['policies']['candidate']
+
+        policy = subset()
+        self.assertAlmostEqual(policy['macro_f1'], 2/3)
+        self.assertEqual(policy['macro_classes'], 1)
+        strategy = policy['per_class']['策略']
+        self.assertIsNone(strategy['recall'])
+        self.assertEqual(strategy['precision'], 0)
+        scored = policy['decisions']['scored']
+        self.assertEqual((scored['supported_accuracy'], scored['fallback_accuracy']), (0, 1))
+        self.new['items'][3]['description_preview']['decision'] = 'unchanged'
+        supported = subset()
+        scored = supported['decisions']['scored']
+        self.assertEqual((scored['coverage'], scored['abstention_rate']), (1, 0))
+        self.assertEqual(scored['supported_accuracy'], 1/2)
+        self.assertIsNone(scored['fallback_accuracy'])
+        self.assertEqual(supported['changes']['coverage'], 1/2)
+        self.assertEqual(supported['confusion'], policy['confusion'])
+
+    def test_metrics_distinguish_confidence_groups_and_abstentions(self):
+        for index, level in ((1, 'medium'), (2, 'low'), (4, 'low')):
+            self.new['items'][index]['description_preview']['confidence'] = level
+        for decision in ('guarded', 'conflict', 'no_signal', 'historical', 'unavailable', 'reviewed'):
+            for report_data in (self.old, self.new):
+                report_data['items'][3]['description_preview']['decision'] = decision
+            result = evaluate(self.old, self.new, self.a, self.b, self.sample, metrics=True)
+            policy = result['metrics']['policies']['candidate']
+            scored = policy['decisions']['scored']
+            self.assertEqual(scored['counts'][decision], 1)
+            self.assertEqual(scored['abstention_rate'], 1/4)
+            self.assertEqual(scored['supported_correct'], 1)
+            groups = policy['by_confidence']
+            self.assertEqual(groups['high']['precision'], 1)
+            self.assertEqual(groups['medium']['regressed'], 1)
+            self.assertEqual(groups['low']['different_miss'], 1)
+            for key in ('assigned', 'scored', 'correct', 'regressed', 'different_miss', 'net'):
+                self.assertEqual(sum(group[key] for group in groups.values()), policy['changes'][key])
+
     def test_reject_duplicates_missing_ids_and_mixed_exports(self):
         for rows in (self.a[:-1], self.a + self.a[:1], [dict(self.a[0], appid=True)] + self.a[1:]):
             with self.assertRaises(ValueError):
@@ -201,6 +293,29 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(subset['applied']['applied'], 1)
         self.assertEqual(subset['applied']['preferred'], 2)
 
+    def test_metrics_use_the_actual_rebuild_and_restrict_it_to_the_sample(self):
+        for verified in (True, False):
+            old, new, actual = self._with_inference(verified_genres=verified)
+            scores = evaluate(old, new, self.a, self.b, self.sample, applied=actual, metrics=True)
+            policies = scores['metrics']['policies']
+            inferred = policies['applied']
+            if not verified:
+                self.assertEqual(inferred, policies['table'])
+                self.assertIsNone(inferred['changes']['precision'])
+                continue
+            self.assertAlmostEqual(inferred['macro_f1'], 5/9)
+            self.assertEqual(inferred['changes']['precision'], 1/2)
+            self.assertEqual(inferred['changes']['coverage'], 4/6)
+            self.assertEqual(inferred['changes']['scored_coverage'], 2/4)
+            subset = evaluate(old, new, self.a[:2], self.b[:2], self.sample[:2], applied=actual, metrics=True)
+            applied = subset['metrics']['policies']['applied']
+            self.assertEqual(applied['changes']['assigned'], 1)
+            self.assertEqual(applied['macro_f1'], 1)
+            self.assertEqual(applied['accuracy'], 1)
+            invalid = dict(actual, parent_run_id='different')
+            with self.assertRaises(ValueError):
+                evaluate(old, new, self.a, self.b, self.sample, applied=invalid, metrics=True)
+
     def test_applied_rejects_mixed_runs_and_invalid_changes_outside_sample(self):
         old, new, actual = self._with_inference()
         with self.assertRaises(ValueError):
@@ -250,7 +365,17 @@ class EvaluationTests(unittest.TestCase):
                 patch('pathlib.Path.read_text', autospec=True, side_effect=lambda p, **kw: json.dumps(data[p.name])), \
                 patch('sys.stdout', new_callable=io.StringIO) as output:
             main(argv)
-            self.assertEqual(json.loads(output.getvalue())['applied']['applied'], 4)
+            default = json.loads(output.getvalue())
+            self.assertEqual(default['applied']['applied'], 4)
+            self.assertNotIn('metrics', default)
+            output.seek(0)
+            output.truncate()
+            main(argv + ['--metrics'])
+            detailed = json.loads(output.getvalue())
+            self.assertEqual(detailed.pop('metrics')['policies']['applied']['accuracy'], 3/4)
+            self.assertEqual(detailed, default)
+            for field in ('appid', 'reference', 'run_id', 'fetched_at', 'source_manifest_sha256'):
+                self.assertNotIn(field, output.getvalue())
         with patch('pathlib.Path.samefile', return_value=True), patch('sys.stderr', io.StringIO()), \
                 self.assertRaises(SystemExit):
             main(argv)
