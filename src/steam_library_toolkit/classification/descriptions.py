@@ -101,12 +101,22 @@ def _best_term(pattern, text):
     return fallback
 
 
+def _normalized_text(value):
+    text = ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
+    return text.replace('‐', '-').replace('‑', '-')
+
+
+def has_description_phrase(value):
+    """Check vocabulary coverage before context exclusions, for offline diagnostics only."""
+    text = _normalized_text(value)
+    return any(pattern.search(text) for pattern in _PATTERNS.values())
+
+
 def extract_hits(short_description='', about_the_game=''):
     """Return at most one vocabulary phrase per field and category, short first."""
     hits = []
     for field, value in (('short_description', short_description), ('about_the_game', about_the_game)):
-        text = ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
-        text = text.replace('‐', '-').replace('‑', '-')
+        text = _normalized_text(value)
         for category, pattern in _PATTERNS.items():
             term = _best_term(pattern, text)
             if term:

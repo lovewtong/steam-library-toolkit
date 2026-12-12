@@ -55,3 +55,30 @@
 导出只接受新路径，拒绝已有文件、来源库兼容副本路径（即使副本缺失）、项目配置/校正规则、运行目录及 `.current.json` 保留路径。完整写入并刷盘临时文件后再次检查源指针，以同目录硬链接原子创建目标，绝不替换已有项；即使其他进程在检查后创建同名文件，也会失败并保留对方内容。两个并发导出只有一个能成功。文件系统不支持硬链接时明确失败，需改用支持的本地目录，不回退到可能覆盖目标的写法。默认预览无需写入，`-B` 用于抑制 Python 字节码缓存。
 
 队列数量表示仍需核对的主类数量。已确认主类的游戏也可能有未经核对的细项。参见[高置信建议逐款复核记录](../validation/CLASSIFICATION_P3_5_20261212.md)和[中置信建议与多类别冲突的取舍](../validation/CLASSIFICATION_P3_6_20261212.md)。
+
+## 查明描述为什么没有命中
+
+在源码目录运行下面的命令，统计完整模式的待复核队列。默认只读取已保存的运行，输出汇总 JSON。表格中的主类来自该次运行。缺少描述、历史记录和规则版本过旧都单独计数，只有有效描述没有留下命中词才计入 `no_signal`。
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/analyze_description_gaps.py --input outputs/described.json
+```
+
+要进一步区分词表缺口和语境过滤，先在查看正文前确定分组并单独保存文件的 SHA-256。分组文件是本地 JSON，四个键各对应一组整数 AppID，必须恰好覆盖这次运行的全部待复核项，每项只出现一次。以下示例适用于只有四款游戏的队列。
+
+```json
+{"dev":[101],"holdout":[102],"reserve":[103],"deferred":[104]}
+```
+
+只传 `--cohorts` 可先核对人数和 `cohorts_sha256`。加入 `--cache-dir` 时，用事先保存的摘要核对分组。不要根据临时改过的文件重新生成摘要。
+
+```powershell
+$frozenHash = Get-Content -Raw outputs/cohorts.sha256
+.\.venv\Scripts\python.exe -B tools/analyze_description_gaps.py --input outputs/described.json --cohorts outputs/cohorts.json --cohorts-sha256 ($frozenHash.Trim()) --cache-dir outputs/cache
+```
+
+工具只读取开发组（`dev`）未命中项的本地商店描述。传入缓存根目录，工具会同时查找普通缓存和 `descriptions-v1`，不会联网、更新缓存或保存分类。请用独立的普通文件保存缓存副本。分组与队列不符、缓存文件使用符号链接或硬链接、找不到同次观察、缓存相互矛盾或运行指针变化时，整次统计失败。应检查原来的运行、分组和缓存副本。
+
+核对来源时同时查看运行指针摘要、分组摘要和 `development_text.text_sha256`。最后一个值只标识这一次重放的开发组文本。旧审计只保存观察时间、字段状态和命中词等证据，无法单独证明正文逐字未变。保留原始缓存文件摘要可另行核对。分组清单和缓存含个人数据，请留在本地。
+
+参见[一次完整的未命中分析](../validation/CLASSIFICATION_P3_7_1_20261212.md)。
