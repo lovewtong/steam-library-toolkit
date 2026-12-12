@@ -121,7 +121,7 @@ def build_review(source, *, descriptions=None):
               'reason_labels': REASONS.copy(), 'items': items}
     if descriptions is not None:
         from steam_library_toolkit.classification.description_preview import attach_previews
-        attach_previews(report, audit.get('metadata'), descriptions)
+        attach_previews(report, audit.get('metadata'), descriptions, tables=tables)
     if pointer.read_bytes() != before:
         raise ValueError('REVIEW_GENERATION_CHANGED')
     return report, pointer, before, directory
@@ -177,10 +177,14 @@ def main(argv=None):
     display = report['items']
     if args.descriptions:
         counts = report['description_preview']['decisions']
+        levels = report['description_preview']['suggestion_confidence']
         print(f"描述预览（仅待复核项）：建议 {counts.get('suggest', 0)}，冲突 {counts.get('conflict', 0)}，"
               f"原类相符 {counts.get('unchanged', 0)}，受限 {counts.get('guarded', 0)}，已校正 {counts.get('reviewed', 0)}，"
               f"未命中 {counts.get('no_signal', 0)}，无描述 {counts.get('unavailable', 0)}，"
               f"历史 {counts.get('historical', 0)}，无效或版本不符 {counts.get('invalid', 0) + counts.get('version_mismatch', 0)}")
+        print(f"建议置信度：高 {levels.get('high', 0)}，中 {levels.get('medium', 0)}，低 {levels.get('low', 0)}")
+        if counts.get('version_mismatch'):
+            print('有旧版描述依据。用 enrich --descriptions-only 另存新运行，可复用有效的描述缓存。')
         display = [item for item in display if item['description_preview']['candidate']]
     for item in display[:args.limit]:
         name = json.dumps(item['name'], ensure_ascii=False)
@@ -190,9 +194,13 @@ def main(argv=None):
         if args.descriptions:
             suggestion = item['description_preview']
             terms = '、'.join(hit['term'] for hit in suggestion['hits'])
-            level = '中' if suggestion['confidence'] == 'medium' else '低'
+            level = {'high': '高', 'medium': '中', 'low': '低'}[suggestion['confidence']]
+            labels = {'short_description': '简介', 'about_the_game': '长说明', 'genre': '商店类型',
+                      'title': '名称', 'action_genre': '动作类型'}
+            basis = '、'.join('标签 ' + k[4:] if k.startswith('tag:') else labels[k]
+                             for k in suggestion['support'])
             print(f"  建议 {suggestion['candidate']}，对应核心玩法 {suggestion['picker_primary']}，"
-                  f"命中「{terms}」，置信度{level}（未应用）")
+                  f"命中「{terms}」，依据为{basis}，置信度{level}（未应用）")
     if args.output:
         print(f'完整清单已导出：{args.output}（含个人游戏清单，请保存在本地）')
     print('核对后编辑 classification_overrides.local.json，再用 steam-library reclassify（源码也可用 steam_reclassify.py）发布独立运行并重新检查。')

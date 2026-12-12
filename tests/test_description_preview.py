@@ -220,6 +220,38 @@ class DescriptionTests(unittest.TestCase):
             self.assertEqual(fetch.call_count, int(data is not None))
         return meta
 
+    def test_replay_v1_in_parts_keeps_upgraded_hits_at_the_same_timestamp(self):
+        def store(url, *, params, **kw):
+            return response(params['appids'], short_description='puzzle game')
+
+        with patch('steam_library_toolkit.classification.descriptions.RULE_VERSION', 'description-v1'), \
+                patch('steam_library_toolkit.sources.store.get_response', side_effect=store):
+            enrich(self.source, self.first, cache_dir=self.cache, descriptions_only=True)
+        before = build_review(self.first, descriptions='full')[0]
+        self.assertEqual(before['description_preview']['decisions'], {'version_mismatch': 2})
+        with patch('steam_library_toolkit.sources.store.get_response', side_effect=AssertionError('offline')):
+            for appid in (1001, 1002):
+                enrich(self.first, self.second, cache_dir=self.cache, appids=[appid], descriptions_only=True)
+        report = build_review(self.second, descriptions='full')[0]
+        self.assertEqual(report['description_preview']['decisions'], {'suggest': 2})
+        self.assertEqual(report['description_preview']['suggestion_confidence'], {'medium': 2})
+        self.assertEqual(report['items'][0]['description_preview']['support'], ['short_description'])
+        self.assertEqual(before, build_review(self.first, descriptions='full')[0])
+
+    def test_newer_v1_observation_blocks_older_v2_cache_without_becoming_a_suggestion(self):
+        run = self._enrich_at
+        run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))
+        with patch('steam_library_toolkit.classification.descriptions.RULE_VERSION', 'description-v1'):
+            run(self.first, self.second, 1100, response(1001, short_description='visual novel'),
+                descriptions_only=True, refresh=True)
+        again = run(self.first, self.second, 1101)
+        self.assertEqual(again['apps']['1001']['description_state'], 'retained_newer')
+        preview_summary = build_review(self.second, descriptions='full')[0]['description_preview']
+        self.assertEqual(preview_summary['decisions']['version_mismatch'], 1)
+        self.assertNotIn('suggest', preview_summary['decisions'])
+        refreshed = run(self.first, self.second, 1102, descriptions_only=True)
+        self.assertEqual(refreshed['description_evidence']['1001']['rule_version'], 'description-v2')
+
     def test_same_input_retry_must_refetch_after_description_cooldown(self):
         run = self._enrich_at
         run(self.source, self.first, 1000, response(1001, short_description='puzzle game'))

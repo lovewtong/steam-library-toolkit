@@ -38,6 +38,7 @@ def _frozen_rules(rows, payloads, audit):
 def _retain_description_history(previous_output, metadata, rows):
     """Keep newer evidence and failed refreshes when retrying the same input."""
     from steam_library_toolkit.classification.description_preview import record_issue
+    from steam_library_toolkit.classification.descriptions import RULE_VERSION
     if not previous_output or previous_output.get('operation') != 'metadata_enrichment':
         return
     prior = previous_output.get('metadata')
@@ -52,8 +53,15 @@ def _retain_description_history(previous_output, metadata, rows):
         key = str(row['appid'])
         record = metadata['description_evidence'].get(key)
         candidate = records.get(key)
-        if (record_issue(row['appid'], candidate) is None and candidate['fetched_at'] <= now
-                and (not record or candidate['fetched_at'] > record['fetched_at'])):
+        # A cache replay can upgrade the vocabulary without changing fetched_at.
+        # Keep this upgrade on subsequent partial runs. A newer v1 observation
+        # still protects against older responses, but cannot produce a preview.
+        if (record_issue(row['appid'], candidate, allow_previous=True) is None
+                and candidate['fetched_at'] <= now
+                and (not record or candidate['fetched_at'] > record['fetched_at']
+                     or (candidate['fetched_at'] == record['fetched_at']
+                         and candidate['rule_version'] == RULE_VERSION
+                         and record.get('rule_version') == 'description-v1'))):
             record = metadata['description_evidence'][key] = deepcopy(candidate)
         # A failure may have reached the published audit even if writing the
         # cache failed. Only strictly newer verified evidence supersedes it.
