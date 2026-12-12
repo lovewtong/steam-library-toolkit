@@ -115,7 +115,20 @@ Inputs must have a valid run pointer and trusted client membership. Outputs must
 
 Workers range from 1 to 4 and share a request-start interval and cooldown. Missing or invalid metadata retains prior values; an explicit empty array can replace a prior array. A successful request does not imply complete fields. `metadata.state=partial` reports incomplete request coverage without deleting games.
 
-Successful responses are cached for seven days; `not_found` for six hours; temporary failures for shorter periods. A not-found response does not prove permanent delisting. Current `main` uses cache v6 and refetches older entries on demand; released versions retain their own cache format. See [metadata semantics](docs/guides/METADATA_ENRICHMENT.md).
+Successful responses are cached for seven days, `not_found` for six hours and transient failures for shorter periods. A not-found response does not prove permanent delisting. This checkout uses cache v7. See [metadata semantics](docs/guides/METADATA_ENRICHMENT.md).
+
+### Preview gameplay suggestions
+
+These options require a source checkout newer than v1.4.0. New store requests capture short and long description signals in the same response. Use the second command on its own if your run already has those signals.
+
+```powershell
+.\.venv\Scripts\python.exe steam_enrich.py --input outputs/enriched.json --descriptions-only -o outputs/described.json
+.\.venv\Scripts\python.exe steam_review_classification.py --input outputs/described.json --descriptions -o outputs/suggestions.local.json
+```
+
+The first command contacts the public store for games missing usable cache entries. Repeat `--appid` to limit the batch. For an older classification engine, rebuild to a separate output with `steam_reclassify.py` first. Backfill verifies the saved classification and keeps all other metadata frozen. Description-only requests write to a separate cache directory.
+
+The second command reads only the saved run. It shows suggested changes in the terminal and exports the full review queue to a new file. Use `--descriptions short` to ignore the long description. Multiple candidate categories, stale observations and reviewed primary categories do not trigger suggestions. Confidence labels describe the evidence source, not calibrated probabilities. No suggestions are applied. Keep your cache and reports private.
 
 ## Files and backups
 

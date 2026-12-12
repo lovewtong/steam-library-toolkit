@@ -67,6 +67,7 @@ corrected = ROOT / 'corrected.json'
 reclassify(source, corrected)
 assert len(PickerLibrary(corrected).read()['games']) == 1
 assert build_review(corrected)
+assert build_review(corrected, descriptions='full')[0]['description_preview']['advisory_only'] is True
 assert build_plan(corrected, '76561198000000001')
 server = create_server(PickerLibrary(corrected), port=0)
 thread = threading.Thread(target=server.serve_forever, daemon=True)

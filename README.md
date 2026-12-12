@@ -82,6 +82,8 @@ You can also inspect classifications that need review:
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/corrected.json
 ```
 
+In a source checkout newer than v1.4.0, add `--descriptions` to preview suggestions from saved store descriptions. The preview runs offline and leaves your categories and collections unchanged. [How to fill gaps in older runs](USAGE.md#preview-gameplay-suggestions).
+
 ### Export a collection plan
 
 In another terminal, set the SteamID64 of the account you collected:
