@@ -153,6 +153,18 @@ Only a high-confidence suggestion backed by a verified store genre can change a 
 
 Choose **玩法建议 → 已按描述改类** to see only applied changes and their evidence. The picker displays **射击** for the old **射击 (FPS/TPS)** value. A camera view requires an explicit shooter phrase. Saved values, filter keys and collection group names retain the old spelling. A category change can move a game between groups. Check the exported plan before using it. This command never writes to Steam.
 
+## Check classification quality
+
+From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/benchmark_unseen.py
+```
+
+The command prints UTF-8 JSON. Compare `table` (saved categories), `candidate` (accept every suggestion) and `applied` (actual opt-in decisions). Look at `changes.scored` before reading `changes.precision`. A zero denominator produces `null`. Each row of `confusion` is a reference category, each column a prediction. Macro F1 averages the categories present in the reference labels.
+
+For two versions of the same review queue, add `--metrics` to `tools/evaluate_description_preview.py`. It also reports the previous version as `baseline`. Supply `--applied` only for a separate opt-in rebuild of the candidate. Keep the exports, sample and reviewer labels private. See the [paired example and limitations](docs/validation/CLASSIFICATION_P3_8_1_20261212.md).
+
 ## Files and backups
 
 For `-o outputs/library.json`:

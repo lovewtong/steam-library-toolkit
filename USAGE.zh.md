@@ -149,6 +149,18 @@ steam-library picker --serve --input library.json
 
 选择「玩法建议 → 已按描述改类」可以只看实际改动的游戏，依据会自动展开。网页把旧标签「射击 (FPS/TPS)」显示为「射击」。只有明确的射击视角短语才会显示具体视角。保存的分类值、筛选键和收藏分组名沿用旧写法。主类变化会影响分组成员，使用前请核对导出的计划。上述命令均不写入 Steam。
 
+## 检验分类质量
+
+在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/benchmark_unseen.py
+```
+
+命令输出 UTF-8 编码的 JSON。对照原表 `table`、假设采用全部建议的 `candidate` 和实际开启推断的 `applied`。看改类精确率 `changes.precision` 前，先看有几次改动能评分（`changes.scored`）。分母为零时输出 `null`。混淆矩阵 `confusion` 的行是参考主类，列是预测主类。宏平均 F1 对参考样本中出现的各类等权平均。
+
+比较同一份队列的两个规则版本时，给 `tools/evaluate_description_preview.py` 加 `--metrics`，旧版结果在 `baseline` 下。只有从候选库单独开启推断重建后才传 `--applied`。清单、样本和评审标签请保存在本机。详见[配对示例与结果解读](docs/validation/CLASSIFICATION_P3_8_1_20261212.md)。
+
 ## 数据文件与备份
 
 以 `-o outputs/library.json` 为例：

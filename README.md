@@ -135,6 +135,7 @@ For a rollback to v1.3.1, use its original wheel and your pre-upgrade data backu
 - [Document index](docs/README.md)
 - [Advanced usage](USAGE.md) · [进阶用法](USAGE.zh.md)
 - [Classification rules](docs/guides/CLASSIFICATION_RULES.md) · [Personal corrections](docs/guides/CLASSIFICATION_OVERRIDES.md) · [Review queue](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
+- [Run the offline classification benchmark](USAGE.md#check-classification-quality)
 - [Metadata enrichment](docs/guides/METADATA_ENRICHMENT.md) · [Developers and publishers](docs/guides/MANUFACTURER_FACETS.md)
 - [Collection plans](docs/guides/STEAM_SYNC_README.md) · [Time fields](docs/guides/TIME_FIELD_CONTRACT.md) · [Time classification](docs/guides/TIME_CLASSIFICATION.md)
 - [Release notes](RELEASE_NOTES.md) · [Stable scope](docs/releases/STABLE_RELEASE_SCOPE.md)

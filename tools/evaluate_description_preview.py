@@ -3,10 +3,19 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object
 from steam_library_toolkit.classification.rules import GENRE_RULES
 from steam_library_toolkit.sources.descriptions import matched
+
+if __package__:
+    from .classification_metrics import build_metrics, preview_prediction
+else:
+    from classification_metrics import build_metrics, preview_prediction
 
 
 VERSION_PAIRS = (('description-v1', 'description-v2'), ('description-v2', 'description-v3'))
@@ -40,18 +49,7 @@ def _reviewers(first, second):
 
 
 def _prediction(row):
-    base = row['table']['main_category']
-    preview = row['description_preview']
-    _check(base in MAIN_TO_PRIMARY)
-    target, level = preview['candidate'], preview['confidence']
-    if preview['decision'] == 'suggest':
-        _check(target in MAIN_TO_PRIMARY and target != base and level in ('high', 'medium', 'low'))
-        _check(preview['picker_primary'] == MAIN_TO_PRIMARY[target])
-    else:
-        _check(preview['decision'] in ('unchanged', 'guarded', 'conflict', 'no_signal',
-                                       'unavailable', 'historical', 'reviewed'))
-        _check(target is None and level == 'none')
-    return target or base
+    return preview_prediction(row['table']['main_category'], row['description_preview'])
 
 
 def _changes(pairs):
@@ -153,7 +151,7 @@ def _scores(current, predictions, agreed, count='suggestions'):
     }
 
 
-def evaluate(baseline, candidate, first, second, sample, *, applied=None):
+def evaluate(baseline, candidate, first, second, sample, *, applied=None, metrics=False):
     """Abstentions retain the saved table class. Never filter by prediction availability."""
     left, right = _reviewers(first, second)
     _check(isinstance(sample, list) and all(type(i) is int for i in sample))
@@ -214,6 +212,7 @@ def evaluate(baseline, candidate, first, second, sample, *, applied=None):
             'suggestions': len(group),
             'vs_baseline': _changes((prior[i], suggested[i], agreed[i][0]) for i in group & agreed.keys()),
             **_changes((current[i], suggested[i], agreed[i][0]) for i in group & agreed.keys())}
+    actual = None
     if applied is not None:
         actual = _applied_predictions(baseline, candidate, new, applied)
         result['applied'] = {
@@ -221,6 +220,14 @@ def evaluate(baseline, candidate, first, second, sample, *, applied=None):
             'vs_baseline': _changes((prior[i], actual[i], pair[0]) for i, pair in agreed.items()),
             'vs_candidate': _changes((suggested[i], actual[i], pair[0]) for i, pair in agreed.items()),
         }
+    if metrics:
+        # Validate the entire queue above. Score just the preassigned cohort,
+        # using exactly the same exclusions as the original paired comparison.
+        result['metrics'] = build_metrics(
+            {i: labels[0] for i, labels in agreed.items()}, current,
+            baseline={i: old[i]['description_preview'] for i in current},
+            candidate={i: new[i]['description_preview'] for i in current},
+            applied={i: actual[i] for i in current} if actual is not None else None)
     return result
 
 
@@ -230,18 +237,21 @@ def main(argv=None):
         parser.add_argument('--' + arg, required=True, type=Path)
     parser.add_argument('--applied', type=Path,
                         help='Full v3 review export from reclassify --use-descriptions on the candidate run')
+    parser.add_argument('--metrics', action='store_true',
+                        help='Include per-class scores, confusion, coverage, abstentions and change precision')
     args = parser.parse_args(argv)
     try:
         _check(not args.first.samefile(args.second))
         inputs = {k: json.loads(v.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
-                  for k, v in vars(args).items() if v is not None}
+                  for k, v in vars(args).items() if isinstance(v, Path)}
         if args.applied is not None:
             _check(isinstance(inputs['applied'], dict))
-        result = evaluate(**inputs)
-    except (OSError, ValueError, KeyError, TypeError):
+        result = evaluate(**inputs, metrics=args.metrics)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         parser.error('Check paired review exports, unique AppIDs and reviewer labels')
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, ensure_ascii=not args.metrics, allow_nan=False))
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
     main()

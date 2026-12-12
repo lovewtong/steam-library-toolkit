@@ -135,6 +135,7 @@ v1.4.0 标签指向 `41028e1`。使用 829 条保存记录完成了安装包升�
 - [文档索引](docs/README.md)
 - [进阶用法](USAGE.zh.md) · [Advanced usage](USAGE.md)
 - [分类规则](docs/guides/CLASSIFICATION_RULES.md) · [个人校正](docs/guides/CLASSIFICATION_OVERRIDES.md) · [复核清单](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
+- [离线检验分类质量](USAGE.zh.md#检验分类质量)
 - [元数据补全](docs/guides/METADATA_ENRICHMENT.md) · [开发商与发行商](docs/guides/MANUFACTURER_FACETS.md)
 - [收藏计划](docs/guides/STEAM_SYNC_README.md) · [时间字段](docs/guides/TIME_FIELD_CONTRACT.md) · [时间分类](docs/guides/TIME_CLASSIFICATION.md)
 - [发布说明](RELEASE_NOTES.md) · [稳定版范围](docs/releases/STABLE_RELEASE_SCOPE.md)
