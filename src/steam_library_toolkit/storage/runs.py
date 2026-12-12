@@ -88,22 +88,29 @@ def resolve_artifact(output, artifact="steam_library.json"):
     return target
 
 
-def read_generation(output, *artifacts):
-    """Read hash-bound payloads and their account/run identity from one pointer."""
+def read_generation(output, *artifacts, optional=(), expected_pointer=None):
+    """Read one generation, including optional artifacts only when bound by its manifest."""
     output = Path(output)
     pointer = output if output.name.endswith('.current.json') else manifest_path(output)
     before = pointer.read_bytes()
+    if expected_pointer is not None and before != expected_pointer:
+        raise ValueError('GENERATION_MISMATCH：当前运行发生变化，请重试')
     manifest = json.loads(before)
     directory = resolve_artifact(pointer).parent
     payloads = {}
-    for name in dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts)):
+    present = (name for name in optional if name in manifest['files'])
+    for name in dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts, *present)):
         if (not isinstance(name, str) or Path(name).name != name
                 or name not in manifest.get('files', {})):
             raise ValueError('GENERATION_INVALID：读取产物未绑定到运行清单')
         raw = (directory / name).read_bytes()
         if hashlib.sha256(raw).hexdigest() != manifest['files'][name]:
             raise ValueError('GENERATION_MISMATCH：读取期间产物发生变化')
-        payloads[name] = json.loads(raw)
+        if name == 'classification_overrides.json':
+            from steam_library_toolkit.classification.overrides import unique_object
+            payloads[name] = json.loads(raw, object_pairs_hook=unique_object)
+        else:
+            payloads[name] = json.loads(raw)
     rows, audit = payloads['steam_library.json'], payloads['steam_library.audit.json']
     from steam_library_toolkit.storage.schema import validate_artifacts
     validate_artifacts(rows, audit)

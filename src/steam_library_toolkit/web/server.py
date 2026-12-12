@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from steam_library_toolkit.classification.five import classify_one
+from steam_library_toolkit.classification.review_queue import review_queue
 from steam_library_toolkit.storage.runs import manifest_path, read_generation, load_library
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.sources.membership import trusted_current_membership
@@ -13,6 +14,22 @@ from steam_library_toolkit.web.review import ClassificationEditor, ReviewConflic
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object, validated_rules
 
 from steam_library_toolkit.paths import ROOT, RESOURCES
+
+
+def _attach_suggestions(run, games, rows, audit, table, rules):
+    """Add only validated preview fields from the same saved run as the picker."""
+    metadata = audit.get('metadata')
+    records = metadata.get('description_evidence') if isinstance(metadata, dict) else None
+    if not isinstance(records, dict) or not records:
+        return
+    queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full')
+    run['description_preview'] = queue['description_preview']
+    by_id = {item['appid']: item for item in queue['items']}
+    for game in games:
+        item = by_id.get(int(game['appid']))
+        if item is not None:
+            game['description_preview'] = {
+                **item['description_preview'], 'main_category': item['table']['main_category']}
 
 
 class PickerLibrary:
@@ -25,8 +42,8 @@ class PickerLibrary:
     def read(self):
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)
         if pointer.exists():
-            extras = ['classification_overrides.json'] if self.editor else []
-            _, payloads = read_generation(pointer, 'steam_library_classified.json', *extras)
+            _, payloads = read_generation(pointer, 'steam_library_classified.json',
+                                          optional=('classified.json', 'classification_overrides.json'))
             audit = payloads['steam_library.audit.json']
             if not trusted_current_membership(audit) and not self.allow_candidates:
                 raise ValueError("CANDIDATE_LIBRARY")
@@ -45,8 +62,12 @@ class PickerLibrary:
                    "status": audit.get("status"), "membership": audit.get("membership"),
                    "account": "***" + account[-4:] if isinstance(account, str) else None,
                    "count": len(games)}
-            if self.editor and reviewable(audit):
+            can_review = (reviewable(audit) and 'classified.json' in payloads
+                          and 'classification_overrides.json' in payloads)
+            if can_review:
                 rules = validated_rules(payloads['classification_overrides.json'])
+                _attach_suggestions(run, games, rows, audit, payloads['classified.json'], rules)
+            if self.editor and can_review:
                 for game in games:
                     game["review_rule"] = rules.get(game["appid"])
                 run["editor"] = {"revision": self.editor.revision(audit), "categories": list(MAIN_TO_PRIMARY),
@@ -86,9 +107,13 @@ def create_server(library, port=8765, *, extra_libraries=()):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-            self.end_headers()
-            if self.command != "HEAD":
-                self.wfile.write(payload)
+            try:
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                # Navigating to another library can cancel an in-flight response.
+                self.close_connection = True
 
         def allowed_origin(self, write=False):
             host = self.headers.get("Host", "")

@@ -162,12 +162,23 @@ class ClassificationReviewQueueTests(unittest.TestCase):
             review.build_review(flat)
 
     def test_pointer_switch_during_read_and_before_export_rejected(self):
-        original_resolver = review.resolve_artifact
-        def switch(pointer):
-            result = original_resolver(pointer)
+        before = self.pointer.read_bytes()
+        def switch_during_read(pointer):
+            result = resolve_artifact(pointer)
+            self.pointer.write_bytes(before + b' ')
+            return result
+        with patch('steam_library_toolkit.storage.runs.resolve_artifact', side_effect=switch_during_read):
+            with self.assertRaisesRegex(ValueError, 'GENERATION_MISMATCH'):
+                review.build_review(self.source)
+        with self.assertRaisesRegex(ValueError, 'GENERATION_MISMATCH'):
+            review.read_generation(self.source, expected_pointer=before)
+
+        original_reader = review.read_generation
+        def switch(*args, **kwargs):
+            result = original_reader(*args, **kwargs)
             publish_run(self.source, *run_bundle('next', (1001,)))
             return result
-        with patch.object(review, 'resolve_artifact', side_effect=switch):
+        with patch.object(review, 'read_generation', side_effect=switch):
             with self.assertRaisesRegex(ValueError, 'GENERATION_CHANGED'):
                 review.build_review(self.source)
         args = review.build_review(self.source)
@@ -183,7 +194,7 @@ class ClassificationReviewQueueTests(unittest.TestCase):
         review.export_review(output, *args)
         before = self.snapshot()
         for path in (self.source, self.pointer, output, self.directory / 'extra.json',
-                     self.root / 'new.current.json', ROOT / 'classification_overrides.local.json'):
+                     self.root / 'new.current.json', review.ROOT / 'classification_overrides.local.json'):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'OUTPUT_CONFLICT'):
                 review.export_review(path, *args)
         with patch('steam_library_toolkit.cli.review_classification.os.link', side_effect=OSError('injected')):

@@ -5,34 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Steam 游戏库 · 按分类选游戏</title>
   <style>
-    :root { --bg: #1b2838; --card: #2a475e; --accent: #66c0f4; --text: #c7d5e0; --muted: #8f98a0; }
+    :root { color-scheme: dark; --bg: #1b2838; --card: #2a475e; --accent: #83d0ff; --text: #d9e6ef; --muted: #aec3d2; }
     * { box-sizing: border-box; }
     body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 1rem; min-height: 100vh; }
     h1 { font-size: 1.25rem; margin: 0 0 1rem; color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
-    .filters label { display: flex; align-items: center; gap: 0.35rem; }
-    .filters select, .filters input { background: var(--card); color: var(--text); border: 1px solid #3d5a6e; padding: 0.4rem 0.6rem; border-radius: 4px; }
-    .filters input[type="text"] { min-width: 140px; }
+    .filters, .results, .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .filters { font-size: .9rem; margin: .8rem 0; }
+    .filters label { display: flex; align-items: center; gap: .4rem; max-width: 100%; white-space: nowrap; }
+    button, select, input, textarea { font: inherit; color: var(--text); background: var(--card); border: 1px solid #51728a; padding: .4rem .6rem; border-radius: 4px; max-width: 100%; min-width: 0; }
+    .filters select { max-width: 17rem; }
+    #toggleFilters { display: none; }
+    button, summary, select { cursor: pointer; }
+    button:hover:enabled { border-color: var(--accent); background: #325975; }
+    button:disabled { cursor: default; opacity: .55; }
+    .highlight { background: var(--accent); border-color: transparent; color: #102639; font-weight: 600; }
+    .highlight:hover:enabled { background: #b4e4ff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #suggestionFilters { background: #132333; border-left: 3px solid var(--accent); padding: .6rem .8rem; gap: .6rem 1rem; }
+    #suggestionFilters[hidden], #undoBar[hidden] { display: none; }
+    #suggestionInfo, #undoBar { font-size: .85rem; color: var(--muted); }
+    .results { margin-bottom: .7rem; justify-content: space-between; }
+    .results:has(#undoBar:not([hidden])) { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: .5rem 0; }
+    #reviewReceipt { margin: .7rem 0; padding: .6rem .8rem; font-size: .9rem; line-height: 1.6; background: #132333; overflow-wrap: anywhere; white-space: pre-line; color: var(--accent); }
+    #reviewReceipt.warning { color: #f8d393; border-left: 3px solid currentColor; }
+    .results, #run, #undoBar { overflow-wrap: anywhere; }
     .count { color: var(--muted); font-size: 0.9rem; }
     .list { display: grid; gap: 0.5rem; }
-    .game { background: var(--card); padding: 0.6rem 0.8rem; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
-    .game .name { font-weight: 600; }
+    .game { background: var(--card); padding: .8rem 1rem; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; }
+    .game-info { flex: 1 1 30rem; min-width: 0; }
+    .game .name { color: #fff; font-weight: 600; }
+    .actions { font-size: .9rem; }
     .game .meta { font-size: 0.85rem; color: var(--muted); }
     .game .slogan { font-size: 0.8rem; font-style: italic; color: var(--accent); margin-top: 0.2rem; }
-    .game a { color: var(--accent); text-decoration: none; padding: 0.25rem 0.5rem; background: rgba(102,192,244,0.2); border-radius: 4px; }
+    .game a { color: var(--accent); text-decoration: none; padding: .4rem .6rem; background: rgba(102,192,244,0.15); border-radius: 4px; }
     .game a:hover { background: rgba(102,192,244,0.35); }
+    .suggestion { margin-top: .3rem; font-size: .9rem; color: var(--muted); }
+    .suggestion[open] { background: #1c3448; padding: .55rem .75rem; border-radius: 5px; }
+    .suggestion[open] summary, .suggestion strong { color: var(--accent); }
+    .suggestion dl { display: grid; grid-template-columns: auto 1fr; margin: .5rem 0; gap: .25rem .9rem; }
+    .suggestion dd { margin: 0; color: var(--text); }
+    .suggestion .actions { margin-top: .65rem; }
     .tip { font-size: 0.8rem; color: var(--muted); margin-top: 1rem; }
     dialog { background: var(--bg); color: var(--text); width: min(34rem, 90vw); border: 1px solid var(--accent); border-radius: 6px; }
-    dialog label { display: grid; gap: .25rem; margin: .7rem 0; }
+    dialog::backdrop { background: rgba(5,16,26,.72); }
+    dialog h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+    dialog label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; margin: .7rem 0; }
+    #reviewHint { color: var(--accent); font-size: .9rem; line-height: 1.6; }
     dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    button, dialog input, dialog textarea, dialog select { font: inherit; }
+    @media (max-width: 38rem) {
+      body { padding: .75rem; }
+      #toggleFilters { display: block; margin: .75rem 0; font-size: .9rem; }
+      #toggleFilters[aria-expanded="false"] + #gameFilters { display: none; }
+      .filters label { flex: 1 1 14rem; justify-content: space-between; }
+      .filters select, .filters input { width: 60%; max-width: 60%; }
+      .game { padding: .7rem; }
+      .actions { gap: .4rem; }
+    }
   </style>
 </head>
 <body>
   <h1>Steam 游戏库 · 按分类选游戏</h1>
   <p class="count" id="run">正在读取采集结果…</p>
   <label id="libraryLabel" hidden>账号与运行 <select id="libraryChoice"></select></label>
-  <div class="filters">
+  <button id="toggleFilters" type="button" aria-controls="gameFilters" aria-expanded="false">展开游戏筛选</button>
+  <div class="filters" id="gameFilters">
     <label>核心玩法 <select id="primary"><option value="">全部</option></select></label>
     <label>细分流派 <select id="sub"><option value="">全部</option></select></label>
     <label>氛围 <select id="vibe"><option value="">全部</option></select></label>
@@ -46,23 +82,37 @@
     <label>手柄支持 <select id="controller"><option value="">全部</option><option value="yes">是</option><option value="no">否</option><option value="unknown">未知</option></select></label>
     <label>多人模式 <select id="multiplayer"><option value="">全部</option><option value="yes">是</option><option value="no">否</option><option value="unknown">未知</option></select></label>
     <label>所有权 <select id="ownership"><option value="">全部</option><option value="account_license">本账号许可</option><option value="shared">家庭共享</option><option value="unknown">未知</option></select></label>
-    <span class="count" id="count">0 款</span>
+  </div>
+  <div class="filters" id="suggestionFilters" hidden>
+    <label>玩法建议 <select id="suggestionStatus"></select></label>
+    <label>置信度 <select id="suggestionConfidence">
+      <option value="">全部</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option>
+    </select></label>
+    <span id="suggestionInfo"></span>
+  </div>
+  <div id="reviewReceipt" role="status" hidden></div>
+  <div class="results">
+    <span class="count" id="count" role="status">0 款</span>
+    <div class="actions" id="undoBar" role="status" hidden></div>
   </div>
   <div class="list" id="list"></div>
   <dialog id="reviewDialog" aria-labelledby="reviewTitle">
     <h2 id="reviewTitle">校正分类</h2>
     <form id="reviewForm">
       <div id="ruleInputs">
+        <div id="reviewHint"></div>
         <label>表格主类 <select id="reviewCategory" required></select></label>
         <label>校正依据 <textarea id="reviewReason" rows="2" maxlength="2000" required></textarea></label>
-        <details><summary>其他已核对字段</summary>
+        <details id="reviewFields"><summary>其他已核对字段</summary>
           <label>附加规则（JSON 对象，可含参考资料、细分流派、氛围、强度、推荐语及厂商）<textarea id="reviewExtra" rows="6" spellcheck="false"></textarea></label>
         </details>
       </div>
       <pre id="reviewDiff" aria-live="polite"></pre>
-      <button type="submit">预览变化</button>
-      <button id="reviewApply" type="button" disabled>确认并生成新运行</button>
-      <button id="reviewClose" type="button">关闭</button>
+      <div class="actions">
+        <button type="submit">预览变化</button>
+        <button class="highlight" id="reviewApply" type="button" disabled>确认并生成新运行</button>
+        <button id="reviewClose" type="button">关闭</button>
+      </div>
     </form>
   </dialog>
   <p class="tip">安装版使用 <code>steam-library picker --serve --input library.json</code> 启动服务；源码兼容入口为 <code>python steam_picker.py --serve --input library.json</code>。请替换为自己的库路径。点击「在 Steam 中打开」会唤起 Steam 启动游戏。</p>
@@ -83,7 +133,20 @@
     const firstSeenMonthEl = document.getElementById('firstSeenMonth');
     const countEl = document.getElementById("count");
     const listEl = document.getElementById("list");
+    const byId = id => document.getElementById(id);
+    const statusEl = byId('suggestionStatus'), confidenceEl = byId('suggestionConfidence');
     const facets = ['timeBand', 'controller', 'multiplayer', 'ownership'].map(id => document.getElementById(id));
+    const toggle = byId('toggleFilters');
+    function labelFilters() {
+      const active = [primaryEl, subEl, vibeEl, intensityEl, nameEl, developersEl, publishersEl,
+                      firstSeenYearEl, firstSeenMonthEl, ...facets].filter(el => el.value.trim()).length;
+      toggle.textContent = (toggle.ariaExpanded === 'true' ? '收起' : '展开') + '游戏筛选'
+        + (active ? '（已选 ' + active + ' 项）' : '');
+    }
+    toggle.addEventListener('click', () => {
+      toggle.ariaExpanded = toggle.ariaExpanded === 'true' ? 'false' : 'true';
+      labelFilters();
+    });
 
     function timeBand(game) {
       if (['historical', 'unverified'].includes(game.playtime_state)) return game.playtime_state;
@@ -110,28 +173,22 @@
       return [...s].sort((a, b) => a.localeCompare(b));
     }
 
+    function setOptions(el, options) {
+      const selected = el.value;
+      el.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+      el.value = options.some(([value]) => value === selected) ? selected : '';
+    }
+
     function fillOptions() {
-      const primaries = distinct(data.map(g => g.analysis?.primary));
-      const subs = distinct(data.map(g => g.analysis?.sub));
-      const vibes = distinct(data.map(g => g.analysis?.vibe));
-      primaries.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; primaryEl.appendChild(o); });
-      subs.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; subEl.appendChild(o); });
-      vibes.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; vibeEl.appendChild(o); });
+      for (const key of ['primary', 'sub', 'vibe']) {
+        setOptions(byId(key), [['', '全部'], ...distinct(data.map(g => g.analysis?.[key])).map(v => [v, v])]);
+      }
       for (const key of ['developers', 'publishers']) {
-        const el = document.getElementById(key);
-        const options = [['unknown', '未知'], ['empty', '明确未列出'],
-                         ...distinct(data.flatMap(g => g[key] || [])).map(n => ['name:' + n, n])];
-        options.forEach(([value, label]) => {
-          const o = document.createElement('option'); o.value = value; o.textContent = label; el.appendChild(o);
-        });
+        setOptions(byId(key), [['', '全部'], ['unknown', '未知'], ['empty', '明确未列出'],
+          ...distinct(data.flatMap(g => g[key] || [])).map(n => ['name:' + n, n])]);
       }
-      [['unknown', '未知'], ...distinct(data.map(g => g.first_seen_year)).map(y => [y, y])].forEach(([value, label]) => {
-        const o = document.createElement('option'); o.value = value; o.textContent = label; firstSeenYearEl.appendChild(o);
-      });
-      for (let month = 1; month <= 12; month++) {
-        const o = document.createElement('option'); o.value = String(month).padStart(2, '0');
-        o.textContent = month + '月'; firstSeenMonthEl.appendChild(o);
-      }
+      setOptions(firstSeenYearEl, [['', '全部'], ['unknown', '未知'], ...distinct(data.map(g => g.first_seen_year)).map(y => [y, y])]);
+      setOptions(firstSeenMonthEl, [['', '全部'], ...Array.from({length: 12}, (_, i) => [String(i + 1).padStart(2, '0'), (i + 1) + '月'])]);
     }
 
     function matchesFirstSeen(game, year, month) {
@@ -168,15 +225,110 @@
       }).join('');
     }
 
+    const decisionLabels = {
+      suggest: '建议改类', unchanged: '与原类一致', conflict: '命中多个类别', guarded: '依据不足',
+      no_signal: '未命中玩法词', reviewed: '主类已人工确认', historical: '仅有历史记录',
+      unavailable: '缺少描述', invalid: '记录无效', version_mismatch: '规则版本不一致'
+    };
+    const levels = {high: '高', medium: '中', low: '低'};
+    const supportLabels = {short_description: '简介', about_the_game: '长说明', genre: '商店类型',
+      action_genre: '商店类型「动作」', title: '游戏名称'};
+
+    function setupSuggestions(report) {
+      byId('suggestionFilters').hidden = !report;
+      if (!report) {
+        statusEl.value = confidenceEl.value = '';
+        return;
+      }
+      const counts = report.decisions || {};
+      const total = data.filter(g => g.description_preview).length;
+      const options = [['', '全部游戏'], ['queue', `全部待复核项（${total}）`]];
+      for (const [value, label] of Object.entries(decisionLabels)) {
+        if (counts[value] || value === 'suggest' || value === statusEl.value) {
+          options.push([value, `${label}（${counts[value] || 0}）`]);
+        }
+      }
+      setOptions(statusEl, options);
+      const byLevel = report.suggestion_confidence;
+      const breakdown = counts.suggest && byLevel
+        ? '（' + Object.entries(levels).map(([key, label]) => label + ' ' + (byLevel[key] || 0)).join('、') + '）' : '';
+      const note = editor ? '须人工预览并确认' : '只读浏览';
+      byId('suggestionInfo').textContent = [`本库有 ${counts.suggest || 0} 条改类建议${breakdown}`, note, report.rule_version].filter(Boolean).join(' · ');
+      updateConfidence();
+    }
+
+    function updateConfidence() {
+      confidenceEl.disabled = !['', 'queue', 'suggest'].includes(statusEl.value);
+      if (confidenceEl.disabled) confidenceEl.value = '';
+    }
+
+    function matchesSuggestion(game, status, confidence) {
+      const p = game.description_preview;
+      if (status && (!p || (status !== 'queue' && p.decision !== status))) return false;
+      return !confidence || (p?.decision === 'suggest' && p.confidence === confidence);
+    }
+
+    function validAppId(id) {
+      return typeof id === 'string' && /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 0xffffffff;
+    }
+
+    function canReviewSuggestion(game) {
+      const p = game.description_preview;
+      return validAppId(game.appid) && p?.decision === 'suggest' && p.candidate !== p.main_category
+        && editor?.categories?.includes(p.candidate) && editor.categories.includes(p.main_category);
+    }
+
+    function renderSuggestion(game, expanded = false) {
+      const p = game.description_preview;
+      if (!p) return '';
+      const suggested = p.decision === 'suggest' && p.candidate;
+      const level = levels[p.confidence] || '未知';
+      const status = decisionLabels[p.decision] || '暂无建议';
+      const summary = suggested
+        ? `<strong>建议改为${escapeHtml(p.candidate)}</strong> · 置信度${escapeHtml(level)}`
+        : escapeHtml(status);
+      const hits = Array.isArray(p.hits) ? p.hits.filter(h => h?.term).map(h =>
+        `${supportLabels[h.field] || '描述'}「${h.term}」→ ${h.category || '未知'}`) : [];
+      const support = Array.isArray(p.support) ? p.support.filter(s => typeof s === 'string'
+        && !['short_description', 'about_the_game'].includes(s)).map(s =>
+          s.startsWith('tag:') ? '标签「' + s.slice(4) + '」' : supportLabels[s] || s) : [];
+      const store = validAppId(game.appid)
+        ? `<a href="https://store.steampowered.com/app/${game.appid}/" target="_blank" rel="noopener noreferrer">Steam 商店 ↗ · AppID ${game.appid}</a>` : '';
+      const actions = canReviewSuggestion(game)
+        ? `<button type="button" class="highlight" data-adopt="${game.appid}">采纳建议</button>
+           <button type="button" data-keep="${game.appid}">保留原类</button>` : '';
+      return `<details class="suggestion"${expanded ? ' open' : ''}>
+        <summary>玩法建议 · ${summary}</summary>
+        <dl>
+          <dt>原表主类</dt><dd>${escapeHtml(p.main_category || '未知')}</dd>
+          ${suggested ? `<dt>候选主类</dt><dd>${escapeHtml(p.candidate)}${p.picker_primary ? '（网页主类为' + escapeHtml(p.picker_primary) + '）' : ''}</dd>` : ''}
+          <dt>命中词</dt><dd>${hits.map(escapeHtml).join('<br>') || '无'}</dd>
+          <dt>旁证</dt><dd>${escapeHtml(support.join('、') || '无')}</dd>
+        </dl>
+        <div class="actions">${store}${actions}</div>
+      </details>`;
+    }
+
+    function renderUndo() {
+      const bar = byId('undoBar');
+      const game = validAppId(editor?.undo_appid) && data.find(g => g.appid === editor.undo_appid);
+      bar.hidden = !game;
+      bar.innerHTML = game ? `<span>上次校正 · ${escapeHtml(game.name)}（AppID ${game.appid}）</span>
+        <button type="button" data-undo="${game.appid}">撤回上次校正</button>` : '';
+    }
+
     function filter() {
+      labelFilters();
       const primary = primaryEl.value.trim();
       const sub = subEl.value.trim();
       const vibe = vibeEl.value.trim();
       const intensity = intensityEl.value.trim();
       const name = nameEl.value.trim().toLowerCase();
+      const status = statusEl.value, confidence = confidenceEl.value;
       const selections = facets.map(el => el.value);
       const filtered = data.filter(g => {
         const a = g.analysis || {};
+        if (!matchesSuggestion(g, status, confidence)) return false;
         if (!matchesPlayFacets(g, ...selections)) return false;
         if (!matchesFirstSeen(g, firstSeenYearEl.value, firstSeenMonthEl.value)) return false;
         if (!matchesManufacturer(g.developers, developersEl.value) || !matchesManufacturer(g.publishers, publishersEl.value)) return false;
@@ -190,14 +342,21 @@
       countEl.textContent = filtered.length + " 款";
       listEl.innerHTML = filtered.map(g => {
         const a = g.analysis || {};
-        const url = "steam://rungameid/" + g.appid;
+        const actions = validAppId(g.appid) ? `<div class="actions">
+          ${editor ? '<button type="button" data-edit="' + g.appid + '">校正分类</button>' : ''}
+          <a href="steam://rungameid/${g.appid}">在 Steam 中打开</a>
+        </div>` : '';
         return `<div class="game">
-          <div><span class="name">${escapeHtml(g.name)}</span><div class="meta">${escapeHtml(a.primary || "")} · ${escapeHtml(a.sub || "")} · ${escapeHtml(a.vibe || "")} · ${escapeHtml(a.intensity || "")}</div><div class="slogan">${escapeHtml(a.slogan || "")}</div>${renderMembership(g)}${renderPlayFacets(g)}${renderManufacturers(g)}${renderFirstSeen(g)}${renderEvidence(g)}</div>
-          <div>${editor ? '<button type="button" data-edit="' + g.appid + '">校正分类</button>' : ''}
-          ${editor?.undo_appid === g.appid ? '<button type="button" data-undo="' + g.appid + '">撤回上次校正</button>' : ''}
-          <a href="${url}">在 Steam 中打开</a></div>
+          <div class="game-info">
+            <span class="name">${escapeHtml(g.name)}</span>
+            <div class="meta">${[a.primary, a.sub, a.vibe, a.intensity].map(v => escapeHtml(v || '')).join(' · ')}</div>
+            <div class="slogan">${escapeHtml(a.slogan || "")}</div>
+            ${renderMembership(g)}${renderPlayFacets(g)}${renderManufacturers(g)}${renderFirstSeen(g)}
+            ${renderEvidence(g)}${renderSuggestion(g, status || confidence)}
+          </div>
+          ${actions}
         </div>`;
-      }).join("");
+      }).join("") || '<p class="count">没有符合条件的游戏，请调整筛选条件。</p>';
     }
 
     function escapeHtml(s) {
@@ -238,35 +397,55 @@
     publishersEl.addEventListener('change', filter);
     firstSeenYearEl.addEventListener('change', filter);
     firstSeenMonthEl.addEventListener('change', filter);
+    statusEl.addEventListener('change', () => { updateConfidence(); filter(); });
+    confidenceEl.addEventListener('change', filter);
     facets.forEach(el => el.addEventListener('change', filter));
 
-    const byId = id => document.getElementById(id);
     const dialog = byId('reviewDialog'), form = byId('reviewForm'), diff = byId('reviewDiff'), apply = byId('reviewApply');
     function clearPreview() { acceptedPreview = null; apply.disabled = true; diff.textContent = ''; }
     form.addEventListener('input', clearPreview);
     byId('reviewClose').addEventListener('click', () => dialog.close());
-    listEl.addEventListener('click', event => {
-      const target = event.target.closest('button[data-edit],button[data-undo]');
+    listEl.addEventListener('click', openReview);
+    byId('undoBar').addEventListener('click', openReview);
+    function openReview(event) {
+      const target = event.target.closest('button[data-edit],button[data-undo],button[data-adopt],button[data-keep]');
       if (!target || !editor) return;
+      const {edit, undo, adopt, keep} = target.dataset;
+      const id = undo || adopt || keep || edit;
+      const game = data.find(g => g.appid === id);
+      if (!game || !validAppId(id) || (undo && undo !== editor.undo_appid)) return;
+      const suggestion = adopt || keep;
+      if (suggestion && !canReviewSuggestion(game)) return;
       clearPreview();
-      reviewAction = target.dataset.undo ? 'undo' : 'edit';
-      reviewApp = data.find(game => game.appid === (target.dataset.undo || target.dataset.edit));
+      reviewAction = undo ? 'undo' : 'edit';
+      reviewApp = game;
       const {main_category, reason, ...extra} = reviewApp.review_rule || {};
-      byId('reviewTitle').textContent = (reviewAction === 'undo' ? '撤回分类校正 · ' : '校正分类 · ') + reviewApp.name;
+      const p = game.description_preview;
+      const title = undo ? '撤回分类校正' : adopt ? '采纳建议' : keep ? '保留原类' : '校正分类';
+      byId('reviewTitle').textContent = `${title} · ${game.name}（AppID ${id}）`;
+      const hasExtra = Object.keys(extra).length > 0;
+      byId('reviewFields').open = Boolean(suggestion && hasExtra);
+      byId('reviewHint').textContent = suggestion
+        ? `原表主类为${p.main_category}，建议改为${p.candidate}。请填写依据并预览。确认后，所选主类将标为人工确认。`
+          + (hasExtra ? '已保留其他字段，请一并核对并在依据中说明。' : '')
+        : '';
       byId('ruleInputs').hidden = reviewAction === 'undo';
       byId('reviewReason').disabled = byId('reviewCategory').disabled = reviewAction === 'undo';
       byId('reviewCategory').replaceChildren(new Option('请选择主类', ''), ...editor.categories.map(c => new Option(c, c)));
-      byId('reviewCategory').value = main_category || '';
-      byId('reviewReason').value = reason || '';
+      byId('reviewCategory').value = adopt ? p.candidate : keep ? p.main_category : main_category || '';
+      byId('reviewReason').value = suggestion ? '' : reason || '';
       byId('reviewExtra').value = JSON.stringify(extra, null, 2);
       dialog.showModal();
-    });
+      if (suggestion) byId('reviewReason').focus();
+    }
     function currentChange() {
       const change = {action: reviewAction, revision: editor.revision, appid: reviewApp.appid};
       if (reviewAction === 'edit') {
+        const reason = byId('reviewReason').value.trim();
+        if (!reason || !byId('reviewCategory').value) throw new Error('请选择主类并填写校正依据。');
         const extra = JSON.parse(byId('reviewExtra').value || '{}');
         if (!extra || Array.isArray(extra) || typeof extra !== 'object') throw new Error('附加规则需要 JSON 对象。');
-        change.rule = {...extra, main_category: byId('reviewCategory').value, reason: byId('reviewReason').value};
+        change.rule = {...extra, main_category: byId('reviewCategory').value, reason};
       }
       return change;
     }
@@ -288,38 +467,97 @@
         acceptedPreview = {...change, preview: result.preview}; apply.disabled = false;
       } catch (error) { clearPreview(); diff.textContent = error.message; }
     });
+    const receipt = byId('reviewReceipt');
+    function showReceipt(request, saved, current) {
+      const action = request.action === 'undo' ? '撤回' : '校正';
+      const lines = [`已保存${action}结果 · AppID ${request.appid} · 运行 ${saved.run_id}`];
+      for (const warning of new Set(Array.isArray(saved.warnings) ? saved.warnings : [])) {
+        lines.push(warning === 'COMPAT_EXPORT_FAILED'
+          ? '兼容副本写入失败，完整结果已保存在运行目录（COMPAT_EXPORT_FAILED）。'
+          : '保存告警：' + warning);
+      }
+      if (!current) {
+        lines.push('重新读取游戏库失败，请刷新页面核对已保存的运行，勿重复提交。');
+      } else if (current.run_id !== saved.run_id) {
+        lines.push(`回读的运行（${current.run_id || '运行号未知'}）与本次保存的运行不一致。下方展示的是回读结果。`);
+      }
+      receipt.className = lines.length > 1 ? 'warning' : '';
+      receipt.textContent = lines.join('\n');
+      receipt.hidden = false;
+    }
     apply.addEventListener('click', async () => {
       if (!acceptedPreview) return;
       const request = acceptedPreview;
       clearPreview();
-      try { await reviewRequest('apply', request); location.reload(); }
-      catch (error) { diff.textContent = error.message; }
+      form.inert = true;
+      diff.textContent = '正在保存…';
+      try {
+        const saved = await reviewRequest('apply', request);
+        diff.textContent = `已保存运行 ${saved.run_id}，正在重新读取游戏库…`;
+        const current = await loadLibrary();
+        showReceipt(request, saved, current);
+        dialog.close();
+        if (receipt.className === 'warning') receipt.scrollIntoView?.({block: 'nearest'});
+      } catch (error) { diff.textContent = error.message; }
+      finally { form.inert = false; }
     });
+    dialog.addEventListener('cancel', event => { if (form.inert) event.preventDefault(); });
 
-    fetch('/api/libraries', {cache: 'no-store'}).then(r => r.json()).then(choices => {
+    const select = byId('libraryChoice');
+    select.addEventListener('change', () => {
+      receipt.hidden = true;
+      receipt.textContent = '';
+      location.search = '?library=' + encodeURIComponent(select.value);
+    });
+    let choices = [], activeRun = null;
+    function renderChoices() {
       if (!choices.length) return;
-      const select = byId('libraryChoice');
-      choices.forEach(c => select.add(new Option([c.name, c.account, c.run_id || c.status].filter(Boolean).join(' · '), c.id)));
+      select.replaceChildren(...choices.map(c => {
+        const run = c.id === libraryId && activeRun ? activeRun : c;
+        return new Option([c.name, run.account, run.run_id || run.status].filter(Boolean).join(' · '), c.id);
+      }));
       select.value = libraryId;
       byId('libraryLabel').hidden = false;
-      select.addEventListener('change', () => { location.search = '?library=' + encodeURIComponent(select.value); });
-    }).catch(() => {});
-    fetch("/api/library" + libraryQuery, {cache: "no-store"})
-      .then(r => { if (!r.ok) throw new Error('library unavailable'); return r.json(); })
-      .then(json => {
+    }
+
+    async function loadLibrary() {
+      try {
+        const response = await fetch('/api/library' + libraryQuery, {cache: 'no-store'});
+        if (!response.ok) throw new Error('library unavailable');
+        const json = await response.json();
         data = json.games;
         const run = json.run;
+        activeRun = run;
+        renderChoices();
         editor = run.editor || null;
         document.getElementById('run').textContent = run.run_id
           ? `采集时间：${run.generated_at || '未知'} · 状态：${run.status} · 账号：${run.account || '未知'} · 运行：${run.run_id}`
           : '旧格式分类：未核验实时来源，请采集后使用 --input 指定运行。';
         fillOptions();
+        setupSuggestions(run.description_preview);
+        renderUndo();
         filter();
-      })
-      .catch(e => {
+        return run;
+      } catch {
+        data = [];
+        activeRun = {status: '读取失败'};
+        renderChoices();
+        editor = null;
+        setupSuggestions(null);
+        renderUndo();
+        countEl.textContent = '0 款';
         document.getElementById('run').textContent = '读取失败，未显示未校验的数据。';
         listEl.textContent = '请检查采集结果和 --input；需由 steam_picker.py --serve 提供本页面。';
-      });
+        return null;
+      }
+    }
+    fetch('/api/libraries', {cache: 'no-store'}).then(r => r.json()).then(result => {
+      if (Array.isArray(result)) {
+        choices = result;
+        renderChoices();
+      }
+    }).catch(() => {});
+    loadLibrary();
   </script>
 </body>
 </html>

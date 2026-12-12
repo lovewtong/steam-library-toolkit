@@ -1,38 +1,20 @@
 """Triage frozen classifications offline, optionally showing advisory evidence."""
 import argparse
-from collections import Counter
-from copy import deepcopy
 import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
 
-from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, read_rules
+from steam_library_toolkit.classification.overrides import validated_rules
+from steam_library_toolkit.classification.review_queue import REASONS, review_queue
 from steam_library_toolkit.web.view_model import normalized_games
-from steam_library_toolkit.storage.runs import manifest_path, resolve_artifact
-from steam_library_toolkit.storage.schema import validate_artifacts
-from steam_library_toolkit.sources.reconcile import select_for_classification
+from steam_library_toolkit.storage.runs import manifest_path, read_generation
 
 from steam_library_toolkit.paths import ROOT, BUILTIN_RULES_FILE
 RESERVED_OUTPUTS = {ROOT / name for name in ('config_local.json', 'classification_overrides.json',
                                             'classification_overrides.local.json')}
 RESERVED_OUTPUTS.add(BUILTIN_RULES_FILE)
-
-REASONS = {
-    'primary_disagreement': '表格与 picker 主类不同',
-    'primary_unknown': '主类未知',
-    'evidence_missing': '主类依据缺失或旧格式',
-    'name_heuristic': '主类依赖名称规则',
-    'primary_unreviewed': '主类尚未人工确认',
-}
-
-
-def primary_evidence(game, field):
-    evidence = game.get('classification_evidence')
-    fields = evidence.get('fields') if isinstance(evidence, dict) else None
-    result = fields.get(field) if isinstance(fields, dict) else None
-    return result if isinstance(result, dict) else {}
 
 
 def build_review(source, *, descriptions=None):
@@ -42,86 +24,21 @@ def build_review(source, *, descriptions=None):
     if not pointer.is_file():
         raise ValueError('REVIEW_VERIFIED_RUN_REQUIRED')
     before = pointer.read_bytes()
-    manifest = json.loads(before)
-    directory = resolve_artifact(pointer).parent
-
-    def read(name):
-        raw = (directory / name).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != manifest['files'].get(name):
-            raise ValueError('REVIEW_GENERATION_CHANGED')
-        return json.loads(raw)
-
-    rows = read('steam_library.json')
-    audit = read('steam_library.audit.json')
-    table = read('classified.json')
-    games = normalized_games(read('steam_library_classified.json'))
-    read('classification_overrides.json')
-    rules = read_rules(directory / 'classification_overrides.json')
-    validate_artifacts(rows, audit)
+    directory, payloads = read_generation(pointer, 'classified.json', 'steam_library_classified.json',
+                                          'classification_overrides.json', expected_pointer=before)
+    rows, audit = payloads['steam_library.json'], payloads['steam_library.audit.json']
+    table = payloads['classified.json']
+    games = normalized_games(payloads['steam_library_classified.json'])
+    rules = validated_rules(payloads['classification_overrides.json'])
     client = audit.get('sources', {}).get('client_library', {})
-    from steam_library_toolkit.sources.membership import trusted_current_membership, verified_membership_row
-    if (not trusted_current_membership(audit) or audit.get('status') not in ('ok', 'degraded')
-            or any(not verified_membership_row(r, audit) for r in rows)):
-        raise ValueError('REVIEW_UNVERIFIED_MEMBERSHIP')
-    if manifest.get('steam_id') != audit.get('steam_id'):
-        raise ValueError('REVIEW_ACCOUNT_MISMATCH')
-    run = manifest['run_id']
-    if not isinstance(table, list) or any(not isinstance(r, dict) for r in table):
-        raise ValueError('REVIEW_TABLE_INVALID')
-    if audit['run_id'] != run or any(r.get('run_id') != run for r in rows + table + games):
-        raise ValueError('REVIEW_RUN_MISMATCH')
-    selected = {r['appid']: r for r in select_for_classification(rows)}
-    if (any(type(r.get('appid')) is not int or r.get('main_category') not in MAIN_TO_PRIMARY for r in table)
-            or len(table) != len(selected) or {r['appid'] for r in table} != set(selected)
-            or {int(g['appid']) for g in games} != set(selected)
-            or not set(rules) <= {str(a) for a in selected}):
-        raise ValueError('REVIEW_MEMBERSHIP_MISMATCH')
-    tables = {r['appid']: r for r in table}
-    items = []
-    for game in games:
-        aid = int(game['appid'])
-        row, tab = selected[aid], tables[aid]
-        table_primary = MAIN_TO_PRIMARY[tab['main_category']]
-        five_evidence = primary_evidence(game, 'primary')
-        table_evidence = primary_evidence(tab, 'main_category')
-        reasons = []
-        if game['analysis']['primary'] != table_primary:
-            reasons.append('primary_disagreement')
-        if ((game['analysis']['primary'] == '其他' and five_evidence.get('state') != 'reviewed')
-                or (tab['main_category'] == '其他' and table_evidence.get('state') != 'reviewed')
-                or any(e.get('state') == 'unknown' for e in (five_evidence, table_evidence))):
-            reasons.append('primary_unknown')
-        if any(e.get('state') not in ('reviewed', 'inferred', 'unknown') or not e.get('source')
-               for e in (five_evidence, table_evidence)):
-            reasons.append('evidence_missing')
-        if five_evidence.get('source') == 'known_name':
-            reasons.append('name_heuristic')
-        if any(e.get('state') != 'reviewed' for e in (five_evidence, table_evidence)):
-            reasons.append('primary_unreviewed')
-        if not reasons:
-            continue
-        urgent = any(r in reasons for r in ('primary_disagreement', 'primary_unknown', 'evidence_missing'))
-        priority = 1 if urgent else 2 if 'name_heuristic' in reasons else 3
-        items.append({'appid': aid, 'name': row['name'], 'priority': priority, 'reasons': reasons,
-                      'genres': deepcopy(row.get('genres', [])),
-                      'table': {'main_category': tab['main_category'], 'mapped_primary': table_primary,
-                                'primary_evidence': deepcopy(table_evidence)},
-                      'picker': {'analysis': deepcopy(game['analysis']),
-                                 'evidence': deepcopy(game['classification_evidence'])},
-                      'applied_override': deepcopy(rules.get(str(aid)))})
-    items.sort(key=lambda item: (item['priority'], item['appid']))
+    run = audit['run_id']
     report = {'schema_version': 1, 'kind': 'classification_review_queue', 'scope': 'primary_classification',
               'run_id': run, 'source_manifest_sha256': hashlib.sha256(before).hexdigest(),
               'source_producer': audit.get('producer'), 'membership_observed_at': client.get('fetched_at'),
               'membership': audit.get('membership'),
               'membership_sources': {name: s.get('fetched_at') for name, s in audit.get('sources', {}).items()
                                      if name in ('client_library', 'family_library')},
-              'summary': {'games': len(games), 'queued': len(items), 'not_queued': len(games) - len(items),
-                          'reason_counts': dict(Counter(r for item in items for r in item['reasons']))},
-              'reason_labels': REASONS.copy(), 'items': items}
-    if descriptions is not None:
-        from steam_library_toolkit.classification.description_preview import attach_previews
-        attach_previews(report, audit.get('metadata'), descriptions, tables=tables)
+              **review_queue(rows, audit, table, games, rules, run, descriptions=descriptions)}
     if pointer.read_bytes() != before:
         raise ValueError('REVIEW_GENERATION_CHANGED')
     return report, pointer, before, directory

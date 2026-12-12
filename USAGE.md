@@ -130,6 +130,10 @@ The first command contacts the public store for games missing usable cache entri
 
 The second command reads only the saved run. It shows suggested changes in the terminal and exports the full review queue to a new file. Use `--descriptions short` to ignore the long description. Multiple candidate categories, stale observations and reviewed primary categories do not trigger suggestions. Confidence labels describe the evidence source, not calibrated probabilities. No suggestions are applied. Keep your cache and reports private.
 
+Run `python steam_picker.py --serve --input outputs/described.json`. Choose **玩法建议 → 建议改类** and a confidence level (**置信度**) to compare categories, see matching phrases and open the relevant Steam store page. The browser uses the same offline queue as `--descriptions full`. Runs without saved description evidence hide these filters.
+
+Append `--edit-classification` to the browser command to review a game. **采纳建议** (adopt) and **保留原类** (keep) preselect the suggested or current table category. Enter your reason, check any extra fields and preview both views. Confirming creates a new run and marks the primary category as reviewed in either case. Close the dialog to leave an uncertain game in the queue. The undo control stays above the results even if the filters hide the game.
+
 Each suggestion lists the fields that support it. High confidence requires a matching summary and long description, an explicit gameplay phrase and a matching genre or title. Low confidence means the long description needs corroboration. Titles, genres and tags alone cannot generate a suggestion.
 
 If the command reports an older evidence version, use that run as the input to the first command and choose a fresh output path. Then review the new run. Valid cached descriptions can be reused. The phrases saved in an old audit lack the context needed to evaluate the new rules.
