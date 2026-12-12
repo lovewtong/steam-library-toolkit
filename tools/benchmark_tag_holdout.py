@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'tests' / 'fixtures'
 FIXTURE = FIXTURES / 'classification-tag-holdout.json'
 # Only store genres observed in the frozen fixtures. Keep free text out of the public data.
-GENRES = {'Action', 'Adventure', 'Casual', 'Early Access', 'Free To Play', 'Indie',
+GENRES = {'Action', 'Adventure', 'Casual', 'Design & Illustration', 'Early Access', 'Free To Play', 'Indie',
           'Massively Multiplayer', 'RPG', 'Racing', 'Simulation', 'Software Training', 'Sports', 'Strategy'}
 if not __package__:
     sys.path.insert(0, str(ROOT / 'src'))

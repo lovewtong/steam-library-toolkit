@@ -177,6 +177,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_core.py --summary` 查看[主要玩法与附属玩法的独立评测](docs/validation/CLASSIFICATION_P3_8_6_20261212.md)。用 `--explain 600990` 查看一款游戏的描述、标签位置、动作线索和保留或放弃建议的条件。省略参数可查看错误案例。猜中附属玩法仍算主类错误。
 
+运行 `python tools/benchmark_roles.py --summary` 查看[玩法主次关系评测](docs/validation/CLASSIFICATION_P3_8_7_20261213.md)。用 `--explain 2073790` 查看逃脱目标如何影响解谜分类建议。省略参数可查看改类记录和所有未命中参考主类的游戏。实验不会改动个人库或默认规则。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

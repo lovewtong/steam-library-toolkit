@@ -179,6 +179,8 @@ Run `python tools/benchmark_calibration.py --summary` to reproduce the [offline 
 
 Run `python tools/benchmark_core.py --summary` for the [primary gameplay comparison](docs/validation/CLASSIFICATION_P3_8_6_20261212.md). Use `--explain 600990` to inspect which tags, description hits and player actions support a suggestion. Omit the arguments for individual misses. A match to a secondary activity still counts as an incorrect primary label.
 
+Run `python tools/benchmark_roles.py --summary` for the [gameplay role study](docs/validation/CLASSIFICATION_P3_8_7_20261213.md). Use `--explain 2073790` to see how an escape objective affects a puzzle suggestion. Run without options to list changed decisions and all scored misses. The experiment leaves your library and the default rules untouched.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
