@@ -181,6 +181,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_actions.py --summary` 查看[中英文动作识别评测](docs/validation/CLASSIFICATION_P3_8_8_20261213.md)。用 `--explain 1859280` 分别查看两种语言的线索。运行 `python tools/compare_action_locales.py` 比较同一批游戏采用中英文参考标注时的得分。两项工具均使用冻结的公开样本，不改动个人库。
 
+运行 `python tools/benchmark_ablation.py --summary`，查看 108 款新样本中[哪些证据改变了分类建议](docs/validation/CLASSIFICATION_P3_8_9_20261213.md)。用 `--explain 1073870` 检查标签顺序的影响，用 `--locales` 比较同一批游戏的中英文参考标注。评测离线运行，默认分类规则保持不变。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

@@ -183,6 +183,8 @@ Run `python tools/benchmark_roles.py --summary` for the [gameplay role study](do
 
 Run `python tools/benchmark_actions.py --summary` for the [English and Chinese action study](docs/validation/CLASSIFICATION_P3_8_8_20261213.md). Use `--explain 1859280` to see the two language fields separately. Run `python tools/compare_action_locales.py` to see how changing the reference language affects scores on the same games. Both tools use frozen public examples and leave your library unchanged.
 
+Run `python tools/benchmark_ablation.py --summary` to see [which evidence changed the suggested category](docs/validation/CLASSIFICATION_P3_8_9_20261213.md) on 108 new games. Use `--explain 1073870` to inspect tag order or `--locales` to compare English and Chinese ratings on the same games. These experiments run offline and leave the default classifier unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
