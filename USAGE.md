@@ -181,6 +181,8 @@ Run `python tools/benchmark_core.py --summary` for the [primary gameplay compari
 
 Run `python tools/benchmark_roles.py --summary` for the [gameplay role study](docs/validation/CLASSIFICATION_P3_8_7_20261213.md). Use `--explain 2073790` to see how an escape objective affects a puzzle suggestion. Run without options to list changed decisions and all scored misses. The experiment leaves your library and the default rules untouched.
 
+Run `python tools/benchmark_actions.py --summary` for the [English and Chinese action study](docs/validation/CLASSIFICATION_P3_8_8_20261213.md). Use `--explain 1859280` to see the two language fields separately. Run `python tools/compare_action_locales.py` to see how changing the reference language affects scores on the same games. Both tools use frozen public examples and leave your library unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

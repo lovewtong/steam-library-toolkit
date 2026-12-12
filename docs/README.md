@@ -25,6 +25,7 @@ Useful references / 常用文档：
 - [Calibration experiment / 分类证据权重、置信度和 160 款独立抽样](validation/CLASSIFICATION_P3_8_5_20261212.md)
 - [Core gameplay / 主次玩法、动作线索和 176 款新样本](validation/CLASSIFICATION_P3_8_6_20261212.md)
 - [Gameplay roles / 核心与辅助玩法、叙事与解谜的 112 款定向评测](validation/CLASSIFICATION_P3_8_7_20261213.md)
+- [Bilingual gameplay evidence / 29 款分类缺口与中英文动作识别评测](validation/CLASSIFICATION_P3_8_8_20261213.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)
