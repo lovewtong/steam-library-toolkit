@@ -1,0 +1,2349 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "4f48542ab8439cd6209f4f9391a78ac924bb9066",
+  "reviewed_at": "2026-12-12",
+  "scope": "逐 AppID 复核中置信建议和冲突。仅核定主类，暂缓项固定原推断以检查误覆盖。",
+  "samples": [
+    {
+      "appid": 220,
+      "name": "Half-Life 2",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/220/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1250,
+      "name": "Killing Floor",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1250/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 218620,
+      "name": "PAYDAY 2",
+      "genres": [
+        "动作",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/218620/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 231330,
+      "name": "Deadfall Adventures",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/231330/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 250900,
+      "name": "The Binding of Isaac: Rebirth",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/250900/",
+      "signal": "medium",
+      "candidate": "RPG",
+      "outcome": "kept"
+    },
+    {
+      "appid": 251570,
+      "name": "7 Days to Die",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/251570/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 268910,
+      "name": "Cuphead",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://studiomdhr.com/our-games/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 273350,
+      "name": "Evolve Stage 2",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/273350/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 297000,
+      "name": "Heroes® of Might & Magic® III - HD Edition",
+      "genres": [
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/297000/",
+      "signal": "medium",
+      "candidate": "策略",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 311690,
+      "name": "Enter the Gungeon",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/311690/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 324800,
+      "name": "Shadow Warrior 2",
+      "genres": [
+        "动作",
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/324800/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 327030,
+      "name": "Worms W.M.D",
+      "genres": [
+        "动作",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/327030/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 374280,
+      "name": "Hired Ops",
+      "genres": [
+        "动作",
+        "免费开玩",
+        "大型多人在线"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/374280/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 386970,
+      "name": "Memory's Dogma CODE:01",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/386970/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 390710,
+      "name": "Acceleration of SUGURI 2",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/390710/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 396750,
+      "name": "EVERSPACE™",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/396750/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 412830,
+      "name": "STEINS;GATE",
+      "genres": [
+        "冒险"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/412830/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 447820,
+      "name": "Day of Infamy",
+      "genres": [
+        "动作",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/447820/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 502500,
+      "name": "ACE COMBAT™ 7: SKIES UNKNOWN",
+      "genres": [
+        "动作",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/502500/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 508190,
+      "name": "Dragon Knight",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/508190/",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "kept"
+    },
+    {
+      "appid": 512900,
+      "name": "Streets of Rogue",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/512900/",
+      "signal": "medium",
+      "candidate": "模拟经营",
+      "outcome": "kept"
+    },
+    {
+      "appid": 518030,
+      "name": "Aim Hero",
+      "genres": [
+        "动作",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/518030/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 527190,
+      "name": "WORLD END ECONOMiCA episode.03",
+      "genres": [
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/527190/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 530890,
+      "name": "Haydee",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/530890/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 548430,
+      "name": "Deep Rock Galactic",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/548430/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 553850,
+      "name": "HELLDIVERS™ 2",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/553850/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 555000,
+      "name": "GOAT OF DUTY",
+      "genres": [
+        "动作",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/555000/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 575550,
+      "name": "Hell Girls",
+      "genres": [
+        "冒险",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/575550/",
+      "signal": "medium",
+      "candidate": "休闲/益智",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 578080,
+      "name": "PUBG: BATTLEGROUNDS",
+      "genres": [
+        "动作",
+        "冒险",
+        "大型多人在线",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/578080/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 581320,
+      "name": "Insurgency: Sandstorm",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/581320/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 674020,
+      "name": "World War 3",
+      "genres": [
+        "动作",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/674020/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 686060,
+      "name": "Mewgenics",
+      "genres": [
+        "冒险",
+        "独立",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/686060/",
+      "signal": "medium",
+      "candidate": "策略",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 692850,
+      "name": "Bloodstained: Ritual of the Night",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/692850/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 712870,
+      "name": "Vectorium",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/712870/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 779290,
+      "name": "Stygian: Reign of the Old Ones",
+      "genres": [
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/779290/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 790820,
+      "name": "Valkyria Chronicles 4 Complete Edition",
+      "genres": [
+        "动作",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://asia.sega.com/val/cht/system/inner.html?page=overview",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 850000,
+      "name": "Noel the Mortal Fate Complete Edition",
+      "genres": [
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/850000/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 932850,
+      "name": "Simmiland",
+      "genres": [
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/932850/",
+      "signal": "medium",
+      "candidate": "策略",
+      "outcome": "kept"
+    },
+    {
+      "appid": 955050,
+      "name": "Bright Memory",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/955050/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 979690,
+      "name": "The Ascent",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/979690/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 1057680,
+      "name": "人间 The Lost We Lost",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1057680/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1085660,
+      "name": "Destiny 2",
+      "genres": [
+        "动作",
+        "冒险",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1085660/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1091500,
+      "name": "Cyberpunk 2077",
+      "genres": [
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://www.cyberpunk.net/us/en/cyberpunk-2077",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "kept"
+    },
+    {
+      "appid": 1128920,
+      "name": "EVERSPACE™ 2",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1128920/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1172470,
+      "name": "Apex Legends™",
+      "genres": [
+        "动作",
+        "冒险",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1172470/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1174690,
+      "name": "love wish 2",
+      "genres": [
+        "休闲",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1174690/",
+      "signal": "medium",
+      "candidate": "休闲/益智",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1192640,
+      "name": "Mosaique Neko Waifus",
+      "genres": [
+        "休闲",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1192640/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 1199030,
+      "name": "Tainted Grail: Conquest",
+      "genres": [
+        "动作",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [],
+      "reference": "https://store.steampowered.com/app/1199030/",
+      "signal": "medium",
+      "candidate": "策略",
+      "outcome": "deferred",
+      "deferred_reason": "《Tainted Grail: Conquest》的公开简介并列牌组构筑、随机地图探索与剧情角色扮演，现有文字不足以判断策略与角色扮演的主次。"
+    },
+    {
+      "appid": 1229490,
+      "name": "ULTRAKILL",
+      "genres": [
+        "动作",
+        "独立",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1229490/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1245480,
+      "name": "SYNDUALITY Echo of Ada",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1245480/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1272160,
+      "name": "The Life and Suffering of Sir Brante",
+      "genres": [
+        "冒险",
+        "独立",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1272160/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "kept"
+    },
+    {
+      "appid": 1282410,
+      "name": "Hard West 2",
+      "genres": [
+        "动作",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1282410/",
+      "signal": "medium",
+      "candidate": "策略",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1285190,
+      "name": "Borderlands 4",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1285190/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1336490,
+      "name": "Against the Storm",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1336490/",
+      "signal": "medium",
+      "candidate": "模拟经营",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1359090,
+      "name": "Zero Hour",
+      "genres": [
+        "动作",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1359090/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1361210,
+      "name": "Warhammer 40,000: Darktide",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1361210/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1363080,
+      "name": "Manor Lords",
+      "genres": [
+        "模拟",
+        "策略",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/news/app/1363080/view/5850813762792298449?l=english",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 1364020,
+      "name": "Boundary",
+      "genres": [
+        "动作",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1364020/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1369630,
+      "name": "ENDER LILIES: Quietus of the Knights",
+      "genres": [
+        "动作",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1369630/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 1378290,
+      "name": "The Citadel",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1378290/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1593030,
+      "name": "Terra Nil",
+      "genres": [
+        "休闲",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1593030/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 1598780,
+      "name": "Silly Polly Beast",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [],
+      "reference": "https://store.steampowered.com/app/1598780/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "deferred",
+      "deferred_reason": "商店明确强调射击，但战斗在侧面与俯视视角之间切换。网页当前的 FPS/TPS 名称容易误导，暂缓。"
+    },
+    {
+      "appid": 1623730,
+      "name": "Palworld",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1623730/",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1634860,
+      "name": "Minishoot' Adventures",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1634860/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 1721110,
+      "name": "Abyssus",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1721110/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1818450,
+      "name": "STALZONE",
+      "genres": [
+        "动作",
+        "大型多人在线",
+        "角色扮演",
+        "免费开玩"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1818450/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 1931770,
+      "name": "Chants of Sennaar",
+      "genres": [
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1931770/",
+      "signal": "medium",
+      "candidate": "休闲/益智",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2005010,
+      "name": "Warhammer 40,000: Boltgun",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2005010/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2124120,
+      "name": "SULFUR",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://www.sulfur.tv/about",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 2179490,
+      "name": "Ravenous Horde",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2179490/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2194530,
+      "name": "Yog-Sothoth’s Yard",
+      "genres": [
+        "独立",
+        "角色扮演",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2194530/",
+      "signal": "medium",
+      "candidate": "模拟经营",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2272250,
+      "name": "Forgive Me Father 2",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2272250/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2290000,
+      "name": "TerraScape",
+      "genres": [
+        "休闲",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://bitfallstudios.de/press/sheet.php?p=terrascape",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "reclassified"
+    },
+    {
+      "appid": 2527450,
+      "name": "Nie No Hakoniwa - Dollhouse of Offerings",
+      "genres": [
+        "休闲"
+      ],
+      "baseline": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2527450/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 2547140,
+      "name": "Undercroft Warriors",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2547140/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 2555950,
+      "name": "Million Depth",
+      "genres": [
+        "动作",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://playism.com/en/game/million-depth/",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "kept"
+    },
+    {
+      "appid": 2719290,
+      "name": "Night Raider",
+      "genres": [
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [],
+      "reference": "https://store.steampowered.com/app/2719290/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "deferred",
+      "deferred_reason": "开发者描述了城市探索、交火和撤离，没有明确射击视角。网页当前的 FPS/TPS 名称会引入尚未核实的判断，暂缓。"
+    },
+    {
+      "appid": 2725260,
+      "name": "ENDER MAGNOLIA: Bloom in the Mist",
+      "genres": [
+        "动作",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2725260/",
+      "signal": "conflict",
+      "candidate": null,
+      "outcome": "kept"
+    },
+    {
+      "appid": 2882440,
+      "name": "DEVIL BLADE REBOOT",
+      "genres": [
+        "动作",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2882440/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "kept"
+    },
+    {
+      "appid": 3167020,
+      "name": "Escape From Duckov",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [],
+      "reference": "https://store.steampowered.com/app/3167020/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "deferred",
+      "deferred_reason": "简中简介强调俯视撤离射击，英文简介强调生存 RPG。现有网页的 FPS/TPS 名称与俯视玩法不符，暂缓。"
+    },
+    {
+      "appid": 3228590,
+      "name": "Deadzone: Rogue",
+      "genres": [
+        "动作"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/3228590/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 3244350,
+      "name": "Burial of Shortcake",
+      "genres": [
+        "冒险",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "独立/其他",
+        "primary": "独立/叙事",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/3244350/",
+      "signal": "medium",
+      "candidate": "独立/其他",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 3489700,
+      "name": "Stellar Blade™",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/3489700/",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 3733440,
+      "name": "Tiny Crate",
+      "genres": [
+        "动作",
+        "独立",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/3733440/",
+      "signal": "medium",
+      "candidate": "休闲/益智",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 4115450,
+      "name": "Phantom Blade Zero",
+      "genres": [
+        "动作",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/4115450/",
+      "signal": "medium",
+      "candidate": "动作/冒险",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 4223690,
+      "name": "Saylor Anime Puzzle Boys & Girls",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/4223690/",
+      "signal": "medium",
+      "candidate": "休闲/益智",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 4348910,
+      "name": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+      "genres": [
+        "独立",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/4348910/",
+      "signal": "medium",
+      "candidate": "模拟经营",
+      "outcome": "adopted"
+    },
+    {
+      "appid": 5287300,
+      "name": "Quiz Bang!",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "射击",
+        "primary": "射击 (FPS/TPS)",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/5287300/",
+      "signal": "medium",
+      "candidate": "射击",
+      "outcome": "adopted"
+    }
+  ]
+}
