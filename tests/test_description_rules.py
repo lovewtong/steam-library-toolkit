@@ -77,6 +77,23 @@ class DescriptionRuleTests(unittest.TestCase):
         self.assertEqual(suggest('其他', '不是自走棋，而是平台跳跃游戏')['candidate'], '动作/冒险')
         self.assertEqual(suggest('其他', 'Not an ARPG but an auto-battler')['candidate'], '策略')
 
+    def test_optional_modes_do_not_nominate_a_genre_or_hide_a_separate_claim(self):
+        for phrase in ('An optional top-down shooter mode', 'a bonus first-person shooter mode',
+                       'optional mode: third-person shooter', 'a top-down shooter as an optional mode',
+                       'a top-down shooter is only an optional mode',
+                       '可选的俯视射击模式', '可選的側視射擊模式', '可选模式：第一人称射击', '战术射击仅为可选模式'):
+            with self.subTest(phrase=phrase):
+                result = suggest('动作/冒险', phrase, phrase, genres=['Action'])
+                self.assertEqual(result['decision'], 'no_signal')
+                self.assertEqual(result['hits'], [])
+        for short, long, view in (
+                ('A top-down shooter with an optional co-op mode', '俯视射击游戏提供可选的合作模式', '俯视'),
+                ('An optional top-down shooter mode. A tactical shooter.', '可选的俯视射击模式。主打战术射击。', '未知')):
+            with self.subTest(short=short):
+                result = suggest('动作/冒险', short, long, genres=['Action'])
+                self.assertEqual((result['candidate'], result['confidence']), ('射击', 'high'))
+                self.assertEqual(perspective(result['hits']), view)
+
     def test_perspective_uses_explicit_shooter_terms_only(self):
         for expected, examples in {
             '未知': ('', 'FPS', 'TPS', 'tactical shooter', '第一人称镜头', 'top-down camera', 'isometric RPG',

@@ -2,13 +2,15 @@
 import copy
 import io
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from steam_library_toolkit.classification.pipeline import classify_run
-from steam_library_toolkit.classification.review_queue import review_queue
+from steam_library_toolkit.cli.reclassify import reclassify
+from steam_library_toolkit.cli.review_classification import build_review
 from steam_library_toolkit.sources.descriptions import parse_descriptions, record_descriptions
-from steam_library_toolkit.web.view_model import normalized_games
+from steam_library_toolkit.storage.runs import publish_run
 from support import run_bundle
 from tools.evaluate_description_preview import evaluate, main
 
@@ -111,36 +113,76 @@ class EvaluationTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 evaluate(old, changed, self.a[:2], self.b[:2], self.sample[:2])
 
-    def _with_inference(self):
+    def _with_inference(self, *, verified_genres=True):
         rows, audit = run_bundle('candidate', self.sample)
         metadata = audit['metadata'] = {'effective_fields': {}}
         for row in rows:
             i = row['appid']
-            row['genres'] = ['RPG', 'Strategy']
+            row['genres'] = ['Action'] if i == 6 else ['RPG', 'Strategy']
             entry = dict(source='store_cache', fetched_at=1000, read_at=1100, identity_state='matched',
                          requested_appid=i, returned_appid=i, state='success')
             # AppID 2 has a high-confidence preview but no verified genre evidence.
-            if i != 2:
+            if verified_genres and i != 2:
                 metadata['effective_fields'][str(i)] = {'genres': dict(entry, state='present')}
-            text = 'Fixture' if i == 4 else '策略游戏'
+            text = {4: 'Fixture', 6: 'top-down shooter'}.get(i, '策略游戏')
             block = parse_descriptions(dict(short_description=text, about_the_game=text))
             record_descriptions(i, {'app_type': 'game', 'descriptions': block}, entry, metadata)
 
-        def export(run):
-            audit['run_id'] = run
-            for row in rows:
-                row['run_id'] = run
-            table, games = classify_run(rows, {}, audit)
-            queue = review_queue(rows, audit, table, normalized_games(games), {}, run, descriptions='full')
-            return dict(queue, kind='classification_review_queue', run_id=run)
-
-        new = export('candidate')
+        with tempfile.TemporaryDirectory() as temp:
+            source, target = Path(temp) / 'candidate.json', Path(temp) / 'inferred.json'
+            publish_run(source, rows, audit, overrides={})
+            reclassify(source, target, use_descriptions=True)
+            new = build_review(source, descriptions='full')[0]
+            actual = build_review(target, descriptions='full')[0]
         old = versioned(new, 'description-v2')
         old['run_id'] = 'baseline'
         for row in old['items'][1:]:
             row['description_preview'].update(decision='no_signal', candidate=None, confidence='none', hits=[])
-        audit['description_policy'] = 'description-v3'
-        return old, new, export('separate')
+        return old, new, actual
+
+    def test_only_opt_in_rebuild_of_candidate_can_report_zero_changes(self):
+        old, new, actual = self._with_inference(verified_genres=False)
+        result = evaluate(old, new, self.a, self.b, self.sample, applied=actual)
+        self.assertEqual(result['candidate']['suggestions'], 5)
+        self.assertEqual(result['applied']['applied'], 0)
+        self.assertEqual(result['applied']['preferred'], result['table']['preferred'])
+        for invalid in (dict(new, run_id='ordinary'), dict(actual, description_policy=None),
+                        dict(actual, description_policy='description-v2'), dict(actual, parent_run_id='baseline'),
+                        dict(actual, operation='metadata_enrichment'), dict(actual, description_inferred=1)):
+            with self.assertRaises(ValueError):
+                evaluate(old, new, self.a, self.b, self.sample, applied=invalid)
+        for before, after in ((dict(old, description_policy='description-v3'), new), (old, actual)):
+            with self.assertRaises(ValueError):
+                evaluate(before, after, self.a, self.b, self.sample)
+        # Reject earlier exports carrying actual inferred classes even without a policy header.
+        old, _, actual = self._with_inference()
+        del actual['description_policy'], actual['description_inferred']
+        with self.assertRaises(ValueError):
+            evaluate(versioned(actual, 'description-v2'), actual, self.a, self.b, self.sample)
+
+    def test_applied_requires_consistent_primary_and_verified_genre_evidence(self):
+        old, new, actual = self._with_inference()
+        for change in (lambda r: r['picker']['evidence']['fields']['primary'].pop('reference'),
+                       lambda r: r['picker']['evidence']['fields']['primary'].update(hits=[]),
+                       lambda r: r.pop('genre_evidence'),
+                       lambda r: r['genre_evidence'].update(returned_appid=999),
+                       lambda r: r['genre_evidence'].update(source='store_api'),
+                       lambda r: r['genre_evidence'].update(fetched_at=2000)):
+            invalid = copy.deepcopy(actual)
+            change(invalid['items'][5])
+            with self.assertRaises(ValueError):
+                evaluate(old, new, self.a[:2], self.b[:2], self.sample[:2], applied=invalid)
+        for key, value in (('matched_genres', ['rpg']), ('matched_genres', []),
+                           ('genre_source', None), ('genre_fetched_at', None)):
+            invalid = copy.deepcopy(actual)
+            row = invalid['items'][5]
+            for proof in (row['table']['primary_evidence'], row['picker']['evidence']['fields']['primary']):
+                if value is None:
+                    del proof[key]
+                else:
+                    proof[key] = value
+            with self.assertRaises(ValueError):
+                evaluate(old, new, self.a, self.b, self.sample, applied=invalid)
 
     def test_applied_scores_actual_classes_with_the_original_denominators(self):
         old, new, actual = self._with_inference()

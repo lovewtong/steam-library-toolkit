@@ -82,6 +82,14 @@ class ClassificationEditor:
             else:
                 rules[appid] = proposed
             token = self.signature("preview", self.revision(audit), pointer, action, appid, previous, proposed)
+            scoped = dict((audit.get("browser_rules") or {}).get("apps", {}))
+            prior_scoped = scoped.get(appid)
+            next_scoped = proposed if action == "edit" else change.get("before_scoped")
+            if next_scoped is None:
+                scoped.pop(appid, None)
+            else:
+                scoped[appid] = next_scoped
+            audit["browser_rules"] = {"steam_id": audit["steam_id"], "apps": scoped}
             if not apply:
                 old_table = next(item for item in before_table if str(item["appid"]) == appid)
                 old_five = next(item for item in before_five if item["appid"] == appid)
@@ -92,16 +100,8 @@ class ClassificationEditor:
                 raise ReviewConflict("请先预览当前校正。")
 
             parent = {"run_id": run_id, "producer": audit.get("producer"), "generated_at": audit.get("generated_at")}
-            scoped = dict((audit.get("browser_rules") or {}).get("apps", {}))
-            prior_scoped = scoped.get(appid)
-            next_scoped = proposed if action == "edit" else change.get("before_scoped")
-            if next_scoped is None:
-                scoped.pop(appid, None)
-            else:
-                scoped[appid] = next_scoped
             audit.update(new_run_metadata(), parent_run=parent, operation="browser_classification_" + action)
             audit.pop("previous_run", None)
-            audit["browser_rules"] = {"steam_id": audit["steam_id"], "apps": scoped}
             audit["browser_correction"] = {"appid": appid, "before": previous, "after": proposed,
                                            "before_scoped": prior_scoped}
             snapshot = data.get("client.snapshot.json")

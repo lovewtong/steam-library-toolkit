@@ -48,8 +48,12 @@ def classify_run(selected, rules, audit):
     from steam_library_toolkit.sources.membership import trusted_current_membership, verified_membership_row
 
     table = classify_library(selected, rules)
-    five = [{**classify_one(row, rules), 'run_id': row['run_id']} for row in selected]
     policy = audit.get('description_policy')
+    # Respect already frozen file corrections. Browser confirmations in an
+    # inference run use the same table-level reset as the original inference.
+    edits = audit.get('browser_rules', {}).get('apps', {}) if policy else {}
+    five = [{**classify_one(row, rules, compare_table_category=str(row['appid']) in edits),
+             'run_id': row['run_id']} for row in selected]
     if policy is None:
         return table, five
     if (policy != RULE_VERSION or not trusted_current_membership(audit)

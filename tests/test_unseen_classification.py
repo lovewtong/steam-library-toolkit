@@ -121,6 +121,32 @@ class UnseenClassificationTests(unittest.TestCase):
                     self.assertEqual({**row, 'run_id': baseline['run_id']}, baseline)
         self.assertEqual(self.before, self.pointer.read_bytes())
 
+    def test_confirming_simulation_does_not_restore_strategy_details(self):
+        picker = PickerLibrary(self.out, edit=True)
+        before = artifact(self.out, 'steam_library_classified.json')[7]
+        self.assertEqual(before['analysis']['primary'], '策略/模拟')
+        self.assertEqual(artifact(self.out)[7]['main_category'], '模拟经营')
+        groups = build_plan(self.out, ACCOUNT)[0]['collections']
+        for action in ('edit', 'undo'):
+            request = {'revision': picker.read()['run']['editor']['revision'], 'action': action, 'appid': '980008'}
+            if action == 'edit':
+                request['rule'] = {'main_category': '模拟经营', 'reason': 'Confirmed primary only'}
+            preview = picker.editor.change(request)
+            self.assertEqual(preview['before'], preview['after'])
+            picker.editor.change({**request, 'preview': preview['preview']}, apply=True)
+            current = artifact(self.out, 'steam_library_classified.json')[7]
+            self.assertEqual(current['analysis'], before['analysis'])
+            fields = current['classification_evidence']['fields']
+            self.assertEqual(fields['primary']['state'], 'reviewed' if action == 'edit' else 'inferred')
+            for key in ('sub', 'vibe', 'intensity'):
+                self.assertEqual(fields[key], before['classification_evidence']['fields'][key])
+            self.assertEqual(build_plan(self.out, ACCOUNT)[0]['collections'], groups)
+        request = {'revision': picker.read()['run']['editor']['revision'], 'action': 'edit', 'appid': '980008',
+                   'rule': {'main_category': '模拟经营', 'sub': '农场', 'reason': 'Verified gameplay'}}
+        preview = picker.editor.change(request)
+        self.assertEqual(preview['after']['sub'], '农场')
+        self.assertEqual(preview['after']['intensity'], '未知')
+
     def test_description_only_cannot_silently_switch_a_frozen_inference(self):
         target = self.out.parent / 'changed.json'
         with patch('steam_library_toolkit.sources.store.get_response', side_effect=AssertionError):
@@ -130,6 +156,66 @@ class UnseenClassificationTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, 'ENRICH_REBUILD_REQUIRED'):
             enrich(self.out, target, cache_dir=self.cache, descriptions_only=True, refresh=True, appids=[980001])
         self.assertEqual(before, manifest_path(target).read_bytes())
+
+    def test_partial_enrichment_keeps_inference_rules_but_normal_runs_use_local_rules(self):
+        target = self.out.parent / 'partial.json'
+        pointer = manifest_path(self.out)
+        before = pointer.read_bytes()
+        with patch('steam_library_toolkit.sources.store.get_response', side_effect=AssertionError), \
+                patch('steam_library_toolkit.classification.overrides.load_overrides', return_value={}) as local:
+            _, metadata = enrich(self.out, target, cache_dir=self.cache, appids=[980003])
+            local.assert_not_called()
+            self.assertEqual(set(metadata['apps']), {'980003'})
+            self.assertEqual(artifact(target, 'classification_overrides.json'),
+                             artifact(self.out, 'classification_overrides.json'))
+            table = artifact(target)
+            self.assertEqual(table[0]['developers'], ['Original studio'])
+            self.assertEqual(table[0]['main_category'], '射击')
+            self.assertEqual(table[-1]['main_category'], 'RPG')
+            self.assertEqual(table[-1]['classification_evidence']['fields']['main_category']['state'], 'reviewed')
+            self.assertEqual(pointer.read_bytes(), before)
+            normal = self.out.parent / 'normal.json'
+            enrich(self.enriched, normal, cache_dir=self.cache, appids=[980003])
+            local.assert_called_once_with()
+            self.assertEqual(artifact(normal, 'classification_overrides.json')['apps'], {})
+
+    def test_inference_enrichment_requires_manifest_bound_rules_before_fetch(self):
+        target = self.out.parent / 'missing-rules.json'
+        pointer = manifest_path(self.out)
+        manifest = json.loads(pointer.read_bytes())
+        del manifest['files']['classification_overrides.json']
+        pointer.write_text(json.dumps(manifest), encoding='utf-8')
+        with patch('steam_library_toolkit.cli.enrich.cached_store_details') as fetch, \
+                self.assertRaisesRegex(ValueError, 'ENRICH_SOURCE_INVALID'):
+            enrich(self.out, target, cache_dir=self.cache, appids=[980003])
+        fetch.assert_not_called()
+        self.assertFalse(manifest_path(target).exists())
+
+    def test_inference_enrichment_merges_target_edits_and_source_undo(self):
+        target = self.out.parent / 'merged.json'
+
+        def change(path, appid, rule=None):
+            picker = PickerLibrary(path, edit=True)
+            request = {'revision': picker.read()['run']['editor']['revision'], 'appid': appid,
+                       'action': 'edit' if rule else 'undo', 'rule': rule}
+            preview = picker.editor.change(request)['preview']
+            picker.editor.change({**request, 'preview': preview}, apply=True)
+
+        original = artifact(self.out, 'classification_overrides.json')['apps']
+        source_edit = {'main_category': '策略', 'reason': 'Source review'}
+        target_edit = {'main_category': '其他', 'reason': 'Target review'}
+        with patch('steam_library_toolkit.sources.store.get_response', side_effect=AssertionError), \
+                patch('steam_library_toolkit.classification.overrides.load_overrides', side_effect=AssertionError):
+            change(self.out, '980001', source_edit)
+            enrich(self.out, target, cache_dir=self.cache, appids=[980003])
+            self.assertEqual(artifact(target, 'classification_overrides.json')['apps']['980001'], source_edit)
+            change(target, '980002', target_edit)
+            change(self.out, '980001')
+            enrich(self.out, target, cache_dir=self.cache, appids=[980003])
+            self.assertEqual(artifact(target, 'classification_overrides.json')['apps'],
+                             {**original, '980002': target_edit})
+            self.assertEqual(artifact(target)[0]['main_category'], '射击')
+            self.assertEqual(artifact(target)[1]['main_category'], '其他')
 
     def test_no_prediction_with_missing_or_uncertain_evidence(self):
         from copy import deepcopy

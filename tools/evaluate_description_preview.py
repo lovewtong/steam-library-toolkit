@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object
+from steam_library_toolkit.classification.rules import GENRE_RULES
+from steam_library_toolkit.sources.descriptions import matched
 
 
 VERSION_PAIRS = (('description-v1', 'description-v2'), ('description-v2', 'description-v3'))
@@ -82,12 +84,24 @@ def _check_inference(original, row):
            and target == suggestion['candidate'] and row['description_preview']['decision'] == 'unchanged')
     _check(row['picker']['analysis']['primary'] == row['table']['mapped_primary'] == MAIN_TO_PRIMARY[target])
     evidence = row['table']['primary_evidence']
-    for proof in (evidence, row['picker']['evidence']['fields']['primary']):
-        _check(proof['source'] == 'description_rules' and proof['state'] == 'inferred')
+    _check(evidence == row['picker']['evidence']['fields']['primary'])
+    _check(evidence['source'] == 'description_rules' and evidence['state'] == 'inferred')
     _check(evidence['previous_category'] == original['table']['main_category'])
     _check(evidence['description_source'] == suggestion['source'])
-    for key in ('rule_version', 'reference', 'confidence', 'hits', 'support', 'fetched_at'):
+    for key in ('rule_version', 'reference', 'confidence', 'hits', 'support', 'fetched_at', 'perspective'):
         _check(evidence[key] == suggestion[key])
+    genre = row.get('genre_evidence')
+    _check(isinstance(genre, dict) and genre.get('state') == 'present' and matched(row['appid'], genre))
+    _check(evidence.get('genre_source') == genre['source']
+           and evidence.get('genre_fetched_at') == genre['fetched_at'])
+    aliases = {g.casefold() for category, names in GENRE_RULES if category == target for g in names}
+    _check({'genre', 'action_genre'}.intersection(suggestion['support']))
+    if 'action_genre' in suggestion['support']:
+        _check(target == '射击' and evidence['previous_category'] == '动作/冒险')
+        aliases.update(('action', '动作'))
+    _check(isinstance(row['genres'], list) and all(isinstance(g, str) for g in row['genres']))
+    corroboration = sorted(aliases.intersection(g.strip().casefold() for g in row['genres']))
+    _check(corroboration and evidence.get('matched_genres') == corroboration)
 
 
 def _applied_predictions(baseline, candidate, new, applied):
@@ -97,8 +111,13 @@ def _applied_predictions(baseline, candidate, new, applied):
     _check(applied['kind'] == 'classification_review_queue')
     info = applied['description_preview']
     _check(info['scope'] == 'full' and info['rule_version'] == version and info['advisory_only'] is True)
-    run = applied['run_id']
-    _check(isinstance(run, str) and run and run not in (baseline['run_id'], candidate['run_id']))
+    runs = [report.get('run_id') for report in (baseline, candidate, applied)]
+    _check(all(isinstance(run, str) and run for run in runs) and len(set(runs)) == 3)
+    # All previews are advisory, even on a rebuilt library. Only the saved
+    # policy and lineage distinguish a genuine zero-change run from a copy.
+    _check('description_policy' in candidate and applied.get('description_policy') == version)
+    _check(applied.get('operation') == 'classification_rebuild'
+           and applied.get('parent_run_id') == candidate['run_id'])
     for key in ('schema_version', 'scope', 'membership', 'membership_sources', 'membership_observed_at'):
         _check(applied.get(key) == candidate.get(key))
     actual = _index(applied['items'])
@@ -120,6 +139,8 @@ def _applied_predictions(baseline, candidate, new, applied):
                    and replay['confidence'] == suggestion['confidence'])
         else:
             _check_inference(original, row)
+    _check(type(applied.get('description_inferred')) is int and applied['description_inferred'] ==
+           sum(predictions[i] != new[i]['table']['main_category'] for i in new))
     return predictions
 
 
@@ -145,10 +166,14 @@ def evaluate(baseline, candidate, first, second, sample, *, applied=None):
     _check(versions in VERSION_PAIRS)
     for report in (baseline, candidate):
         _check(report['kind'] == 'classification_review_queue')
+        _check(report.get('description_policy') is None and report.get('description_inferred') is None)
         info = report['description_preview']
         _check(info['scope'] == scope and info['advisory_only'] is True)
     for i in old:
         # Apart from the preview, both exports must describe the same frozen queue.
+        _check(old[i]['table'].get('primary_evidence', {}).get('source') != 'description_rules')
+        _check(old[i].get('picker', {}).get('evidence', {}).get('fields', {}).get('primary', {}).get('source')
+               != 'description_rules')
         _check({k: v for k, v in old[i].items() if k != 'description_preview'} ==
                {k: v for k, v in new[i].items() if k != 'description_preview'})
         _prediction(old[i])
@@ -204,7 +229,7 @@ def main(argv=None):
     for arg in ('baseline', 'candidate', 'first', 'second', 'sample'):
         parser.add_argument('--' + arg, required=True, type=Path)
     parser.add_argument('--applied', type=Path,
-                        help='Optional full v3 review export from a separate run with inference enabled')
+                        help='Full v3 review export from reclassify --use-descriptions on the candidate run')
     args = parser.parse_args(argv)
     try:
         _check(not args.first.samefile(args.second))
