@@ -30,12 +30,13 @@ def _check(condition):
         raise ValueError('Invalid public fusion fixture')
 
 
-def draw(windows, excluded, *, starts=WINDOWS, seed='slt-p3-8.4-v1:', limit=64):
+def draw(windows, excluded, *, starts=WINDOWS, seed='slt-p3-8.4-v1:', limit=64, per_window=8):
     """Select on search snapshots alone. Reserve each window's general sample first."""
     def rank(appid):
         return hashlib.sha256(f'{seed}{appid}'.encode()).digest()
 
     _check(isinstance(windows, dict) and set(windows) == set(map(str, starts)))
+    _check(type(per_window) is int and per_window > 0 and type(limit) is int and limit > 0)
     seen = set(excluded)
     general, mixed = [], []
     for start in starts:
@@ -50,9 +51,9 @@ def draw(windows, excluded, *, starts=WINDOWS, seed='slt-p3-8.4-v1:', limit=64):
             if aid not in seen:
                 _check(candidates.setdefault(aid, tags) == tags)
         ordered = sorted(candidates, key=rank)
-        _check(len(ordered) >= 8)
-        general.extend(('general', start, aid) for aid in ordered[:8])
-        for aid in ordered[8:]:
+        _check(len(ordered) >= per_window)
+        general.extend(('general', start, aid) for aid in ordered[:per_window])
+        for aid in ordered[per_window:]:
             if len({tag_preview.GAMEPLAY[t][1] for t in candidates[aid] if t in tag_preview.GAMEPLAY}) >= 2:
                 mixed.append(('mixed', start, aid))
         seen.update(candidates)
