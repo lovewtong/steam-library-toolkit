@@ -125,6 +125,15 @@ class PickerSuggestionsTests(unittest.TestCase):
         self.rewrite('classified.json', json.dumps(table).encode())
         self.reject_both()
 
+    def test_no_descriptions_does_not_bypass_review_input_checks(self):
+        publish_run(self.target, *run_bundle('no-descriptions', range(1, 7)))
+        table = json.loads(resolve_artifact(self.target, 'classified.json').read_bytes())
+        table[0]['run_id'] = 'another'
+        self.rewrite('classified.json', json.dumps(table).encode())
+        self.reject_both()
+        with self.assertRaisesRegex(ValueError, 'REVIEW_RUN_MISMATCH'):
+            PickerLibrary(self.target).read()
+
     def test_reject_status_mismatch(self):
         self.update_pointer(library_status='suspicious_change')
         self.reject_both()
