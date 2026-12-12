@@ -7,7 +7,7 @@ from steam_library_toolkit.classification.descriptions import RULE_VERSION, deci
 
 class DescriptionRuleTests(unittest.TestCase):
     def test_bilingual_phrases_target_table_categories(self):
-        self.assertEqual(RULE_VERSION, 'description-v1')
+        self.assertEqual(RULE_VERSION, 'description-v2')
         phrases = {
             '射击': ('first person shooter', 'third-person tactical shooter', 'co-op shooter',
                    'FPS', '一款FPS游戏', 'TPS', '第一人称射击', '战术射击'),
@@ -33,6 +33,7 @@ class DescriptionRuleTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertEqual(suggest('其他', phrase), {
                     'decision': 'suggest', 'candidate': '策略', 'confidence': 'medium',
+                    'support': ['short_description'],
                     'hits': [{'field': 'short_description', 'category': '策略', 'term': phrase.lower()}],
                 })
 
@@ -49,7 +50,9 @@ class DescriptionRuleTests(unittest.TestCase):
         for phrase in ('60 FPS', '120fps', '144+ FPS', '60帧 FPS', '稳定在60 帧/秒（FPS）',
                        '帧率 (FPS)', 'FPS（每秒帧数）', '提升 FPS', 'FPS 提升', 'FPS上限',
                        'FPS：120', 'FPS up to 60', 'FPS boost', 'show FPS', 'high FPS',
-                       'uncapped FPS', 'frames per second (FPS)', 'FPS counter'):
+                       'uncapped FPS', 'frames per second (FPS)', 'FPS counter', 'FPS unlocker',
+                       'adjustable FPS', 'variable FPS', 'FPS可调', 'FPS解锁', 'FPS monitor',
+                       '支持FPS counter显示', 'FPS settings菜单', '支持adjustable FPS'):
             with self.subTest(phrase=phrase):
                 self.assertEqual(extract_hits(phrase), [])
                 self.assertEqual(suggest('动作/冒险', '塔防游戏', phrase)['candidate'], '策略')
@@ -65,7 +68,63 @@ class DescriptionRuleTests(unittest.TestCase):
         ])
         self.assertEqual(suggest('其他', short, about), decide('其他', json.loads(json.dumps(hits))))
         self.assertEqual(decide('其他', hits)['confidence'], 'medium')
-        self.assertEqual(suggest('其他', 'Find your path.', about)['confidence'], 'low')
+        self.assertEqual(suggest('其他', 'Find your path.', about)['decision'], 'guarded')
+        self.assertEqual(suggest('其他', 'Find your path.', about, genres=['Casual'])['confidence'], 'low')
+
+    def test_local_exclusions_do_not_erase_later_genres(self):
+        for text in ('Not a puzzle game', 'no tactical shooter', 'non-FPS', 'isn’t a visual novel',
+                     'without tower defense', '这并不是一款解谜游戏', '並非視覺小說', '不含卡牌对战',
+                     'not a tactical shooter or a puzzle game',
+                     '英雄射击元素', 'a tactical shooter minigame', 'city building elements',
+                     '融入战术射击游戏元素', '带有即时战略游戏的元素', 'visual novel game elements'):
+            with self.subTest(text=text):
+                self.assertEqual(extract_hits(text), [])
+        for text in ('Not a puzzle game but a tactical shooter', '不是解谜游戏，而是战术射击',
+                     'FPS unlocker. A tactical shooter', 'not just a tactical shooter',
+                     '没有解谜游戏，但有第一人称射击', 'visual novel elements. A hero shooter.'):
+            with self.subTest(text=text):
+                self.assertEqual(suggest('动作/冒险', text)['candidate'], '射击')
+
+    def test_action_terms_and_traditional_variants(self):
+        for text in ('Action‑Adventure', 'soulslike', '探索生存', '横版动作', '動作冒險'):
+            self.assertEqual(suggest('RPG', text)['candidate'], '动作/冒险')
+        for text in ('解謎遊戲', '拼圖游戲', 'match three', 'jigsaw puzzle'):
+            self.assertEqual(suggest('其他', text)['candidate'], '休闲/益智')
+        self.assertEqual(suggest('RPG', '横板动作角色扮演游戏')['decision'], 'conflict')
+
+    def test_corroboration_cannot_nominate_or_outvote_a_conflict(self):
+        context = dict(name='A Puzzle Game', genres=['Casual'], tags=['回合制'])
+        self.assertEqual(suggest('RPG', '', '', **context)['decision'], 'no_signal')
+        self.assertEqual(suggest('RPG', 'puzzle game', 'visual novel', **context)['decision'], 'conflict')
+        self.assertEqual(suggest('RPG', 'puzzle game', '逻辑谜题', reviewed=True, **context)['decision'], 'reviewed')
+        result = suggest('RPG', 'puzzle game', '逻辑谜题', **context)
+        self.assertEqual(result['confidence'], 'high')
+        self.assertEqual(result['support'], ['short_description', 'about_the_game', 'genre', 'title'])
+        self.assertEqual(suggest('RPG', 'puzzle game', '逻辑谜题')['confidence'], 'medium')
+        self.assertEqual(suggest('RPG', '', 'visual novel', genres=['Indie'])['decision'], 'guarded')
+        tagged = suggest('RPG', '', 'tower defense', tags=['回合制'])
+        self.assertEqual(tagged['confidence'], 'low')
+        self.assertEqual(tagged['support'], ['about_the_game', 'tag:回合制'])
+        for malformed in ({'tags': {'卡牌': False}}, {'genres': {'Strategy': False}},
+                          {'genres': ['Strategy', None]}, {'name': ['tower defense']}):
+            self.assertEqual(suggest('RPG', '', 'tower defense', **malformed)['decision'], 'guarded')
+        self.assertEqual(suggest('RPG', '', 'RTS', tags=['即时战略'])['decision'], 'guarded')
+        self.assertEqual(suggest('RPG', 'RTS', 'RTS', genres=['Strategy'])['confidence'], 'medium')
+        self.assertEqual(suggest('RPG', '', 'tower defense', tags=['Steam Trading Cards'])['decision'], 'guarded')
+
+    def test_cross_genre_shooter_must_have_action_and_explicit_short_phrase(self):
+        for text, long, genres in [('FPS', '', ['动作']), ('', 'hero shooter', ['Action']),
+                                   ('合作射击', '', ['Action RPG'])]:
+            self.assertEqual(suggest('RPG', text, long, genres=genres)['decision'], 'guarded')
+        result = suggest('策略', '第一人称射击', genres=['策略', '动作'])
+        self.assertEqual(result['candidate'], '射击')
+        self.assertEqual(result['support'], ['short_description', 'action_genre'])
+
+    def test_explicit_phrases_take_precedence_over_weak_terms_in_either_order(self):
+        for text in ('FPS: a tactical shooter', 'tactical shooter (FPS)'):
+            self.assertEqual(suggest('RPG', text, genres=['Action'])['candidate'], '射击')
+        for text in ('RTS: real-time strategy', 'real-time strategy (RTS)'):
+            self.assertEqual(suggest('RPG', '', text, genres=['Strategy'])['candidate'], '策略')
 
     def test_non_suggestions_have_no_target_or_confidence(self):
         for expected, main, short, about, reviewed in (

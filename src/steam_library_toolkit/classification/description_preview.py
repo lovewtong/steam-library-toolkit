@@ -1,7 +1,7 @@
 """Replay versioned description hits from a verified generation, with no cache or HTTP."""
 from collections import Counter
 
-from steam_library_toolkit.classification.descriptions import RULE_VERSION, decide, extract_hits
+from steam_library_toolkit.classification.descriptions import MAX_HITS_PER_FIELD, RULE_VERSION, decide, extract_hits
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY
 from steam_library_toolkit.sources.descriptions import LANGUAGE, LIMITS, matched
 
@@ -17,7 +17,7 @@ def _valid_fields_and_hits(fields, hits):
                 return False
         elif set(field) != {'state'}:
             return False
-    if not isinstance(hits, list) or len(hits) > 14:
+    if not isinstance(hits, list) or len(hits) > len(LIMITS) * MAX_HITS_PER_FIELD:
         return False
     seen = set()
     for hit in hits:
@@ -35,14 +35,15 @@ def _valid_fields_and_hits(fields, hits):
     return True
 
 
-def record_issue(appid, record):
+def record_issue(appid, record, *, allow_previous=False):
     """Use the same evidence checks for offline previews and repeated enrichment."""
     if record is None:
         return 'unavailable'
     if (not isinstance(record, dict) or not matched(appid, record)
             or record.get('requested_language') != LANGUAGE or type(record.get('historical')) is not bool):
         return 'invalid'
-    if record.get('rule_version') != RULE_VERSION:
+    if (record.get('rule_version') != RULE_VERSION
+            and not (allow_previous and record.get('rule_version') == 'description-v1')):
         return 'version_mismatch'
     if set(record) != {'source', 'requested_appid', 'returned_appid', 'identity_state',
                        'fetched_at', 'read_at', 'requested_language', 'rule_version',
@@ -53,7 +54,7 @@ def record_issue(appid, record):
     return None
 
 
-def preview(item, record, scope):
+def preview(item, record, scope, *, tags=()):
     unavailable = {'decision': 'unavailable', 'candidate': None, 'confidence': 'none', 'hits': []}
     issue = record_issue(item['appid'], record)
     if issue:
@@ -71,24 +72,28 @@ def preview(item, record, scope):
                 or item['table']['primary_evidence'].get('state') == 'reviewed'
                 or item['picker']['evidence']['fields'].get('primary', {}).get('state') == 'reviewed')
     result = decide(item['table']['main_category'], [h for h in hits if h['field'] in selected],
-                    reviewed=reviewed)
+                    reviewed=reviewed, name=item['name'], genres=item['genres'], tags=tags)
     if result['candidate']:
         result['picker_primary'] = MAIN_TO_PRIMARY[result['candidate']]
     return {**result, **evidence}
 
 
-def attach_previews(report, metadata, scope):
+def attach_previews(report, metadata, scope, *, tables):
     if scope not in ('short', 'full'):
         raise ValueError('REVIEW_DESCRIPTION_SCOPE_INVALID')
     records = metadata.get('description_evidence', {}) if isinstance(metadata, dict) else {}
     if not isinstance(records, dict):
         raise ValueError('REVIEW_DESCRIPTION_INVALID')
     counts = Counter()
+    levels = Counter()
     for item in report['items']:
-        result = preview(item, records.get(str(item['appid'])), scope)
+        tags = tables[item['appid']].get('tags', [])
+        result = preview(item, records.get(str(item['appid'])), scope, tags=tags)
         item['description_preview'] = result
         counts[result['decision']] += 1
+        if result['candidate']:
+            levels[result['confidence']] += 1
     report['description_preview'] = {
         'rule_version': RULE_VERSION, 'scope': scope, 'decisions': dict(counts),
-        'advisory_only': True,
+        'advisory_only': True, 'suggestion_confidence': dict(levels),
     }

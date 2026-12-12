@@ -130,6 +130,10 @@ The first command contacts the public store for games missing usable cache entri
 
 The second command reads only the saved run. It shows suggested changes in the terminal and exports the full review queue to a new file. Use `--descriptions short` to ignore the long description. Multiple candidate categories, stale observations and reviewed primary categories do not trigger suggestions. Confidence labels describe the evidence source, not calibrated probabilities. No suggestions are applied. Keep your cache and reports private.
 
+Each suggestion lists the fields that support it. High confidence requires a matching summary and long description, an explicit gameplay phrase and a matching genre or title. Low confidence means the long description needs corroboration. Titles, genres and tags alone cannot generate a suggestion.
+
+If the command reports an older evidence version, use that run as the input to the first command and choose a fresh output path. Then review the new run. Valid cached descriptions can be reused. The phrases saved in an old audit lack the context needed to evaluate the new rules.
+
 ## Files and backups
 
 For `-o outputs/library.json`:
