@@ -177,6 +177,8 @@ Run `python tools/benchmark_fusion.py --summary` to compare v1, v2 and descripti
 
 Run `python tools/benchmark_calibration.py --summary` to reproduce the [offline calibration experiment](docs/validation/CLASSIFICATION_P3_8_5_20261212.md). Replace `--summary` with `--explain 383270` to inspect tag positions, description hits, score contributions and decisions at each threshold. The experiment uses only frozen public examples. It never opens your library or changes the classifier.
 
+Run `python tools/benchmark_core.py --summary` for the [primary gameplay comparison](docs/validation/CLASSIFICATION_P3_8_6_20261212.md). Use `--explain 600990` to inspect which tags, description hits and player actions support a suggestion. Omit the arguments for individual misses. A match to a secondary activity still counts as an incorrect primary label.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

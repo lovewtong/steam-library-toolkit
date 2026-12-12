@@ -23,6 +23,7 @@ Useful references / 常用文档：
 - [Independent tag comparison / 96 款公开游戏的标签位置对照](validation/CLASSIFICATION_P3_8_3_20261212.md)
 - [Evidence fusion / 混合玩法的冲突处理与 124 款新样本](validation/CLASSIFICATION_P3_8_4_20261212.md)
 - [Calibration experiment / 分类证据权重、置信度和 160 款独立抽样](validation/CLASSIFICATION_P3_8_5_20261212.md)
+- [Core gameplay / 主次玩法、动作线索和 176 款新样本](validation/CLASSIFICATION_P3_8_6_20261212.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)

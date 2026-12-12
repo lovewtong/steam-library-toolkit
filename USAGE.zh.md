@@ -175,6 +175,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 要复现[证据权重与置信度实验](docs/validation/CLASSIFICATION_P3_8_5_20261212.md)，运行 `python tools/benchmark_calibration.py --summary`。把 `--summary` 换成 `--explain 383270` 可以逐项查看公开示例的标签位置、描述词、各项得分和不同门槛下的分类。实验只用仓库中的固定样本，不读取个人库，也不参与实际分类。
 
+运行 `python tools/benchmark_core.py --summary` 查看[主要玩法与附属玩法的独立评测](docs/validation/CLASSIFICATION_P3_8_6_20261212.md)。用 `--explain 600990` 查看一款游戏的描述、标签位置、动作线索和保留或放弃建议的条件。省略参数可查看错误案例。猜中附属玩法仍算主类错误。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
