@@ -131,6 +131,41 @@ class TagIntegrationTests(unittest.TestCase):
         self.assertEqual(manifest_path(self.library).read_bytes(), before)
         self.assertEqual(PickerLibrary(self.library).read(), plain)
 
+    def test_editor_protects_cache_even_when_library_pointer_has_the_same_stem(self):
+        cache_path = self.library.with_suffix('.vdf')
+        content = cache(entry(payload([(0, 1663)], inner=990001), outer=990001, stamp=int(time.time())))
+        cache_path.write_bytes(content)
+        pointer = manifest_path(self.library)
+        before = pointer.read_bytes()
+        # A valid sibling pointer could make the cache itself look like a library.
+        self.assertTrue(PickerLibrary(cache_path, appinfo=cache_path).read()['run']['tag_preview'])
+        with self.assertRaisesRegex(ValueError, 'INPUT_OUTPUT_CONFLICT'):
+            PickerLibrary(cache_path, appinfo=cache_path, edit=True)
+        for suffix in ('.json', '.audit.json', '.current.json', '.collect.lock', '.candidates.collect.lock'):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, 'INPUT_OUTPUT_CONFLICT'):
+                PickerLibrary(pointer, edit=True, appinfo=self.library.with_suffix(suffix))
+        argv = ['picker', '--serve', '--edit-classification', '--input', str(pointer),
+                '--also-input', str(cache_path), '--appinfo', str(cache_path)]
+        with patch('sys.argv', argv), patch('steam_library_toolkit.web.server.create_server') as server, \
+                redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+            picker.main()
+        server.assert_not_called()
+        self.assertIn('--appinfo', error.getvalue())
+        self.assertEqual(cache_path.read_bytes(), content)
+        self.assertEqual(pointer.read_bytes(), before)
+
+    def test_editor_rechecks_file_identity_before_acquiring_locks(self):
+        editor = PickerLibrary(self.library, appinfo=self.path, edit=True).editor
+        self.path.hardlink_to(self.library)
+        with self.assertRaisesRegex(ValueError, 'INPUT_OUTPUT_CONFLICT'):
+            editor.change({})
+        self.assertFalse(self.library.with_suffix('.collect.lock').exists())
+
+    def test_missing_cache_cannot_become_an_export_directory(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            review_classification.main(self.argv + ['-o', str(self.path / 'report.json')])
+        self.assertFalse(self.path.exists())
+
     def test_unavailable_input_is_visible_and_does_not_write(self):
         with redirect_stdout(io.StringIO()) as out:
             review_classification.main(self.argv)

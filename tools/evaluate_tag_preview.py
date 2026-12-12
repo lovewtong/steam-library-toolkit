@@ -11,6 +11,7 @@ if not __package__:
 
 from steam_library_toolkit.classification.description_preview import preview as description_preview
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object
+from steam_library_toolkit.classification.review_queue import REASONS, review_priority
 from steam_library_toolkit.classification.tag_preview import validate_tag_report
 
 if __package__:
@@ -25,14 +26,20 @@ def _check_baseline(row, version):
     saved = row['description_preview']
     record = _evidence(row, version)
     if record is not None:
-        # Reconstruct the matched observation from the checked reference. Only
-        # secondary table tags recorded as support belong in the baseline.
+        # Reconstruct the matched observation from the checked reference.
         record.update(requested_appid=row['appid'], returned_appid=row['appid'],
                       historical=saved['decision'] == 'historical',
                       **{k: saved[k] for k in ('read_at', 'identity_state', 'rule_version', 'hits')})
-    tags = [s[4:] for s in saved.get('support', ()) if s.startswith('tag:')]
+    tags = row['table']['tags']
+    _check(isinstance(tags, list) and all(isinstance(t, str) and t.strip() for t in tags)
+           and len(tags) == len(set(tags)))
     _check(description_preview(row, record, 'full', tags=tags) == saved)
     preview_prediction(row['table']['main_category'], saved)
+
+
+def _check_counts(counts):
+    # JSON booleans and floats can compare equal to integer counts in Python.
+    _check(isinstance(counts, dict) and all(type(n) is int and n > 0 for n in counts.values()))
 
 
 def _queue(review):
@@ -45,18 +52,33 @@ def _queue(review):
     info = review['description_preview']
     _check(info['rule_version'] == 'description-v3' and info['scope'] == 'full' and info['advisory_only'] is True)
     rows = _index(review['items'])
-    _check(review['summary']['queued'] == len(rows))
-    decisions, levels = Counter(), Counter()
+    summary = review['summary']
+    _check(all(type(summary[k]) is int and summary[k] >= 0 for k in ('games', 'queued', 'not_queued')))
+    _check(summary['queued'] == len(rows) and summary['games'] == len(rows) + summary['not_queued'])
+    _check(review['reason_labels'] == REASONS)
+    tags = review['tag_preview']
+    _check(tags['advisory_only'] is True and type(tags['scope']) is int)
+    for counts in (summary['reason_counts'], info['decisions'], info['suggestion_confidence'],
+                   tags['states'], tags['decisions']):
+        _check_counts(counts)
+    reasons, decisions, levels = Counter(), Counter(), Counter()
     for row in rows.values():
         table = row['table']
+        primary = row['picker']['evidence']['fields'].get('primary', {})
         _check(table['primary_evidence'].get('source') != 'description_rules')
-        _check(row['picker']['evidence']['fields'].get('primary', {}).get('source') != 'description_rules')
+        _check(primary.get('source') != 'description_rules')
         _check(table['mapped_primary'] == MAIN_TO_PRIMARY[table['main_category']])
+        priority, expected = review_priority(table['main_category'], table['primary_evidence'],
+                                             row['picker']['analysis']['primary'], primary)
+        _check(expected and row['reasons'] == expected and type(row['priority']) is int
+               and row['priority'] == priority)
+        reasons.update(expected)
         _check_baseline(row, info['rule_version'])
         preview = row['description_preview']
         decisions[preview['decision']] += 1
         if preview['decision'] == 'suggest':
             levels[preview['confidence']] += 1
+    _check(summary['reason_counts'] == dict(reasons))
     _check(info['decisions'] == dict(decisions) and info['suggestion_confidence'] == dict(levels))
     validate_tag_report(review)
     return rows
@@ -97,7 +119,7 @@ def main(argv=None):
                   for k, v in vars(args).items()}
         result = evaluate(**inputs)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError):
-        parser.error('Check the full tag review, sample AppIDs and independent reviewer labels')
+        parser.error('Check the sample AppIDs and independent reviewer labels. Re-export the full review with --appinfo.')
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
 
 

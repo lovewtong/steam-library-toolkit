@@ -111,8 +111,9 @@ def main(argv=None):
         report, pointer, before, directory = build_review(args.input, descriptions=args.descriptions,
                                                          appinfo=args.appinfo)
         if args.output:
-            if args.appinfo and args.output.resolve() == args.appinfo.resolve():
-                raise ValueError('REVIEW_OUTPUT_CONFLICT')
+            if args.appinfo:
+                from steam_library_toolkit.storage.output_paths import protect_input_file
+                protect_input_file(args.appinfo, [args.output])
             export_review(args.output, report, pointer, before, directory)
     except (OSError, ValueError, KeyError, TypeError):
         parser.exit(1, '复核清单失败：请检查完整运行、成员证据和全新的输出路径。\n')

@@ -91,7 +91,7 @@ class PickerLibrary:
         self.legacy = source is None
         self.allow_candidates = allow_candidates
         self.appinfo = appinfo
-        self.editor = ClassificationEditor(self.source) if edit else None
+        self.editor = ClassificationEditor(self.source, appinfo=appinfo) if edit else None
 
     def read(self):
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)

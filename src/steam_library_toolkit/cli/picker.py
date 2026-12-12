@@ -179,6 +179,10 @@ def main():
                 server.serve_forever()
         except KeyboardInterrupt:
             pass
+        except ValueError as exc:
+            if str(exc) == 'INPUT_OUTPUT_CONFLICT':
+                parser.error("--appinfo 不能与可编辑库、运行指针、审计副本或锁文件重合")
+            raise
         except OSError:
             parser.exit(1, "网页服务启动失败：端口可能被占用，请使用 --port 指定其他端口。\n")
         return

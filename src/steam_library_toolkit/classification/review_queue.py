@@ -24,6 +24,29 @@ def primary_evidence(game, field):
     return result if isinstance(result, dict) else {}
 
 
+def review_priority(main_category, table_evidence, picker_primary, five_evidence):
+    """Derive queue membership, priority and reasons from the two saved classifications."""
+    reasons = []
+    if picker_primary != MAIN_TO_PRIMARY[main_category]:
+        reasons.append('primary_disagreement')
+    if ((picker_primary == '其他' and five_evidence.get('state') != 'reviewed')
+            or (main_category == '其他' and table_evidence.get('state') != 'reviewed')
+            or any(e.get('state') == 'unknown' for e in (five_evidence, table_evidence))):
+        reasons.append('primary_unknown')
+    if any(e.get('state') not in ('reviewed', 'inferred', 'unknown') or not e.get('source')
+           for e in (five_evidence, table_evidence)):
+        reasons.append('evidence_missing')
+    if five_evidence.get('source') == 'known_name':
+        reasons.append('name_heuristic')
+    if any(e.get('state') != 'reviewed' for e in (five_evidence, table_evidence)):
+        reasons.append('primary_unreviewed')
+    if not reasons:
+        return None, reasons
+    urgent = any(r in reasons for r in ('primary_disagreement', 'primary_unknown', 'evidence_missing'))
+    priority = 1 if urgent else 2 if 'name_heuristic' in reasons else 3
+    return priority, reasons
+
+
 def validate_review_inputs(rows, audit, table, games, rules, run):
     """Check the review artifacts even when the run predates description evidence."""
     if (not audit.get('steam_id') or not trusted_current_membership(audit)
@@ -55,24 +78,10 @@ def review_queue(rows, audit, table, games, rules, run, *, descriptions=None, ap
         table_primary = MAIN_TO_PRIMARY[tab['main_category']]
         five_evidence = primary_evidence(game, 'primary')
         table_evidence = primary_evidence(tab, 'main_category')
-        reasons = []
-        if game['analysis']['primary'] != table_primary:
-            reasons.append('primary_disagreement')
-        if ((game['analysis']['primary'] == '其他' and five_evidence.get('state') != 'reviewed')
-                or (tab['main_category'] == '其他' and table_evidence.get('state') != 'reviewed')
-                or any(e.get('state') == 'unknown' for e in (five_evidence, table_evidence))):
-            reasons.append('primary_unknown')
-        if any(e.get('state') not in ('reviewed', 'inferred', 'unknown') or not e.get('source')
-               for e in (five_evidence, table_evidence)):
-            reasons.append('evidence_missing')
-        if five_evidence.get('source') == 'known_name':
-            reasons.append('name_heuristic')
-        if any(e.get('state') != 'reviewed' for e in (five_evidence, table_evidence)):
-            reasons.append('primary_unreviewed')
+        priority, reasons = review_priority(tab['main_category'], table_evidence,
+                                            game['analysis']['primary'], five_evidence)
         if not reasons:
             continue
-        urgent = any(r in reasons for r in ('primary_disagreement', 'primary_unknown', 'evidence_missing'))
-        priority = 1 if urgent else 2 if 'name_heuristic' in reasons else 3
         items.append({'appid': aid, 'name': row['name'], 'priority': priority, 'reasons': reasons,
                       'genres': deepcopy(row.get('genres', [])),
                       'table': {'main_category': tab['main_category'], 'mapped_primary': table_primary,
@@ -92,5 +101,9 @@ def review_queue(rows, audit, table, games, rules, run, *, descriptions=None, ap
         attach_previews(report, audit.get('metadata'), descriptions, tables=tables)
     if appinfo is not None:
         from steam_library_toolkit.classification.tag_preview import attach_appinfo
+        # Offline replay needs the description rule's original input, separate
+        # from the support it selected and from Steam's numeric tag observations.
+        for item in items:
+            item['table']['tags'] = deepcopy(tables[item['appid']].get('tags', []))
         attach_appinfo(report, appinfo)
     return report

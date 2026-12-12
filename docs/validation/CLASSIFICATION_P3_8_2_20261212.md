@@ -18,7 +18,7 @@
 1. 对已校验运行生成原复核队列。只为队列中的 AppID 读取本机 `appcache/appinfo.vdf`。按 [SteamAppInfo](https://github.com/xPaw/SteamAppInfo) 的公开格式和合成样例实现[有界解析](../../src/steam_library_toolkit/sources/appinfo_tags.py)。仅支持公开环境的 v41，校验文件稳定性、表边界、条目二进制摘要、内外 AppID、游戏类型和连续下标。SHA-1 在此用于核对条目完整性，无法证明缓存的发布者身份。
 2. 把 `common/store_tags` 的数字 ID 按位置保留在本地 JSON，至多 20 个。按 [Steam 英文标签字典](https://store.steampowered.com/tagdata/populartags/english) 对照[固定映射](../../src/steam_library_toolkit/classification/tag_preview.py)。在原始前五位中找玩法标签。跳过不认识的词后，不从第六位递补。超过 90 天的条目仅供回看。时间戳来自应用记录，不能判断某一条标签何时被投票。
 3. 命中多个主类或与可用描述冲突时暂停建议。单一主类与原类相同记为支持。仅标签支持的改类建议为低置信度，描述也命中同类时为中。没有可用标签则沿用描述判断。已校正主类不会被改动。标签不触发自动推断。
-4. 网页展示标签名、位置、ID、匹配类别和时间，建议只预填表单。确认校正要填写理由，先预览再保存。网页重载时可能读到新缓存。需要复现时保存本地队列和其 SHA-256。队列含个人游戏信息，不应上传。
+4. 网页展示标签名、位置、ID、匹配类别和时间，建议只预填表单。确认校正要填写理由，先预览再保存。网页重载时可能读到新缓存。需要复现时保存本地队列和其 SHA-256。队列含个人游戏信息，不应上传。缓存路径不能同时用作导出文件、导出目录、可编辑的库、指针、审计副本或锁文件。
 
 ## 真实运行与配对结果
 
@@ -81,4 +81,6 @@
   --first outputs/labels-a.local.json --second outputs/labels-b.local.json
 ```
 
-脚本重放导出时的证据与规则，核对整份队列、版本、AppID 和汇总，再按样本评分。输出匿名统计。`vs_baseline` 比较两种建议，`metrics.policies.candidate.changes` 比较综合建议与原表。离线一致性检查无法证明文件来自某个真实账号或两次标注确实独立。评分前应另核对源运行和导出文件摘要。
+脚本依据导出条目中的 `table.tags` 重算描述旁证，依据 `tag_preview.tag_ids` 重算 Steam 标签判断，再核对入队原因、优先级、版本、AppID 和汇总。缺少 `table.tags` 的早期测试清单需要重新导出。原表标签与 Steam 数字标签须分开保存，不能从建议结果反推输入。
+
+脚本只输出匿名统计。`vs_baseline` 比较两种建议，`metrics.policies.candidate.changes` 比较综合建议与原表。离线一致性检查无法证明文件来自某个真实账号或两次标注确实独立。评分前应另核对源运行和导出文件摘要。

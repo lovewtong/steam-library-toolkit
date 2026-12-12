@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from steam_library_toolkit.classification.tag_preview import attach_tags
 from steam_library_toolkit.cli.review_classification import build_review
 from steam_library_toolkit.sources.descriptions import parse_descriptions, record_descriptions
 from steam_library_toolkit.storage.runs import publish_run
+from steam_library_toolkit.web.server import PickerLibrary
 from support import run_bundle
 from tools.evaluate_tag_preview import evaluate, main
 
@@ -19,14 +19,15 @@ class TagEvaluationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         ids = list(range(4006600, 4006608))
-        rows, audit = run_bundle('synthetic-review', ids)
+        rows, audit = run_bundle('synthetic-review', ids + [4006608])
         now = 1700000000
         observations = {}
         for n, row in enumerate(rows):
-            row.update(genres=['Action'], name='Private title')
+            row.update(genres=['Action'], name='Private Turn-Based' if n == 7 else 'Private title')
             aid = row['appid']
             text = 'A first-person shooter' if n in (2, 3) else 'A game'
-            block = parse_descriptions({'short_description': text})
+            block = parse_descriptions({'about_the_game': 'A card game'} if n in (6, 7)
+                                       else {'short_description': text})
             source = dict(state='success', requested_appid=aid, returned_appid=aid,
                           identity_state='matched', source='store_api', fetched_at=now, read_at=now)
             record_descriptions(aid, {'app_type': 'game', 'descriptions': block},
@@ -35,15 +36,76 @@ class TagEvaluationTests(unittest.TestCase):
                                  else {'state': 'present', 'tag_ids': [1664 if n == 2 else 1663], 'updated_at': now})
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / 'fixture.json'
-            publish_run(path, rows, audit, overrides={})
-            cls.review = build_review(path, descriptions='full')[0]
-        attach_tags(cls.review, observations, read_at=now)
+            publish_run(path, rows, audit, overrides={
+                '4006608': {'main_category': '动作/冒险', 'reason': 'Already reviewed'}})
+            cls.plain = build_review(path, descriptions='full')[0]
+            cls.plain_web = PickerLibrary(path).read()
+            appinfo = path.with_name('appinfo.vdf')
+            with patch('steam_library_toolkit.classification.tag_preview.time') as clock, \
+                    patch('steam_library_toolkit.classification.tag_preview.read_appinfo_tags',
+                          return_value=observations):
+                clock.time.return_value = now
+                cls.review = build_review(path, appinfo=appinfo)[0]
+                cls.web = PickerLibrary(path, appinfo=appinfo).read()
         cls.sample = ids[:-1]
         cls.first = [{'appid': i, 'confidence': 'high', 'label': '动作/冒险' if n == 4 else '射击'}
                      for n, i in enumerate(cls.sample)]
         cls.second = copy.deepcopy(cls.first)
         cls.second[5]['label'] = 'RPG'
         cls.second[6].update(label=None, confidence='low')
+
+    def test_table_tags_only_in_full_offline_tag_export(self):
+        self.assertEqual(self.review['summary']['not_queued'], 1)
+        stripped = copy.deepcopy(self.review)
+        del stripped['tag_preview']
+        for item in stripped['items']:
+            del item['tag_preview']
+            del item['table']['tags']
+        self.assertEqual(stripped, self.plain)
+        web = copy.deepcopy(self.web)
+        self.assertEqual(web['run'].pop('tag_preview'), self.review['tag_preview'])
+        by_id = {item['appid']: item['tag_preview'] for item in self.review['items']}
+        for game in web['games']:
+            if int(game['appid']) in by_id:
+                saved = by_id[int(game['appid'])]
+                self.assertEqual(game.pop('tag_preview'), {k: v for k, v in saved.items() if k != 'tag_ids'})
+        self.assertEqual(web, self.plain_web)
+
+    def test_description_support_cannot_supply_its_own_table_tags(self):
+        bad = copy.deepcopy(self.review)
+        guard, suggestion = bad['items'][-2:]
+        self.assertEqual([row['table']['tags'] for row in (guard, suggestion)], [[], ['回合制']])
+        self.assertEqual(guard['description_preview']['decision'], 'guarded')
+        self.assertEqual(suggestion['description_preview']['support'], ['about_the_game', 'tag:回合制'])
+        # Both tag decisions are conflicts. Swapping the two description results
+        # preserves every count and reference but fabricates support for one game.
+        self.assertTrue(all(row['tag_preview']['decision'] == 'conflict' for row in (guard, suggestion)))
+        before, after = guard['description_preview'], suggestion['description_preview']
+        guard['description_preview'] = dict(after, reference=before['reference'])
+        suggestion['description_preview'] = dict(before, reference=after['reference'])
+        with self.assertRaises(ValueError):
+            evaluate(bad, self.first, self.second, self.sample)
+
+    def test_checks_queue_totals_reasons_priority_and_saved_inputs_even_outside_sample(self):
+        for alter in (lambda r: r['summary'].update(games=8),
+                      lambda r: r['summary'].update(not_queued=True),
+                      lambda r: r['summary'].update(not_queued=-1, games=7),
+                      lambda r: r['summary'].update(reason_counts={}),
+                      lambda r: r['reason_labels'].clear(),
+                      lambda r: r['items'][-1].update(reasons=['primary_unknown']),
+                      lambda r: r['items'][-1].update(priority=1),
+                      lambda r: r['items'][-1]['picker']['analysis'].update(primary='其他'),
+                      lambda r: r['items'][-1]['table'].pop('tags'),
+                      lambda r: r['items'][-1]['table'].update(tags=[]),
+                      lambda r: r['items'][0]['table'].update(tags=''),
+                      lambda r: r['items'][0]['table'].update(tags=[1]),
+                      lambda r: r['items'][0]['table'].update(tags=['单人', '单人']),
+                      lambda r: r['tag_preview'].update(advisory_only=1),
+                      lambda r: r['description_preview']['suggestion_confidence'].update(low=True)):
+            bad = copy.deepcopy(self.review)
+            alter(bad)
+            with self.assertRaises(ValueError):
+                evaluate(bad, self.first, self.second, self.sample)
 
     def test_shared_first_choices_keep_abstentions_and_measure_change_from_description(self):
         result = evaluate(self.review, self.first, self.second[::-1], self.sample[::-1])
