@@ -77,7 +77,7 @@
 | 平台解谜 | Puzzle Platformer | Platformer、2D 或 3D Platformer、Precision Platformer、Metroidvania | 无 |
 | 视觉小说 | Visual Novel 或 Interactive Fiction | Dating Sim | 无 |
 | 回合制策略或战术 | Turn-Based Strategy 或 Turn-Based Tactics | Strategy RPG、Tactical RPG | 长说明也明确写回合制策略或战术，商店类型支持策略，原建议为高 |
-| 第一或第三人称射击、刷宝射击 | Looter Shooter | Action RPG、MMORPG | 长说明也有明确射击类型，商店类型支持动作，原建议为高 |
+| 第一或第三人称射击、刷宝射击 | Looter Shooter | Action RPG、MMORPG | 长说明也须明确写第一人称射击、第三人称射击或刷宝射击，商店类型支持动作，原建议为高 |
 
 出现第三类、另有不兼容的玩法、描述本身互相冲突，或已经有名称特例或已采用的描述推断时，这些组合都不能解除冲突。旧导出按保存的版本重放。标签不参与自动写回。详见[新旧规则对照和反例](../validation/CLASSIFICATION_P3_8_4_20261212.md)。
 
