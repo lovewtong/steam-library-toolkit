@@ -19,6 +19,7 @@ FIXTURES = {'r1': FIXTURE, 'batch-01': ROOT / 'tests/fixtures/classification-bat
             'batch-02': ROOT / 'tests/fixtures/classification-batch-02.json',
             'p1-supplement': ROOT / 'tests/fixtures/classification-p1-supplement.json',
             'p2': ROOT / 'tests/fixtures/classification-p2.json',
+            'p3-high': ROOT / 'tests/fixtures/classification-p3-high.json',
             'family-references': ROOT / 'tests/fixtures/classification-family-references.json'}
 
 

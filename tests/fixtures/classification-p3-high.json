@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "1b0a2ef6461a4e218508b1c6345b4800a10c2cfe",
+  "reviewed_at": "2026-12-12",
+  "scope": "按公开 AppID 核对双语玩法与开发者资料。仅确认主类，保留两个 RPG 判断。1188930 暂缓，不计入已核验样本。",
+  "samples": [
+    {
+      "appid": 242760,
+      "name": "The Forest",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "模拟"
+      ],
+      "baseline": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://endnightgames.com/games/the-forest"
+    },
+    {
+      "appid": 305620,
+      "name": "The Long Dark",
+      "genres": [
+        "冒险",
+        "独立",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://www.thelongdark.com/survival-mode/"
+    },
+    {
+      "appid": 314830,
+      "name": "Blackguards 2",
+      "genres": [
+        "冒险",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/314830/"
+    },
+    {
+      "appid": 434650,
+      "name": "Lost Castle / 失落城堡",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://www.gameres.com/forum/t/768699"
+    },
+    {
+      "appid": 590380,
+      "name": "Into the Breach",
+      "genres": [
+        "独立",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://subsetgames.com/itb.html"
+    },
+    {
+      "appid": 1064730,
+      "name": "Fantasy Girl",
+      "genres": [
+        "冒险",
+        "休闲",
+        "角色扮演",
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1064730/"
+    },
+    {
+      "appid": 1153430,
+      "name": "Love wish",
+      "genres": [
+        "动作",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1153430/"
+    },
+    {
+      "appid": 1191210,
+      "name": "Seek Girl Ⅲ",
+      "genres": [
+        "动作",
+        "冒险",
+        "休闲",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1191210/"
+    },
+    {
+      "appid": 1278540,
+      "name": "Esports Godfather",
+      "genres": [
+        "休闲",
+        "独立",
+        "角色扮演",
+        "模拟",
+        "体育",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1278540/"
+    },
+    {
+      "appid": 1351080,
+      "name": "Pharaoh™: A New Era",
+      "genres": [
+        "模拟",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "模拟经营",
+        "primary": "策略/模拟",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://www.dotemu.com/games/pharaoh-a-new-era/"
+    },
+    {
+      "appid": 1478160,
+      "name": "Nyaruru Fishy Fight",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1478160/"
+    },
+    {
+      "appid": 1507190,
+      "name": "Machinika: Museum",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立"
+      ],
+      "baseline": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/1507190/"
+    },
+    {
+      "appid": 1627720,
+      "name": "Lies of P",
+      "genres": [
+        "动作",
+        "冒险",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://cdn.neowiz.com/neowiz-site/assets/ir-library/IR-Book-NWZ_2502E_NDR-pl4q9kh2.pdf#page=16"
+    },
+    {
+      "appid": 2333000,
+      "name": "Silver Pines",
+      "genres": [
+        "动作",
+        "冒险",
+        "独立",
+        "角色扮演"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "动作/冒险",
+        "primary": "动作/冒险",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/2333000/"
+    },
+    {
+      "appid": 3105440,
+      "name": "Heroes of Might and Magic: Olden Era",
+      "genres": [
+        "角色扮演",
+        "策略",
+        "抢先体验"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "策略",
+        "primary": "策略/模拟",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://unfrozen.studio/press-kit/olden-era.php"
+    },
+    {
+      "appid": 4017820,
+      "name": "The Angel's Devil Tail - One More Question 2",
+      "genres": [
+        "冒险",
+        "休闲",
+        "独立",
+        "角色扮演",
+        "策略"
+      ],
+      "baseline": {
+        "main_category": "RPG",
+        "primary": "角色扮演 (RPG)",
+        "sub": "多种元素"
+      },
+      "expected": {
+        "main_category": "休闲/益智",
+        "primary": "解谜/休闲",
+        "sub": "待核对"
+      },
+      "evidence_status": "refreshed",
+      "reviewed_fields": [
+        "main_category"
+      ],
+      "reference": "https://store.steampowered.com/app/4017820/"
+    }
+  ]
+}

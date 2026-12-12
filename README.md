@@ -82,7 +82,7 @@ You can also inspect classifications that need review:
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/corrected.json
 ```
 
-In a source checkout newer than v1.4.0, add `--descriptions` to preview suggestions from saved store descriptions. The preview runs offline and leaves your categories and collections unchanged. [How to fill gaps in older runs](USAGE.md#preview-gameplay-suggestions).
+In a source checkout newer than v1.4.0, add `--descriptions` or filter by suggestion and confidence in the local browser. Both use saved store evidence offline. Browsing leaves categories and collections unchanged. [Fill gaps in older runs and review individual games](USAGE.md#preview-gameplay-suggestions).
 
 ### Export a collection plan
 

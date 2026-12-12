@@ -82,7 +82,7 @@ npm ci
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/corrected.json
 ```
 
-源码版可以加上 `--descriptions`，用已保存的商店描述依据离线预览分类建议。预览不会改动分类或收藏。[旧库如何补齐描述](USAGE.zh.md#预览玩法建议)。
+源码版支持离线查看玩法建议。命令行加 `--descriptions`，或在本地网页按「玩法建议」和「置信度」筛选。浏览时不会改动分类或收藏。[补齐旧库描述和逐款校正](USAGE.zh.md#预览玩法建议)。
 
 ### 导出收藏计划
 

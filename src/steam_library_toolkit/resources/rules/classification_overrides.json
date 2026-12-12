@@ -1736,6 +1736,86 @@
       "sub": "分支视觉小说",
       "reason": "开发者将作品定位为分支视觉小说。玩家决定一名受困送货员的行动，并可走向十三种不同结局。",
       "reference": "https://store.steampowered.com/api/appdetails?appids=3010070&cc=us&l=english"
+    },
+    "242760": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在第一人称视角下探索森林和洞穴，搜集材料、搭建庇护所并抵御袭击。建造服务于野外求生。",
+      "reference": "https://endnightgames.com/games/the-forest"
+    },
+    "305620": {
+      "main_category": "动作/冒险",
+      "reason": "玩家亲自穿越荒野，在气温、饥渴与体力的限制下寻找补给和避难处。路线规划服务于探索和生存。",
+      "reference": "https://www.thelongdark.com/survival-mode/"
+    },
+    "314830": {
+      "main_category": "RPG",
+      "reason": "六角格战斗有鲜明的战术特征，角色培养、组队和剧情抉择也持续影响战役与结局。保留战术角色扮演主类。",
+      "reference": "https://store.steampowered.com/app/314830/"
+    },
+    "434650": {
+      "main_category": "动作/冒险",
+      "reason": "制作人何斌将横版动作作为设计重点。玩家在随机地牢中切换武器、走位和连击，角色成长辅助即时战斗。",
+      "reference": "https://www.gameres.com/forum/t/768699"
+    },
+    "590380": {
+      "main_category": "策略",
+      "reason": "每回合先看敌方行动意图，再移动机甲、改变攻击方向并保护建筑电网。解局的关键是位置和行动顺序。",
+      "reference": "https://subsetgames.com/itb.html"
+    },
+    "1064730": {
+      "main_category": "休闲/益智",
+      "reason": "玩家通过移动拼图片块还原完整画面，关卡以图像复原为目标。",
+      "reference": "https://store.steampowered.com/app/1064730/"
+    },
+    "1153430": {
+      "main_category": "休闲/益智",
+      "reason": "玩家观察图案并拼合画面碎片，完成拼图即可推进关卡。",
+      "reference": "https://store.steampowered.com/app/1153430/"
+    },
+    "1191210": {
+      "main_category": "休闲/益智",
+      "reason": "玩家根据剪影寻找对应形状，部分关卡需要组合两个物体才能匹配轮廓。",
+      "reference": "https://store.steampowered.com/app/1191210/"
+    },
+    "1278540": {
+      "main_category": "策略",
+      "reason": "围绕 MOBA 比赛进行选禁、阵容搭配和出牌，在有限行动点内决定战术。俱乐部经营为比赛提供条件。",
+      "reference": "https://store.steampowered.com/app/1278540/"
+    },
+    "1351080": {
+      "main_category": "模拟经营",
+      "reason": "玩家铺设基础设施，协调粮食、劳动力和贸易来维持城市运转，并组织大型工程。",
+      "reference": "https://www.dotemu.com/games/pharaoh-a-new-era/"
+    },
+    "1478160": {
+      "main_category": "动作/冒险",
+      "reason": "玩家在互联区域跳跃探索，利用新能力打开路线，以闪避和即时攻击对付敌人。",
+      "reference": "https://store.steampowered.com/app/1478160/"
+    },
+    "1507190": {
+      "main_category": "休闲/益智",
+      "reason": "通过旋转、观察和拆解外星机械，找出各部件的联动关系并解开机关。",
+      "reference": "https://store.steampowered.com/app/1507190/"
+    },
+    "1627720": {
+      "main_category": "RPG",
+      "reason": "发行商将其定位为类魂动作角色扮演游戏。武器组合、角色构筑与影响剧情的选择支持保留 RPG。",
+      "reference": "https://cdn.neowiz.com/neowiz-site/assets/ir-library/IR-Book-NWZ_2502E_NDR-pl4q9kh2.pdf#page=16"
+    },
+    "2333000": {
+      "main_category": "动作/冒险",
+      "reason": "玩家探索相互连通的小镇区域，寻找线索和新路径，管理稀缺资源并应对生存威胁。",
+      "reference": "https://store.steampowered.com/app/2333000/"
+    },
+    "3105440": {
+      "main_category": "策略",
+      "reason": "玩家在地图上扩张领地、发展城镇、招募军队，再指挥部队进行回合制战斗。英雄成长服务于军队与战役。",
+      "reference": "https://unfrozen.studio/press-kit/olden-era.php"
+    },
+    "4017820": {
+      "main_category": "休闲/益智",
+      "reason": "玩家通过逐次提问和回答排除假设，推理还原事件。剧情为每道情境谜题提供线索。",
+      "reference": "https://store.steampowered.com/app/4017820/"
     }
   }
 }
