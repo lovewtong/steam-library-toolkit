@@ -7,7 +7,8 @@ from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY
 from steam_library_toolkit.sources.appinfo_tags import read_appinfo_tags
 
 
-RULE_VERSION = 'tag-preview-v1'
+LEGACY_VERSION = 'tag-preview-v1'
+RULE_VERSION = 'tag-preview-v2'
 MAX_AGE = 90 * 86400
 TOP = 5
 
@@ -103,7 +104,7 @@ def match_tags(ids):
             for rank, tag in enumerate(ids[:TOP], 1) if tag in GAMEPLAY]
 
 
-def _evidence(record, read_at):
+def _evidence(record, read_at, *, version=RULE_VERSION):
     state, ids, updated = record['state'], record['tag_ids'], record['updated_at']
     if (state not in ('present', 'missing', 'invalid', 'identity_mismatch', 'empty', 'not_game')
             or not isinstance(ids, list) or len(ids) > 20 or bool(ids) != (state == 'present')
@@ -114,12 +115,58 @@ def _evidence(record, read_at):
         raise ValueError('INVALID_TAG_OBSERVATION')
     if state == 'present' and read_at - updated > MAX_AGE:
         state = 'historical'
-    return {'source': 'steam_appinfo', 'rule_version': RULE_VERSION, 'state': state,
+    return {'source': 'steam_appinfo', 'rule_version': version, 'state': state,
             'updated_at': updated, 'tag_ids': ids, 'matches': match_tags(ids)}
 
 
-def combine(item, evidence):
+def _compatible_reason(desc, matches):
+    """Retain an existing, specific suggestion only for a known compound genre.
+
+    A matching tag must corroborate the short description. Every recognized
+    tag on the other side must describe a compatible part of that genre.
+    Repetition, rank and an AppID cannot break a tie.
+    """
+    if desc['decision'] != 'suggest' or desc['confidence'] not in ('medium', 'high'):
+        return None
+    target = desc['candidate']
+    if {hit['category'] for hit in desc['hits']} != {target}:
+        return None
+    terms = {hit['field']: hit['term'].replace('-', ' ') for hit in desc['hits']}
+    short = terms.get('short_description')
+    support = {m['tag_id'] for m in matches if m['category'] == target}
+    other = {m['tag_id'] for m in matches if m['category'] != target}
+    if (target == '休闲/益智' and short in ('puzzle platformer', '平台解谜')
+            and 5537 in support and other <= {1625, 5379, 5395, 3877, 1628}):
+        return '简介和标签都提到平台解谜。平台探索可以和解谜并存，请核对解谜是否为核心玩法。'
+    if (target == '独立/其他' and short in ('visual novel', '视觉小说', '視覺小說')
+            and support & {3799, 11014} and other == {9551}):
+        return '简介明确为视觉小说，标签也支持互动叙事。另有恋爱模拟标签，请核对叙事和经营的主次。'
+    # RPG progression may itself be the main attraction. Require matching
+    # terms in both fields plus genre evidence, never just a title match.
+    if desc['confidence'] != 'high':
+        return None
+    long_term = terms.get('about_the_game')
+    sources = desc.get('support', ())
+    turn_based = {'turn based strategy', 'turn based tactics', '回合制战术', '回合制策略'}
+    if (target == '策略' and short in turn_based and long_term in turn_based and 'genre' in sources
+            and support & {1741, 14139} and other <= {17305, 21725}):
+        return '简介、长说明和标签都指向回合制策略，商店类型也有策略。另有战术或策略 RPG 标签，请核对主次。'
+    shooters = {'first person shooter', 'third person shooter', 'looter shooter',
+                '第一人称射击', '第三人称射击', '第一人稱射擊', '第三人稱射擊'}
+    if (target == '射击' and short in shooters and long_term in shooters and 'action_genre' in sources
+            and 353880 in support and other <= {4231, 1754}):
+        return '简介和长说明都明确提到射击，动作类型和刷宝射击标签也支持。另有 RPG 标签，请核对射击和养成的主次。'
+    return None
+
+
+def _check_version(version):
+    if version not in (LEGACY_VERSION, RULE_VERSION):
+        raise ValueError('INVALID_TAG_RULE_VERSION')
+
+
+def combine(item, evidence, *, version=RULE_VERSION):
     """Use distinct categories, never votes. Only a suggestion can prefill the editor."""
+    _check_version(version)
     desc = item['description_preview']
     decision = desc['decision']
     current = item['table']['main_category']
@@ -144,15 +191,22 @@ def combine(item, evidence):
                     reason='没有可用的玩法标签，沿用描述判断。')
 
     text = {h['category'] for h in desc['hits']}
+    protected = (picker.get('source') == 'known_name'
+                 or any(p.get('source') == 'description_rules' for p in (table, picker)))
     if len(tags | text) > 1 or decision == 'conflict':
+        if version == RULE_VERSION and len(tags) == 2 and not protected and table.get('source') != 'known_name':
+            reason = _compatible_reason(desc, evidence['matches'])
+            if reason:
+                target = desc['candidate']
+                return dict(result, decision='suggest', candidate=target, picker_primary=MAIN_TO_PRIMARY[target],
+                            basis='tags_and_description', confidence='medium', reason=reason)
         return dict(result, decision='conflict', basis='tags_and_description' if text else 'tags',
                     reason='前五位玩法标签或描述指向多个主类，请核对主要玩法。')
     target = next(iter(tags))
     result['basis'] = 'tags_and_description' if text else 'tags'
     if target == current:
         return dict(result, decision='unchanged', reason='前五位玩法标签支持已保存的表格主类。')
-    if (picker.get('source') == 'known_name'
-            or any(p.get('source') == 'description_rules' for p in (table, picker))):
+    if protected:
         return dict(result, decision='guarded', reason='已有名称或已采用的描述推断，请先核对原依据。')
     # A rank is not a calibrated probability. Multiple synonyms from the same
     # source never raise confidence. No tag-based change qualifies for inference.
@@ -162,17 +216,18 @@ def combine(item, evidence):
                         '仅依据前五位中的玩法标签，请核对它是否代表核心玩法。'))
 
 
-def attach_tags(report, observations, *, read_at):
+def attach_tags(report, observations, *, read_at, version=RULE_VERSION):
+    _check_version(version)
     if type(read_at) is not int or read_at <= 0:
         raise ValueError('INVALID_TAG_READ_TIME')
     states, decisions = Counter(), Counter()
     for item in report['items']:
-        evidence = _evidence(observations[item['appid']], read_at)
-        result = {'requested_appid': item['appid'], **evidence, **combine(item, evidence)}
+        evidence = _evidence(observations[item['appid']], read_at, version=version)
+        result = {'requested_appid': item['appid'], **evidence, **combine(item, evidence, version=version)}
         item['tag_preview'] = result
         states[result['state']] += 1
         decisions[result['decision']] += 1
-    report['tag_preview'] = {'source': 'steam_appinfo', 'rule_version': RULE_VERSION,
+    report['tag_preview'] = {'source': 'steam_appinfo', 'rule_version': version,
                              'read_at': read_at, 'scope': len(report['items']), 'advisory_only': True,
                              'states': dict(states), 'decisions': dict(decisions)}
 
@@ -185,17 +240,28 @@ def attach_appinfo(report, path):
 
 def validate_tag_report(report):
     """Replay the saved observations, including age at read time, without reopening Steam."""
+    summary = report['tag_preview']
+    version = summary.get('rule_version')
+    _check_version(version)
+    if (type(summary['scope']) is not int or summary['advisory_only'] is not True
+            or any(not isinstance(summary[k], dict) or any(type(n) is not int for n in summary[k].values())
+                   for k in ('states', 'decisions'))):
+        raise ValueError('TAG_PREVIEW_MISMATCH')
     items, observations = [], {}
     for item in report['items']:
         saved = item['tag_preview']
         if type(saved['requested_appid']) is not int or saved['requested_appid'] != item['appid']:
             raise ValueError('TAG_IDENTITY_MISMATCH')
+        if (saved['rule_version'] != version or not isinstance(saved['matches'], list)
+                or any(not isinstance(m, dict) or type(m.get('rank')) is not int
+                       or type(m.get('tag_id')) is not int for m in saved['matches'])):
+            raise ValueError('TAG_PREVIEW_MISMATCH')
         state = 'present' if saved['state'] == 'historical' else saved['state']
         observations[item['appid']] = {'state': state, 'tag_ids': saved['tag_ids'],
                                        'updated_at': saved['updated_at']}
         items.append(item.copy())
     replay = {'items': items}
-    attach_tags(replay, observations, read_at=report['tag_preview']['read_at'])
+    attach_tags(replay, observations, read_at=summary['read_at'], version=version)
     if (len(items) != len(observations) or replay['tag_preview'] != report['tag_preview']
             or items != report['items']):
         raise ValueError('TAG_PREVIEW_MISMATCH')

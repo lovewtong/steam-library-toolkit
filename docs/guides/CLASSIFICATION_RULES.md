@@ -68,7 +68,18 @@
 
 在复核或网页命令上指定 [`--appinfo`](../../USAGE.zh.md#用本地-steam-标签辅助复核)，才会读取本地应用缓存。上文的描述判断仍保留在 `description_preview`。额外的 `tag_preview` 使用独立的[玩法标签表](../../src/steam_library_toolkit/classification/tag_preview.py)，与表格分类器生成的中文标签分开。
 
-前五位标签中有多个主类，或标签和有效描述命中的主类不同，记作冲突。多个同类标签只算一次。只有标签时建议为低置信度，描述也命中同类时为中。缺少有效玩法标签时沿用原描述判断。已确认主类受保护，标签不能推翻名称特例或已采用的描述推断。网页按综合判断筛选和预填，确认时仍需人工说明理由。详见[证据范围与复现方法](../validation/CLASSIFICATION_P3_8_2_20261212.md)。
+只检查原始前五位，多个同类标签只算一次。只有标签时建议为低置信度，描述也命中同类时为中。缺少有效玩法标签时沿用描述判断。已确认主类受保护。网页按综合判断筛选和预填，确认时仍需人工说明理由。详见[缓存范围和时效](../validation/CLASSIFICATION_P3_8_2_20261212.md)。
+
+`tag-preview-v1` 遇到多个主类就保留冲突。`tag-preview-v2` 仅在以下条件同时满足时保留一条中置信度的原描述建议。有效描述只指向一个主类，简介有明确的玩法词，前五位中恰有两个已识别的主类，其中一类有对应的具体标签，另一类的所有匹配标签都在下表允许的范围内。
+
+| 简介中的玩法 | 必需的同类标签 | 可并存的另一类标签 | 额外要求 |
+| --- | --- | --- | --- |
+| 平台解谜 | Puzzle Platformer | Platformer、2D 或 3D Platformer、Precision Platformer、Metroidvania | 无 |
+| 视觉小说 | Visual Novel 或 Interactive Fiction | Dating Sim | 无 |
+| 回合制策略或战术 | Turn-Based Strategy 或 Turn-Based Tactics | Strategy RPG、Tactical RPG | 长说明也明确写回合制策略或战术，商店类型支持策略，原建议为高 |
+| 第一或第三人称射击、刷宝射击 | Looter Shooter | Action RPG、MMORPG | 长说明也须明确写第一人称射击、第三人称射击或刷宝射击，商店类型支持动作，原建议为高 |
+
+出现第三类、另有不兼容的玩法、描述本身互相冲突，或已经有名称特例或已采用的描述推断时，这些组合都不能解除冲突。旧导出按保存的版本重放。标签不参与自动写回。详见[新旧规则对照和反例](../validation/CLASSIFICATION_P3_8_4_20261212.md)。
 
 ## 离线推断
 
