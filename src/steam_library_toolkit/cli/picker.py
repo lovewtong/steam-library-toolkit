@@ -60,11 +60,16 @@ def main():
     parser.add_argument("--allow-candidates", action="store_true", help="显式允许查看候选库")
     parser.add_argument("--port", type=int, default=8765, help="仅监听 127.0.0.1")
     parser.add_argument("--edit-classification", action="store_true", help="允许网页预览、应用和撤回所选运行的分类校正")
+    parser.add_argument("--appinfo", metavar="FILE", help="网页只读 Steam 的 appcache/appinfo.vdf，结合描述预览玩法标签")
     parser.add_argument("--no-browser", action="store_true", help="启动服务时不自动打开浏览器")
     parser.add_argument("--list", "-l", action="store_true", help="只列出筛选结果，不交互")
     parser.add_argument("--export-collections", action="store_true", help="导出「收藏清单」MD，便于在 Steam 里建同名收藏并对照添加")
     args = parser.parse_args()
 
+    if args.appinfo is not None and args.export_collections:
+        parser.error("--appinfo 仅用于网页复核，不能与 --export-collections 合用")
+    if args.appinfo is not None and (not args.serve or not args.input or args.allow_candidates):
+        parser.error("--appinfo 需要 --serve 和已核验的 --input")
     if args.edit_classification and (not args.serve or not args.input or args.allow_candidates):
         parser.error("--edit-classification 需要 --serve 和已核验的 --input")
     if args.also_input and not args.serve:
@@ -73,7 +78,7 @@ def main():
         parser.error("--port 必须在 0..65535 范围内")
     try:
         from steam_library_toolkit.web.server import PickerLibrary
-        data = PickerLibrary(args.input, args.allow_candidates).read()
+        data = PickerLibrary(args.input, args.allow_candidates, appinfo=args.appinfo).read()
         games = data["games"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         if isinstance(exc, ValueError) and str(exc).startswith('CLASSIFICATION_INPUT_INVALID：'):
@@ -163,7 +168,7 @@ def main():
         # 启动内置 HTTP 服务 + 打开浏览器
         try:
             from steam_library_toolkit.web.server import PickerLibrary, create_server
-            sources = [PickerLibrary(path, args.allow_candidates, edit=args.edit_classification)
+            sources = [PickerLibrary(path, args.allow_candidates, edit=args.edit_classification, appinfo=args.appinfo)
                        for path in [args.input, *args.also_input]]
             with create_server(sources[0], args.port, extra_libraries=sources[1:]) as server:
                 url = f"http://127.0.0.1:{server.server_port}/"

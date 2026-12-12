@@ -130,9 +130,25 @@ steam-library picker --serve --input library.json
 
 要逐款处理，在上述网页命令末尾加 `--edit-classification`。「采纳建议」和「保留原类」只预填主类。填写依据、核对附加规则、预览并确认后，所选库才会生成新运行。两种选择都会确认该款游戏的主类。拿不准时关闭对话框，游戏会留在队列中。即使本次校正的游戏被筛掉，仍可从列表上方撤回最近一次校正。[复核流程和限制](docs/guides/CLASSIFICATION_REVIEW_QUEUE.md)
 
-建议旁会列出支持它的字段。可以先看高置信度项，再把仅靠长说明和旁证的低置信度项与商店原文对照。名称、类型和玩法标签单独出现时不会生成建议。详见[判断规则](docs/guides/CLASSIFICATION_RULES.md#玩法建议)。
+建议旁会列出支持它的字段。可以先看高置信度项，再把仅靠长说明和旁证的低置信度项与商店原文对照。在描述模式下，名称、类型和玩法标签单独出现时不会生成建议。详见[判断规则](docs/guides/CLASSIFICATION_RULES.md#玩法建议)。
 
 若终端提示旧版描述依据，请把旧运行作为第一条命令的输入，输出到新路径，再对新运行执行第二条命令。有效的描述缓存可直接复用。旧运行只保留了命中的短语，无法据此重新判断上下文。
+
+### 用本地 Steam 标签辅助复核
+
+在源码目录中指定 Steam 安装目录下的 `appcache/appinfo.vdf`。下面先用 PowerShell 找文件，然后两条命令任选一条，分别用于导出清单和打开网页。输入需要是已核验的分类库。没补过描述的库也能查看标签。
+
+```powershell
+$cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo.vdf'
+.\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json --appinfo "$cache" -o outputs/tags.local.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --appinfo "$cache"
+```
+
+在「玩法建议」中查看前五位的玩法标签和完整描述的判断。只有标签支持时，建议置信度为低。标签与描述冲突时，仍可点「校正分类」自己判断。要预览、确认或撤回校正，在网页命令末尾加 `--edit-classification`。
+
+目前支持公开环境的 v41 缓存。缺失、损坏或超过 90 天的条目不会参与标签判断，仍可查看描述建议。时间指缓存里应用记录的更新时间。网页刷新时重新读取缓存，需要还原某次结果请保留导出的 JSON。
+
+此选项不联网、不增加库成员，也不改变自动分类。缓存和复核文件请留在本机。用 `python tools/benchmark_store_tags.py` 可离线重跑[公开样本和误判案例](docs/validation/CLASSIFICATION_P3_8_2_20261212.md)。
 
 ### 根据商店描述推断主类
 

@@ -44,7 +44,7 @@ def validate_review_inputs(rows, audit, table, games, rules, run):
     return selected
 
 
-def review_queue(rows, audit, table, games, rules, run, *, descriptions=None):
+def review_queue(rows, audit, table, games, rules, run, *, descriptions=None, appinfo=None):
     """Use the saved table, normalized picker data and frozen rules together."""
     selected = validate_review_inputs(rows, audit, table, games, rules, run)
     tables = {r['appid']: r for r in table}
@@ -84,6 +84,13 @@ def review_queue(rows, audit, table, games, rules, run, *, descriptions=None):
     report = {'summary': {'games': len(games), 'queued': len(items), 'not_queued': len(games) - len(items),
                           'reason_counts': dict(Counter(r for item in items for r in item['reasons']))},
               'reason_labels': REASONS.copy(), 'items': items}
+    if appinfo is not None:
+        if descriptions not in (None, 'full'):
+            raise ValueError('TAG_PREVIEW_REQUIRES_FULL_SCOPE')
+        descriptions = 'full'
     if descriptions is not None:
         attach_previews(report, audit.get('metadata'), descriptions, tables=tables)
+    if appinfo is not None:
+        from steam_library_toolkit.classification.tag_preview import attach_appinfo
+        attach_appinfo(report, appinfo)
     return report
