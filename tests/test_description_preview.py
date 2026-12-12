@@ -250,7 +250,7 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(preview_summary['decisions']['version_mismatch'], 1)
         self.assertNotIn('suggest', preview_summary['decisions'])
         refreshed = run(self.first, self.second, 1102, descriptions_only=True)
-        self.assertEqual(refreshed['description_evidence']['1001']['rule_version'], 'description-v2')
+        self.assertEqual(refreshed['description_evidence']['1001']['rule_version'], 'description-v3')
 
     def test_same_input_retry_must_refetch_after_description_cooldown(self):
         run = self._enrich_at

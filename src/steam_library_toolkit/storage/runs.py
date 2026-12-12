@@ -180,8 +180,8 @@ def check_previous(output, rows, audit, max_removal_ratio=.20):
 
 def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None, allow_candidates=False, overrides=None):
     """Write and validate all files first. current.json is the sole authoritative commit point."""
-    from steam_library_toolkit.classification.tables import classify_library, write_csv, write_md_table
-    from steam_library_toolkit.classification.five import classify_one
+    from steam_library_toolkit.classification.tables import write_csv, write_md_table
+    from steam_library_toolkit.classification.pipeline import classify_run
     output = Path(output)
     candidate = not trusted_current_membership(audit)
     if candidate and not allow_candidates:
@@ -229,15 +229,20 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
             apps = scoped_rules(scoped, audit['steam_id'])
             overrides.update(apps)
             audit['browser_rules'] = {'steam_id': audit['steam_id'], 'apps': apps}
-    directory.mkdir(parents=True, exist_ok=False)
     selected = select_for_classification(rows)
     applied = {str(g['appid']): overrides[str(g['appid'])] for g in selected if str(g['appid']) in overrides}
     audit['classification'] = {'override_count': len(applied), 'rules_artifact': 'classification_overrides.json'}
-    table = classify_library(selected, overrides)
-    five = [{**classify_one(g, overrides), "run_id": run_id} for g in selected]
+    table, five = classify_run(selected, overrides, audit)
+    if audit.get('description_policy'):
+        from steam_library_toolkit.classification.description_preview import available, observation
+        audit['classification']['description_unavailable'] = sum(
+            not available(r['appid'], observation(audit.get('metadata'), r['appid'])) for r in selected)
+        audit['classification']['description_inferred'] = sum(
+            t['classification_evidence']['source'] == 'description_rules' for t in table)
     expected = {g["appid"] for g in selected}
     if {g["appid"] for g in table} != expected or {int(g["appid"]) for g in five} != expected:
         raise RuntimeError("CLASSIFICATION_INVARIANT_FAILED")
+    directory.mkdir(parents=True, exist_ok=False)
     atomic_json(directory / "steam_library.json", rows)
     atomic_json(directory / "steam_library.audit.json", audit)
     atomic_json(directory / "steam_library_classified.json", five)

@@ -39,12 +39,12 @@
     .game .slogan { font-size: 0.8rem; font-style: italic; color: var(--accent); margin-top: 0.2rem; }
     .game a { color: var(--accent); text-decoration: none; padding: .4rem .6rem; background: rgba(102,192,244,0.15); border-radius: 4px; }
     .game a:hover { background: rgba(102,192,244,0.35); }
-    .suggestion { margin-top: .3rem; font-size: .9rem; color: var(--muted); }
-    .suggestion[open] { background: #1c3448; padding: .55rem .75rem; border-radius: 5px; }
-    .suggestion[open] summary, .suggestion strong { color: var(--accent); }
-    .suggestion dl { display: grid; grid-template-columns: auto 1fr; margin: .5rem 0; gap: .25rem .9rem; }
-    .suggestion dd { margin: 0; color: var(--text); }
-    .suggestion .actions { margin-top: .65rem; }
+    .game details { margin-top: .3rem; font-size: .9rem; color: var(--muted); }
+    .game details[open] { background: #1c3448; padding: .55rem .75rem; border-radius: 5px; }
+    .game details[open] summary, .game details strong { color: var(--accent); }
+    .game dl { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: .5rem 0; gap: .25rem .9rem; }
+    .game dd { margin: 0; color: var(--text); }
+    .game details .actions { margin-top: .65rem; }
     .tip { font-size: 0.8rem; color: var(--muted); margin-top: 1rem; }
     dialog { background: var(--bg); color: var(--text); width: min(34rem, 90vw); border: 1px solid var(--accent); border-radius: 6px; }
     dialog::backdrop { background: rgba(5,16,26,.72); }
@@ -179,9 +179,15 @@
       el.value = options.some(([value]) => value === selected) ? selected : '';
     }
 
+    // Keep saved primary values intact. A category alone says nothing about perspective.
+    function primaryLabel(value) {
+      return value === '射击 (FPS/TPS)' ? '射击' : value;
+    }
+
     function fillOptions() {
       for (const key of ['primary', 'sub', 'vibe']) {
-        setOptions(byId(key), [['', '全部'], ...distinct(data.map(g => g.analysis?.[key])).map(v => [v, v])]);
+        const options = distinct(data.map(g => g.analysis?.[key])).map(v => [v, key === 'primary' ? primaryLabel(v) : v]);
+        setOptions(byId(key), [['', '全部'], ...options]);
       }
       for (const key of ['developers', 'publishers']) {
         setOptions(byId(key), [['', '全部'], ['unknown', '未知'], ['empty', '明确未列出'],
@@ -226,13 +232,18 @@
     }
 
     const decisionLabels = {
-      suggest: '建议改类', unchanged: '与原类一致', conflict: '命中多个类别', guarded: '依据不足',
+      suggest: '建议改类', unchanged: '与当前主类一致', conflict: '命中多个类别', guarded: '依据不足',
       no_signal: '未命中玩法词', reviewed: '主类已人工确认', historical: '仅有历史记录',
       unavailable: '缺少描述', invalid: '记录无效', version_mismatch: '规则版本不一致'
     };
     const levels = {high: '高', medium: '中', low: '低'};
     const supportLabels = {short_description: '简介', about_the_game: '长说明', genre: '商店类型',
       action_genre: '商店类型「动作」', title: '游戏名称'};
+
+    function wasInferred(game) {
+      const info = game.category_explanation;
+      return info?.source === 'description_rules' && info.state === 'inferred';
+    }
 
     function setupSuggestions(report) {
       byId('suggestionFilters').hidden = !report;
@@ -243,6 +254,10 @@
       const counts = report.decisions || {};
       const total = data.filter(g => g.description_preview).length;
       const options = [['', '全部游戏'], ['queue', `全部待复核项（${total}）`]];
+      const inferred = data.filter(wasInferred).length;
+      if (inferred || statusEl.value === 'inferred') {
+        options.push(['inferred', `已按描述改类（${inferred}）`]);
+      }
       for (const [value, label] of Object.entries(decisionLabels)) {
         if (counts[value] || value === 'suggest' || value === statusEl.value) {
           options.push([value, `${label}（${counts[value] || 0}）`]);
@@ -263,6 +278,7 @@
     }
 
     function matchesSuggestion(game, status, confidence) {
+      if (status === 'inferred') return wasInferred(game);
       const p = game.description_preview;
       if (status && (!p || (status !== 'queue' && p.decision !== status))) return false;
       return !confidence || (p?.decision === 'suggest' && p.confidence === confidence);
@@ -278,34 +294,53 @@
         && editor?.categories?.includes(p.candidate) && editor.categories.includes(p.main_category);
     }
 
+    function storeLink(game) {
+      return validAppId(game.appid)
+        ? `<a href="https://store.steampowered.com/app/${game.appid}/" target="_blank" rel="noopener noreferrer">Steam 商店 ↗ · AppID ${game.appid}</a>` : '';
+    }
+
+    function perspectiveLabel(value) {
+      return ['第一人称', '第三人称', '俯视', '侧视', '多视角'].includes(value) ? value : '未知';
+    }
+
+    function renderRuleDetails(p) {
+      const genres = Array.isArray(p.matched_genres) ? p.matched_genres.filter(s => typeof s === 'string' && s) : [];
+      const hits = Array.isArray(p.hits) ? p.hits.filter(h => typeof h?.term === 'string' && h.term).map(h =>
+        `${supportLabels[h.field] || '描述'}「${h.term}」→ ${h.category || '未知'}`) : [];
+      const support = Array.isArray(p.support) ? p.support.filter(s => typeof s === 'string' && s
+        && !['short_description', 'about_the_game'].includes(s)).map(s =>
+          s.startsWith('tag:') ? '标签「' + s.slice(4) + '」' : supportLabels[s] || s) : [];
+      return [
+        typeof p.reason === 'string' && p.reason && `<dt>原因</dt><dd>${escapeHtml(p.reason)}</dd>`,
+        genres.length && `<dt>匹配类型</dt><dd>${escapeHtml(genres.join('、'))}</dd>`,
+        hits.length && `<dt>命中词</dt><dd>${hits.map(escapeHtml).join('<br>')}</dd>`,
+        support.length && `<dt>旁证</dt><dd>${escapeHtml(support.join('、'))}</dd>`,
+      ].filter(Boolean).join('');
+    }
+
     function renderSuggestion(game, expanded = false) {
       const p = game.description_preview;
       if (!p) return '';
       const suggested = p.decision === 'suggest' && p.candidate;
+      const candidate = primaryLabel(p.candidate);
+      const picker = primaryLabel(p.picker_primary);
       const level = levels[p.confidence] || '未知';
       const status = decisionLabels[p.decision] || '暂无建议';
       const summary = suggested
-        ? `<strong>建议改为${escapeHtml(p.candidate)}</strong> · 置信度${escapeHtml(level)}`
+        ? `<strong>建议改为${escapeHtml(candidate)}</strong> · 置信度${escapeHtml(level)}`
         : escapeHtml(status);
-      const hits = Array.isArray(p.hits) ? p.hits.filter(h => h?.term).map(h =>
-        `${supportLabels[h.field] || '描述'}「${h.term}」→ ${h.category || '未知'}`) : [];
-      const support = Array.isArray(p.support) ? p.support.filter(s => typeof s === 'string'
-        && !['short_description', 'about_the_game'].includes(s)).map(s =>
-          s.startsWith('tag:') ? '标签「' + s.slice(4) + '」' : supportLabels[s] || s) : [];
-      const store = validAppId(game.appid)
-        ? `<a href="https://store.steampowered.com/app/${game.appid}/" target="_blank" rel="noopener noreferrer">Steam 商店 ↗ · AppID ${game.appid}</a>` : '';
       const actions = canReviewSuggestion(game)
         ? `<button type="button" class="highlight" data-adopt="${game.appid}">采纳建议</button>
            <button type="button" data-keep="${game.appid}">保留原类</button>` : '';
       return `<details class="suggestion"${expanded ? ' open' : ''}>
         <summary>玩法建议 · ${summary}</summary>
         <dl>
-          <dt>原表主类</dt><dd>${escapeHtml(p.main_category || '未知')}</dd>
-          ${suggested ? `<dt>候选主类</dt><dd>${escapeHtml(p.candidate)}${p.picker_primary ? '（网页主类为' + escapeHtml(p.picker_primary) + '）' : ''}</dd>` : ''}
-          <dt>命中词</dt><dd>${hits.map(escapeHtml).join('<br>') || '无'}</dd>
-          <dt>旁证</dt><dd>${escapeHtml(support.join('、') || '无')}</dd>
+          <dt>原表主类</dt><dd>${escapeHtml(primaryLabel(p.main_category) || '未知')}</dd>
+          ${suggested ? `<dt>候选主类</dt><dd>${escapeHtml(candidate)}${picker && picker !== candidate ? '（网页主类为' + escapeHtml(picker) + '）' : ''}</dd>` : ''}
+          ${p.perspective ? `<dt>描述视角</dt><dd>${perspectiveLabel(p.perspective)}</dd>` : ''}
+          ${renderRuleDetails(p)}
         </dl>
-        <div class="actions">${store}${actions}</div>
+        <div class="actions">${storeLink(game)}${actions}</div>
       </details>`;
     }
 
@@ -349,8 +384,9 @@
         return `<div class="game">
           <div class="game-info">
             <span class="name">${escapeHtml(g.name)}</span>
-            <div class="meta">${[a.primary, a.sub, a.vibe, a.intensity].map(v => escapeHtml(v || '')).join(' · ')}</div>
-            <div class="slogan">${escapeHtml(a.slogan || "")}</div>
+            <div class="meta">${[primaryLabel(a.primary), a.sub, a.vibe, a.intensity].map(v => escapeHtml(v || '')).join(' · ')}</div>
+            <div class="slogan">${escapeHtml(g.classification_evidence?.fields?.slogan?.source === 'template'
+              ? (a.slogan || '').replace('：射击 (FPS/TPS)，', '：射击，') : a.slogan || '')}</div>
             ${renderMembership(g)}${renderPlayFacets(g)}${renderManufacturers(g)}${renderFirstSeen(g)}
             ${renderEvidence(g)}${renderSuggestion(g, status || confidence)}
           </div>
@@ -372,20 +408,35 @@
     }
 
     function renderEvidence(game) {
+      const info = game.category_explanation;
+      const category = typeof info?.category === 'string' && primaryLabel(info.category.trim());
+      const primary = primaryLabel(game.analysis?.primary);
       const fields = game.classification_evidence?.fields || {};
-      const labels = {primary: '主类', sub: '子类', vibe: '氛围', intensity: '强度', slogan: '推荐语'};
+      const labels = {primary: category ? '网页主类' : '主类', sub: '子类', vibe: '氛围', intensity: '强度', slogan: '推荐语'};
       const states = {reviewed: '人工确认', inferred: '规则推断', unknown: '待核对', generated: '模板生成'};
-      const sources = {appid_override: 'AppID 校正', known_name: '名称规则', genre_rules: '类型规则',
+      const sources = {appid_override: 'AppID 校正', manual_override: '人工校正', known_name: '名称规则',
+                       genre_rules: '商店类型规则', description_rules: '商店描述规则',
                        name_genre_rules: '名称与类型规则', appid_gameplay: 'AppID 玩法依据',
                        template: '通用模板', reset: '原细项已失效', default: '默认值', unknown: '依据不足'};
       const reasons = {primary_changed: '主类已改变，原细项待重新核对', not_reviewed: '尚未核对',
                        no_recognized_genre: '缺少可识别的类型标签'};
       const entries = Object.entries(labels).map(([key, label]) => {
         const f = fields[key] || {};
-        const explanation = [sources[f.source], reasons[f.reason] || f.reason, f.reference].filter(Boolean).join('；');
-        return `<div>${label}：${escapeHtml(states[f.state] || '未记录依据')}${explanation ? ' — ' + escapeHtml(explanation) : ''}</div>`;
+        const reason = category && f.reason === info.reason ? '' : reasons[f.reason] || f.reason;
+        const value = key === 'primary' && category && primary && primary !== category ? escapeHtml(primary) + ' · ' : '';
+        const explanation = [sources[f.source], reason, f.reference].filter(Boolean).join('；');
+        return `<div>${label}：${value}${escapeHtml(states[f.state] || '未记录依据')}${explanation ? ' — ' + escapeHtml(explanation) : ''}</div>`;
       }).join('');
-      return `<details class="meta"><summary>分类依据</summary>${entries}</details>`;
+      if (!category) return `<details class="meta"><summary>分类依据</summary>${entries}</details>`;
+      const level = levels[info.confidence];
+      const source = [sources[info.source] || '来源未记录', level && '置信度' + level, info.rule_version].filter(Boolean).join(' · ');
+      const store = !game.description_preview && storeLink(game);
+      return `<details${statusEl.value === 'inferred' && wasInferred(game) ? ' open' : ''}>
+        <summary>分类依据 · 表格主类：${escapeHtml(category)}（${escapeHtml(states[info.state] || '待核对')}） · 视角：${perspectiveLabel(info.perspective)}</summary>
+        <dl><dt>来源</dt><dd>${escapeHtml(source)}</dd>${renderRuleDetails(info)}</dl>
+        <div class="meta">${entries}</div>
+        ${store ? `<div class="actions">${store}</div>` : ''}
+      </details>`;
     }
 
     primaryEl.addEventListener("change", filter);
@@ -425,13 +476,14 @@
       byId('reviewTitle').textContent = `${title} · ${game.name}（AppID ${id}）`;
       const hasExtra = Object.keys(extra).length > 0;
       byId('reviewFields').open = Boolean(suggestion && hasExtra);
+      const current = primaryLabel(game.category_explanation?.category);
       byId('reviewHint').textContent = suggestion
-        ? `原表主类为${p.main_category}，建议改为${p.candidate}。请填写依据并预览。确认后，所选主类将标为人工确认。`
+        ? `原表主类为${primaryLabel(p.main_category)}，建议改为${primaryLabel(p.candidate)}。请填写依据并预览。确认后，所选主类将标为人工确认。`
           + (hasExtra ? '已保留其他字段，请一并核对并在依据中说明。' : '')
-        : '';
+        : current && !undo ? `当前表格主类为${current}。请核对玩法，填写依据并预览。` : '';
       byId('ruleInputs').hidden = reviewAction === 'undo';
       byId('reviewReason').disabled = byId('reviewCategory').disabled = reviewAction === 'undo';
-      byId('reviewCategory').replaceChildren(new Option('请选择主类', ''), ...editor.categories.map(c => new Option(c, c)));
+      byId('reviewCategory').replaceChildren(new Option('请选择主类', ''), ...editor.categories.map(c => new Option(primaryLabel(c), c)));
       byId('reviewCategory').value = adopt ? p.candidate : keep ? p.main_category : main_category || '';
       byId('reviewReason').value = suggestion ? '' : reason || '';
       byId('reviewExtra').value = JSON.stringify(extra, null, 2);
@@ -462,7 +514,8 @@
         if (!dialog.open || JSON.stringify(change) !== JSON.stringify(currentChange())) return;
         const labels = {main_category:'表格主类', primary:'网页主类', sub:'细分流派', vibe:'氛围', intensity:'强度', slogan:'推荐语', developers:'开发商', publishers:'发行商'};
         const differences = Object.keys(labels).filter(k => JSON.stringify(result.before[k]) !== JSON.stringify(result.after[k]));
-        diff.textContent = differences.map(k => labels[k] + '：' + (result.before[k] ?? '未知') + ' → ' + (result.after[k] ?? '未知')).join('\n') || '分类值相同，本次更新校正依据。';
+        const display = (row, key) => (key === 'primary' || key === 'main_category' ? primaryLabel(row[key]) : row[key]) ?? '未知';
+        diff.textContent = differences.map(k => labels[k] + '：' + display(result.before, k) + ' → ' + display(result.after, k)).join('\n') || '分类值相同，本次更新校正依据。';
         diff.textContent += '\n生效规则：' + JSON.stringify(result.rule, null, 2);
         acceptedPreview = {...change, preview: result.preview}; apply.disabled = false;
       } catch (error) { clearPreview(); diff.textContent = error.message; }

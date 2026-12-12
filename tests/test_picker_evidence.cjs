@@ -132,6 +132,124 @@ const suggestion = {
   support: ['short_description', 'about_the_game', 'genre', 'title', 'tag:回合制'],
 };
 
+test('applied inference filter isolates unreviewed changes and expands the reason', async () => {
+  const {context, el} = createPage();
+  const games = ['description_rules', 'genre_rules', 'appid_override'].map((source, i) => ({
+    appid: String(41 + i), name: 'Game ' + i,
+    category_explanation: {category: '模拟经营', source, state: i === 2 ? 'reviewed' : 'inferred'},
+    description_preview: i === 2 ? null : {decision: 'unchanged'},
+  }));
+  const run = {description_preview: {decisions: {unchanged: 2}, rule_version: 'description-v3'}};
+  context.fetch = async () => ({ok: true, json: async () => ({games, run})});
+  await context.loadLibrary();
+  const status = el('suggestionStatus');
+  assert.equal(status.options.find(o => o.value === 'inferred').label, '已按描述改类（1）');
+  status.value = 'inferred';
+  status.events.change();
+  assert.equal(el('count').textContent, '1 款');
+  assert.match(el('list').innerHTML, /<details open>\s*<summary>分类依据/);
+  assert.doesNotMatch(el('list').innerHTML, /Game [12]/);
+});
+
+test('category explanation works outside the suggestion queue, including filters and manual preview', async () => {
+  const {context, el} = createPage();
+  const primary = '射击 (FPS/TPS)';
+  const games = [
+    {appid: '42', name: 'Orbit', analysis: {primary}, category_explanation: {
+      category: '射击', state: 'inferred', source: 'description_rules', reason: '简介和长说明均提到射击玩法。',
+      perspective: '俯视', confidence: 'high', rule_version: 'description-v3',
+      hits: [{field: 'short_description', term: '双摇杆射击', category: '射击'},
+        {field: 'about_the_game', term: '太空射击', category: '射击'}],
+      support: ['short_description', 'about_the_game', 'action_genre'],
+    }, classification_evidence: {fields: {primary: {state: 'inferred', source: 'description_rules'}}}},
+    {appid: '43', name: 'Other', analysis: {primary: '动作/冒险'}},
+  ];
+  const run = {run_id: 'one', editor: {revision: 'rev', categories: ['射击', '动作/冒险']}};
+  const requests = [];
+  context.fetch = async (url, init) => {
+    if (url === '/api/library?library=0') return {ok: true, json: async () => ({games, run})};
+    requests.push({url, body: JSON.parse(init.body)});
+    return {ok: true, json: async () => ({before: {primary}, after: {primary: '动作/冒险'}, preview: 'ok'})};
+  };
+  await context.loadLibrary();
+  assert.equal(el('suggestionFilters').hidden, true);
+  const option = el('primary').options.find(o => o.label === '射击');
+  assert.equal(option.value, primary);
+  el('primary').value = option.value;
+  el('primary').events.change();
+  assert.equal(el('count').textContent, '1 款');
+  const result = el('list').innerHTML;
+  for (const label of ['Orbit', '表格主类：射击（规则推断）', '视角：俯视', '商店描述规则', '置信度高',
+    'description-v3', '简介和长说明均提到射击玩法。', '简介「双摇杆射击」', '长说明「太空射击」',
+    '商店类型「动作」', '网页主类：规则推断', 'data-edit="42"', 'https://store.steampowered.com/app/42/']) {
+    assert.ok(result.includes(label), label);
+  }
+  assert.doesNotMatch(result, /Other|FPS|TPS|玩法建议|人工确认|data-adopt|data-keep/);
+  el('list').events.click({target: {closest: () => ({dataset: {edit: '42'}})}});
+  assert.match(el('reviewHint').textContent, /当前表格主类为射击/);
+  assert.equal(el('reviewCategory').value, '');
+  assert.equal(el('reviewApply').disabled, true);
+  el('reviewCategory').value = '动作/冒险';
+  el('reviewReason').value = '已核对核心玩法';
+  await el('reviewForm').events.submit({preventDefault() {}});
+  assert.match(el('reviewDiff').textContent, /网页主类：射击 → 动作\/冒险/);
+  assert.doesNotMatch(el('reviewDiff').textContent, /FPS|TPS/);
+  assert.deepEqual(requests, [{url: '/api/review/preview?library=0', body: {
+    action: 'edit', revision: 'rev', appid: '42', rule: {main_category: '动作/冒险', reason: '已核对核心玩法'},
+  }}]);
+  assert.equal(games[0].analysis.primary, primary);
+});
+
+test('category evidence distinguishes table decisions, webpage rules and missing perspective', () => {
+  const game = {analysis: {primary: '射击 (FPS/TPS)'}, classification_evidence: {
+    fields: {primary: {state: 'inferred', source: 'known_name'}}}};
+  const render = category_explanation => context.renderEvidence({...game, category_explanation});
+  const genre = render({category: '策略', state: 'inferred', source: 'genre_rules', matched_genres: ['strategy', '策略']});
+  assert.match(genre, /表格主类：策略（规则推断） · 视角：未知/);
+  assert.match(genre, /商店类型规则.*匹配类型.*strategy、策略/s);
+  assert.match(genre, /网页主类：射击 · 规则推断 — 名称规则/);
+  const unknown = render({category: '其他', state: 'unknown', source: 'unknown', confidence: 'none',
+    reason: '描述同时命中多个类别，暂缓分类。', hits: [], support: []});
+  assert.match(unknown, /表格主类：其他（待核对）.*描述同时命中多个类别，暂缓分类。/s);
+  assert.doesNotMatch(genre + unknown, /人工确认|第一人称|第三人称|置信度|undefined/);
+  const reviewed = render({category: '射击', state: 'reviewed', source: 'manual_override', reason: '核对过商店页'});
+  assert.match(reviewed, /表格主类：射击（人工确认） · 视角：未知.*核对过商店页/s);
+  for (const empty of [undefined, null, {}, {category: ''}]) {
+    assert.match(render(empty), /主类：规则推断 — 名称规则/);
+    assert.doesNotMatch(render(empty), /表格主类|视角|undefined/);
+  }
+});
+
+test('suggested perspective and deferral reasons stay separate from current evidence', () => {
+  const game = {appid: '42', category_explanation: {
+    category: '动作/冒险', state: 'inferred', source: 'genre_rules', perspective: '未知'},
+    description_preview: {...suggestion, candidate: '射击', picker_primary: '射击 (FPS/TPS)',
+      perspective: '第三人称', reason: '简介明确说明第三人称射击。'}};
+  const current = context.renderEvidence(game);
+  const preview = context.renderSuggestion(game);
+  assert.match(current, /表格主类：动作\/冒险.*视角：未知/);
+  assert.doesNotMatch(current, /第三人称|建议改为|href=/);
+  assert.match(preview, /建议改为射击.*描述视角.*第三人称.*简介明确说明第三人称射击。/s);
+  assert.doesNotMatch(preview, /FPS|TPS|网页主类为射击/);
+  const guarded = context.renderSuggestion({description_preview: {
+    decision: 'guarded', main_category: '其他', reason: '只有长说明中的缩写，缺少旁证。'}});
+  assert.match(guarded, /依据不足.*只有长说明中的缩写，缺少旁证。/s);
+  assert.doesNotMatch(guarded, /候选主类|data-adopt|data-keep|描述视角/);
+});
+
+test('category details escape text and ignore malformed evidence and invalid store IDs', () => {
+  const bad = '<img src=x onerror=alert(1)>';
+  const info = {category: bad, reason: bad, rule_version: bad, matched_genres: [null, bad],
+    support: ['tag:' + bad, null], hits: [null, {term: bad, category: bad}], perspective: bad, source: bad};
+  const details = context.renderEvidence({appid: '1" onclick="oops', category_explanation: info});
+  const preview = context.renderSuggestion({description_preview: {...info, decision: 'conflict'}});
+  for (const result of [details, preview]) {
+    assert.match(result, /原因<\/dt><dd>&lt;img/);
+    assert.match(result, /标签「&lt;img/);
+    assert.doesNotMatch(result, /<img|href=|onclick=|undefined/);
+  }
+});
+
 test('description details escape display text and only link to the numeric AppID', () => {
   const game = {appid: '42', description_preview: {...suggestion, reference: 'javascript:alert(42)'}};
   const rendered = context.renderSuggestion(game);

@@ -23,11 +23,14 @@ def main():
     try:
         from steam_library_toolkit.storage.output_paths import validate_output_paths
         validate_output_paths([args.csv, args.md], sources=[args.input])
-        library, selected = load_selected(args)
+        library, selected, saved = load_selected(args, artifact='classified.json')
     except (OSError, ValueError) as exc:
         parser.exit(1, f"分类失败：{exc}\n")
     try:
-        classified = classify_library(selected)
+        extra = [row for row in selected if row['appid'] not in saved]
+        if extra:
+            saved.update({r['appid']: r for r in classify_library(extra)})
+        classified = [saved[row['appid']] for row in selected]
     except (OSError, ValueError):
         parser.exit(1, '分类失败：请检查 AppID 校正规则文件\n')
 

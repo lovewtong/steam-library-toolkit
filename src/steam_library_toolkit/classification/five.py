@@ -348,7 +348,13 @@ def _classify_one(game):
         }
     }
 
-def classify_one(game, overrides=None):
+def reset_details(analysis, fields):
+    for key, value in (('sub', '待核对'), ('vibe', '待核对'), ('intensity', '未知')):
+        analysis[key] = value
+        fields[key] = {'source': 'reset', 'state': 'unknown', 'reason': 'primary_changed'}
+
+
+def classify_one(game, overrides=None, *, compare_table_category=False):
     from steam_library_toolkit.classification.overrides import load_overrides, correction, evidence, MAIN_TO_PRIMARY
     overrides = load_overrides() if overrides is None else overrides
     result = _classify_one(game)
@@ -372,11 +378,13 @@ def classify_one(game, overrides=None):
     if rule and 'main_category' in rule:
         primary = MAIN_TO_PRIMARY[rule['main_category']]
         changed = analysis['primary'] != primary
+        if compare_table_category and not known:
+            # Strategy and Simulation share a picker label. Confirming a new
+            # table category must not resurrect details from the old one.
+            changed |= genre_category(game.get('genres'))[0] != rule['main_category']
         sub_changed = 'sub' in rule and analysis['sub'] != rule['sub']
         if changed:
-            for key, value in (('sub', '待核对'), ('vibe', '待核对'), ('intensity', '未知')):
-                analysis[key] = value
-                fields[key] = {'source': 'reset', 'state': 'unknown', 'reason': 'primary_changed'}
+            reset_details(analysis, fields)
         analysis['primary'] = primary
         fields['primary'] = {**evidence(rule), 'state': 'reviewed'}
         if changed or sub_changed or not known:

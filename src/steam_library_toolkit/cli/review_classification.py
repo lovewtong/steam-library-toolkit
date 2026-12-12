@@ -7,7 +7,8 @@ from pathlib import Path
 import tempfile
 
 from steam_library_toolkit.classification.overrides import validated_rules
-from steam_library_toolkit.classification.review_queue import REASONS, review_queue
+from steam_library_toolkit.classification.review_queue import REASONS, primary_evidence, review_queue
+from steam_library_toolkit.sources.metadata import inherit_field_evidence
 from steam_library_toolkit.web.view_model import normalized_games
 from steam_library_toolkit.storage.runs import manifest_path, read_generation
 
@@ -28,17 +29,39 @@ def build_review(source, *, descriptions=None):
                                           'classification_overrides.json', expected_pointer=before)
     rows, audit = payloads['steam_library.json'], payloads['steam_library.audit.json']
     table = payloads['classified.json']
-    games = normalized_games(payloads['steam_library_classified.json'])
+    saved_games = payloads['steam_library_classified.json']
+    games = normalized_games(saved_games)
     rules = validated_rules(payloads['classification_overrides.json'])
     client = audit.get('sources', {}).get('client_library', {})
+    parent, classification = audit.get('parent_run') or {}, audit.get('classification') or {}
+    if not isinstance(parent, dict) or not isinstance(classification, dict):
+        raise ValueError('REVIEW_RUN_MISMATCH')
     run = audit['run_id']
     report = {'schema_version': 1, 'kind': 'classification_review_queue', 'scope': 'primary_classification',
               'run_id': run, 'source_manifest_sha256': hashlib.sha256(before).hexdigest(),
+              'operation': audit.get('operation'), 'parent_run_id': parent.get('run_id'),
+              'description_policy': audit.get('description_policy'),
+              'description_inferred': classification.get('description_inferred'),
               'source_producer': audit.get('producer'), 'membership_observed_at': client.get('fetched_at'),
               'membership': audit.get('membership'),
               'membership_sources': {name: s.get('fetched_at') for name, s in audit.get('sources', {}).items()
                                      if name in ('client_library', 'family_library')},
               **review_queue(rows, audit, table, games, rules, run, descriptions=descriptions)}
+    if audit.get('description_policy'):
+        # The browser model intentionally omits details. For offline comparison use
+        # the saved picker proof independently of the table, plus the genre observation.
+        proofs = {int(g['appid']): primary_evidence(g, 'primary') for g in saved_games}
+        effective = inherit_field_evidence(rows, audit.get('metadata'))
+        for item in report['items']:
+            proof = proofs[item['appid']]
+            table_proof = item['table']['primary_evidence']
+            if 'description_rules' in (proof.get('source'), table_proof.get('source')):
+                if proof != table_proof:
+                    raise ValueError('REVIEW_DESCRIPTION_MISMATCH')
+                item['picker']['evidence']['fields']['primary'] = proof
+                genre = effective[str(item['appid'])]['genres']
+                item['genre_evidence'] = {k: genre.get(k) for k in (
+                    'state', 'source', 'fetched_at', 'read_at', 'identity_state', 'requested_appid', 'returned_appid')}
     if pointer.read_bytes() != before:
         raise ValueError('REVIEW_GENERATION_CHANGED')
     return report, pointer, before, directory
@@ -116,8 +139,10 @@ def main(argv=None):
                       'title': '名称', 'action_genre': '动作类型'}
             basis = '、'.join('标签 ' + k[4:] if k.startswith('tag:') else labels[k]
                              for k in suggestion['support'])
-            print(f"  建议 {suggestion['candidate']}，对应核心玩法 {suggestion['picker_primary']}，"
+            primary_label = '射击' if suggestion['candidate'] == '射击' else suggestion['picker_primary']
+            print(f"  建议 {suggestion['candidate']}，对应核心玩法 {primary_label}，"
                   f"命中「{terms}」，依据为{basis}，置信度{level}（未应用）")
+            print(f"  {suggestion['reason']} 描述视角为{suggestion['perspective']}。")
     if args.output:
         print(f'完整清单已导出：{args.output}（含个人游戏清单，请保存在本地）')
     print('核对后编辑 classification_overrides.local.json，再用 steam-library reclassify（源码也可用 steam_reclassify.py）发布独立运行并重新检查。')

@@ -16,21 +16,25 @@ from steam_library_toolkit.sources.reconcile import utc_now, select_for_classifi
 from steam_library_toolkit.sources.metadata import apply_observation, coverage, inherit_field_evidence
 
 
-def _frozen_rules(rows, payloads, audit):
-    """A description backfill must reproduce the source classifications exactly."""
-    from steam_library_toolkit.classification.five import classify_one
-    from steam_library_toolkit.classification.tables import classify_library
+def _frozen_rules(rows, payloads, audit, *, descriptions_only):
+    """Keep the source rules for inference runs and reproduce backfills exactly."""
+    from steam_library_toolkit.classification.pipeline import classify_run
     from steam_library_toolkit.classification.overrides import validated_rules
+    if 'classification_overrides.json' not in payloads:
+        raise ValueError('ENRICH_SOURCE_INVALID：推断库缺少已核验的校正规则')
     rules = validated_rules(payloads['classification_overrides.json'])
     selected = select_for_classification(rows)
     ids = {str(row['appid']) for row in selected}
     original = payloads['steam_library.audit.json'].get('browser_rules', {}).get('apps', {})
+    if not rules.keys() <= ids or any(rules.get(k) != v for k, v in original.items() if k in ids):
+        raise ValueError('ENRICH_REBUILD_REQUIRED' if descriptions_only else 'ENRICH_SOURCE_INVALID')
+    if not descriptions_only:
+        # publish_run applies the merged browser rules. Leaving source edits
+        # in the baseline here would resurrect a deletion accepted by the merge.
+        return {k: v for k, v in rules.items() if k not in original}
+    table, five = classify_run(selected, rules, audit)
     if (audit['browser_rules']['apps'] != original
-            or any(rules.get(k) != v for k, v in original.items() if k in ids)
-            or not rules.keys() <= ids
-            or classify_library(selected, rules) != payloads['classified.json']
-            or [{**classify_one(row, rules), 'run_id': row['run_id']} for row in selected]
-            != payloads['steam_library_classified.json']):
+            or table != payloads['classified.json'] or five != payloads['steam_library_classified.json']):
         raise ValueError('ENRICH_REBUILD_REQUIRED：请先重建分类或使用新的输出路径')
     return rules
 
@@ -54,14 +58,14 @@ def _retain_description_history(previous_output, metadata, rows):
         record = metadata['description_evidence'].get(key)
         candidate = records.get(key)
         # A cache replay can upgrade the vocabulary without changing fetched_at.
-        # Keep this upgrade on subsequent partial runs. A newer v1 observation
-        # still protects against older responses, but cannot produce a preview.
+        # Keep this upgrade on subsequent partial runs. Evidence from an earlier
+        # rule version still blocks older responses, but cannot produce a preview.
         if (record_issue(row['appid'], candidate, allow_previous=True) is None
                 and candidate['fetched_at'] <= now
                 and (not record or candidate['fetched_at'] > record['fetched_at']
                      or (candidate['fetched_at'] == record['fetched_at']
                          and candidate['rule_version'] == RULE_VERSION
-                         and record.get('rule_version') == 'description-v1'))):
+                         and record.get('rule_version') in ('description-v1', 'description-v2')))):
             record = metadata['description_evidence'][key] = deepcopy(candidate)
         # A failure may have reached the published audit even if writing the
         # cache failed. Only strictly newer verified evidence supersedes it.
@@ -87,7 +91,8 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         if not manifest_path(source).exists():
             raise ValueError('ENRICH_SOURCE_INVALID：需要带 current.json 指针的已核验运行')
         frozen = ('classified.json', 'steam_library_classified.json', 'classification_overrides.json')
-        directory, payloads = read_generation(source, *(frozen if descriptions_only else ()))
+        directory, payloads = read_generation(source, *(frozen if descriptions_only else ()),
+                                              optional=('classification_overrides.json',))
         library_path = directory / 'steam_library.json'
         rows = payloads['steam_library.json']
         audit = dict(payloads['steam_library.audit.json'])
@@ -111,7 +116,9 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         if audit['status'] == 'suspicious_change':
             raise RuntimeError('SUSPICIOUS_REMOVAL：目标现有成员与源库差异过大，请使用新的输出路径')
         previous_output = prepare_derived_rules(source, output, audit)
-        overrides = _frozen_rules(rows, payloads, audit) if descriptions_only else None
+        overrides = None
+        if descriptions_only or audit.get('description_policy'):
+            overrides = _frozen_rules(rows, payloads, audit, descriptions_only=descriptions_only)
         previous = audit.get('metadata') or {}
         scope = 'all_games' if descriptions_only else 'all_apps'
         metadata = {'enabled': True, 'scope': 'selected_apps' if appids else scope,
@@ -161,6 +168,20 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         metadata['elapsed_seconds'] = round(time.monotonic() - started, 3)
         metadata['coverage_after'] = coverage(rows)
         metadata['state'] = 'complete' if metadata.get('success', 0) == len(selected) else 'partial'
+        if descriptions_only and audit.get('description_policy'):
+            # Backfill may supply new evidence, never change the saved classifications.
+            from steam_library_toolkit.classification.pipeline import classify_run
+            for key, current_record in metadata['description_evidence'].items():
+                # A cache hit of the exact same observation is not a new basis for
+                # classification. Its read time and transport remain in apps.
+                old = previous.get('description_evidence', {}).get(key)
+                if (old and current_record.get('source') == 'store_cache'
+                        and {**current_record, 'source': old.get('source'), 'read_at': old.get('read_at')} == old):
+                    metadata['description_evidence'][key] = old
+            current = classify_run(select_for_classification(rows), overrides, audit)
+            for block, name in zip(current, ('classified.json', 'steam_library_classified.json')):
+                if block != [{**item, 'run_id': audit['run_id']} for item in payloads[name]]:
+                    raise ValueError('ENRICH_REBUILD_REQUIRED')
         # Request success and field coverage are independent; prior evidence may be retained.
         result = publish_run(output, rows, audit, overrides=overrides)
         return result, metadata
