@@ -12,11 +12,30 @@ from steam_library_toolkit.storage.lock import collection_lock
 from steam_library_toolkit.storage.browser_rules import BrowserRulesConflict, prepare_derived_rules
 from steam_library_toolkit.storage.runs import (check_previous, manifest_path, new_run_metadata, publish_run,
                         resolve_artifact, read_generation)
-from steam_library_toolkit.sources.reconcile import utc_now
+from steam_library_toolkit.sources.reconcile import utc_now, select_for_classification
 from steam_library_toolkit.sources.metadata import apply_observation, coverage, inherit_field_evidence
 
 
-def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=2):
+def _frozen_rules(rows, payloads, audit):
+    """A description backfill must reproduce the source classifications exactly."""
+    from steam_library_toolkit.classification.five import classify_one
+    from steam_library_toolkit.classification.tables import classify_library
+    from steam_library_toolkit.classification.overrides import validated_rules
+    rules = validated_rules(payloads['classification_overrides.json'])
+    selected = select_for_classification(rows)
+    ids = {str(row['appid']) for row in selected}
+    original = payloads['steam_library.audit.json'].get('browser_rules', {}).get('apps', {})
+    if (audit['browser_rules']['apps'] != original
+            or any(rules.get(k) != v for k, v in original.items() if k in ids)
+            or not rules.keys() <= ids
+            or classify_library(selected, rules) != payloads['classified.json']
+            or [{**classify_one(row, rules), 'run_id': row['run_id']} for row in selected]
+            != payloads['steam_library_classified.json']):
+        raise ValueError('ENRICH_REBUILD_REQUIRED：请先重建分类或使用新的输出路径')
+    return rules
+
+
+def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=2, descriptions_only=False):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError('ENRICH_WORKERS_INVALID：并发数必须在 1 到 4 之间')
     source, output = library_target(source), library_target(output)
@@ -27,16 +46,18 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
     with collection_lock(output, extra_paths=(source,)):
         if not manifest_path(source).exists():
             raise ValueError('ENRICH_SOURCE_INVALID：需要带 current.json 指针的已核验运行')
-        directory, payloads = read_generation(source)
+        frozen = ('classified.json', 'steam_library_classified.json', 'classification_overrides.json')
+        directory, payloads = read_generation(source, *(frozen if descriptions_only else ()))
         library_path = directory / 'steam_library.json'
         rows = payloads['steam_library.json']
-        audit = payloads['steam_library.audit.json']
+        audit = dict(payloads['steam_library.audit.json'])
         from steam_library_toolkit.sources.membership import trusted_current_membership
         if (not trusted_current_membership(audit) or audit['status'] == 'suspicious_change'
                 or any(r.get('run_id') != audit['run_id'] for r in rows)):
             raise ValueError('ENRICH_SOURCE_INVALID：需要可信客户端成员运行')
-        selected = set(appids) if appids else {r['appid'] for r in rows}
-        if not selected <= {r['appid'] for r in rows}:
+        eligible = {r['appid'] for r in (select_for_classification(rows) if descriptions_only else rows)}
+        selected = set(appids) if appids else eligible
+        if not selected <= eligible:
             raise ValueError('ENRICH_APPID_INVALID：指定应用不在源库中')
         parent = {'run_id': audit['run_id'], 'producer': deepcopy(audit.get('producer')),
                   'generated_at': audit.get('generated_at')}
@@ -50,7 +71,13 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         if audit['status'] == 'suspicious_change':
             raise RuntimeError('SUSPICIOUS_REMOVAL：目标现有成员与源库差异过大，请使用新的输出路径')
         prepare_derived_rules(source, output, audit)
-        metadata = {'enabled': True, 'scope': 'selected_apps' if appids else 'all_apps',
+        overrides = _frozen_rules(rows, payloads, audit) if descriptions_only else None
+        previous = audit.get('metadata') or {}
+        scope = 'all_games' if descriptions_only else 'all_apps'
+        metadata = {'enabled': True, 'scope': 'selected_apps' if appids else scope,
+                    'descriptions_only': descriptions_only,
+                    'description_evidence': deepcopy(previous.get('description_evidence', {})),
+                    'description_failures': dict(previous.get('description_failures', {})),
                     'requested': len(selected), 'apps': {}, 'started_at': utc_now(),
                     'workers': workers, 'coverage_before': coverage(rows),
                     'effective_fields': inherit_field_evidence(rows, audit.get('metadata'))}
@@ -69,15 +96,19 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
 
         def fetch(row):
             stats, observation = {}, {}
+            options = {}
+            if descriptions_only:
+                options.update(require_descriptions=True,
+                               failed_at=previous.get('description_failures', {}).get(str(row['appid'])))
             details = cached_store_details(row['appid'], cache_dir or CACHE_DIR,
-                                           refresh, stats, cancel_event=cancel, observation=observation)
+                                           refresh, stats, cancel_event=cancel, observation=observation, **options)
             return details, stats, observation
         selected_rows = [row for row in rows if row['appid'] in selected]
         pool = ThreadPoolExecutor(max_workers=workers)
         try:
             results = pool.map(fetch, selected_rows)
             for completed, (row, (details, stats, observation)) in enumerate(zip(selected_rows, results), 1):
-                apply_observation(row, details, stats, observation, metadata)
+                apply_observation(row, details, stats, observation, metadata, descriptions_only=descriptions_only)
                 if completed % 25 == 0 or completed == len(selected):
                     print(f'补全商店元数据：{completed}/{len(selected)}', flush=True)
         finally:
@@ -88,7 +119,7 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         metadata['coverage_after'] = coverage(rows)
         metadata['state'] = 'complete' if metadata.get('success', 0) == len(selected) else 'partial'
         # Request success and field coverage are independent; prior evidence may be retained.
-        result = publish_run(output, rows, audit)
+        result = publish_run(output, rows, audit, overrides=overrides)
         return result, metadata
 
 
@@ -100,13 +131,15 @@ def main(argv=None):
     parser.add_argument('--appid', action='append', type=int, default=[], help='仅补全指定应用；可重复')
     parser.add_argument('--cache-dir', type=Path)
     parser.add_argument('--refresh-metadata', action='store_true')
+    parser.add_argument('--descriptions-only', action='store_true',
+                        help='仅为游戏补齐开发者描述依据，沿用源分类和其他元数据')
     parser.add_argument('--workers', type=int, choices=range(1, 5), default=2,
                         help='补全并发数（1–4，默认 2）；所有线程共享商店请求间隔')
     args = parser.parse_args(argv)
     try:
         (output, pointer, warnings), metadata = enrich(args.input, args.output, cache_dir=args.cache_dir,
                                                        refresh=args.refresh_metadata, appids=args.appid,
-                                                       workers=args.workers)
+                                                       workers=args.workers, descriptions_only=args.descriptions_only)
     except KeyboardInterrupt:
         print('已取消补全；请以 current.json 指向的完整运行为准')
         return 130
@@ -116,6 +149,9 @@ def main(argv=None):
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
         # Arbitrary paths, response bodies and instance values must not leak from errors.
         code = str(error).split('：', 1)[0]
+        if code == 'ENRICH_REBUILD_REQUIRED':
+            print('描述补全失败：源分类与当前程序或目标校正不一致，请先 reclassify 重建或改用新输出路径。')
+            return 1
         allowed = {'ENRICH_OUTPUT_CONFLICT', 'ENRICH_SOURCE_INVALID', 'ENRICH_APPID_INVALID', 'ENRICH_WORKERS_INVALID',
                    'GENERATION_MISMATCH', 'GENERATION_INVALID', 'SCHEMA_INVALID',
                    'SUSPICIOUS_REMOVAL', 'ACCOUNT_MISMATCH', 'OUTPUT_BUSY'}
@@ -124,6 +160,11 @@ def main(argv=None):
         return 1
     print(f"补全状态：{metadata['state']}；成功：{metadata.get('success', 0)}/{metadata['requested']}")
     fields = metadata['coverage_after']
+    if args.descriptions_only:
+        records = metadata['description_evidence']
+        present = sum(1 for key in metadata['apps'] if not records.get(key, {}).get('historical')
+                      and any(f['state'] == 'present' for f in records.get(key, {}).get('fields', {}).values()))
+        print(f"选中游戏有可用描述：{present}/{metadata['requested']}。使用 review --descriptions 离线预览。")
     print(f"总库字段覆盖：类型标签 {fields['genres']['nonempty']}；"
           f"开发商 {fields['developers']['nonempty']}；发行商 {fields['publishers']['nonempty']}；"
           f"多人支持未知 {fields['is_multiplayer']['unknown']}；"

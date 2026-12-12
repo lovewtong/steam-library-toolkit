@@ -3,6 +3,7 @@ from copy import deepcopy
 import threading
 import time
 from steam_library_toolkit.sources.http import check_cancel, SourceCoolingDown, wait_delay
+from steam_library_toolkit.sources.descriptions import record_descriptions
 
 MANUFACTURER_FIELDS = ('developers', 'publishers')
 LIST_FIELDS = ('genres', 'categories', *MANUFACTURER_FIELDS)
@@ -167,18 +168,20 @@ def inherit_field_evidence(rows, previous_metadata):
     return result
 
 
-def apply_observation(row, details, stats, observation, metadata):
+def apply_observation(row, details, stats, observation, metadata, *, descriptions_only=False):
     state = next((s for s in ('success', 'not_found', 'access_denied', 'rate_limited',
                               'parse_error', 'transient_error', 'deferred', 'identity_missing',
                               'identity_invalid', 'identity_mismatch') if stats.get(s)), 'unavailable')
-    applied = merge_fields(row, details) if details is not None else []
+    applied = merge_fields(row, details) if details is not None and not descriptions_only else []
     states = details.get('field_states', {}) if details is not None else {}
     source = observation.get('source', 'store_cache')
     entry = {'state': state, 'cache_hit': bool(stats.get('cache_hits')), **observation}
     if details is not None:
         entry.update(fields=states, applied_fields=applied)
     entry['field_actions'] = {key: {'action': 'updated' if key in applied else 'retained',
-        'reason': 'observed' if key in applied else states.get(key, state)} for key in FIELDS}
+        'reason': 'descriptions_only' if descriptions_only else
+                  'observed' if key in applied else states.get(key, state)} for key in FIELDS}
+    record_descriptions(row['appid'], details, entry, metadata)
     metadata.setdefault('apps', {})[str(row['appid'])] = entry
     effective = metadata.setdefault('effective_fields', {}).setdefault(
         str(row['appid']), {key: _unknown_evidence() for key in FIELDS})

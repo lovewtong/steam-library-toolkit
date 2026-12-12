@@ -111,7 +111,20 @@ steam-library picker --serve --input library.json
 
 并发数为 1–4，共享请求启动间隔与冷却。缺失或非法字段保留旧值，明确空数组可以替换旧数组。请求成功不代表字段齐全；`metadata.state=partial` 表示请求覆盖不完整，不会因此删除游戏。
 
-成功响应缓存七天，`not_found` 缓存六小时，临时错误使用更短有效期。未找到不代表永久下架。当前 `main` 使用缓存 v6，旧条目按需重取；已发布版本使用各自的缓存格式。详见[元数据语义](docs/guides/METADATA_ENRICHMENT.md)。
+成功响应缓存七天，`not_found` 缓存六小时，临时错误使用更短有效期。未找到不代表永久下架。当前源码使用缓存 v7。详见[元数据语义](docs/guides/METADATA_ENRICHMENT.md)。
+
+### 预览玩法建议
+
+以下选项需要使用 v1.4.0 之后的源码。新商店请求会同时提取简介和长说明中的玩法依据。如果已有这些依据，直接对相应库运行第二条命令即可。
+
+```powershell
+.\.venv\Scripts\python.exe steam_enrich.py --input outputs/enriched.json --descriptions-only -o outputs/described.json
+.\.venv\Scripts\python.exe steam_review_classification.py --input outputs/described.json --descriptions -o outputs/suggestions.local.json
+```
+
+第一条命令仅为缺少可用缓存的游戏请求公开商店。可重复传入 `--appid` 限定范围。旧版分类结果如与当前规则不一致，先用 `steam_reclassify.py` 另存新库。补描述会核对原分类，保留其他元数据，新增请求只写专用缓存。
+
+第二条命令仅读取保存的运行，终端只列出建议改类项，导出文件包含完整待复核队列。加上 `--descriptions short` 可只看简介。多个目标类冲突、历史依据和已确认主类都不会产生改类建议。置信度表示证据强弱，没有做概率校准。建议不会自动应用。缓存和复核文件应留在本机。
 
 ## 数据文件与备份
 

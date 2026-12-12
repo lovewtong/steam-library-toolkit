@@ -1,4 +1,4 @@
-"""Triage frozen classifications offline; never infer corrections or modify rules."""
+"""Triage frozen classifications offline, optionally showing advisory evidence."""
 import argparse
 from collections import Counter
 from copy import deepcopy
@@ -35,8 +35,8 @@ def primary_evidence(game, field):
     return result if isinstance(result, dict) else {}
 
 
-def build_review(source):
-    """Use only saved values, never current name rules or personal overrides."""
+def build_review(source, *, descriptions=None):
+    """Use saved values and optional versioned signals, never current names or local overrides."""
     source = Path(source).resolve()
     pointer = source if source.name.endswith('.current.json') else manifest_path(source)
     if not pointer.is_file():
@@ -119,6 +119,9 @@ def build_review(source):
               'summary': {'games': len(games), 'queued': len(items), 'not_queued': len(games) - len(items),
                           'reason_counts': dict(Counter(r for item in items for r in item['reasons']))},
               'reason_labels': REASONS.copy(), 'items': items}
+    if descriptions is not None:
+        from steam_library_toolkit.classification.description_preview import attach_previews
+        attach_previews(report, audit.get('metadata'), descriptions)
     if pointer.read_bytes() != before:
         raise ValueError('REVIEW_GENERATION_CHANGED')
     return report, pointer, before, directory
@@ -155,11 +158,13 @@ def main(argv=None):
     parser.add_argument('--input', required=True, type=Path)
     parser.add_argument('-o', '--output', type=Path, help='可选导出到全新的本地 JSON；不覆盖已有文件')
     parser.add_argument('--limit', type=int, default=20, help='终端最多展示多少项；导出始终包含完整队列')
+    parser.add_argument('--descriptions', nargs='?', choices=('short', 'full'), const='full',
+                        help='离线预览开发者描述建议，short 仅简介，full 含长说明。不会应用分类')
     args = parser.parse_args(argv)
     if args.limit < 0:
         parser.error('--limit 必须为非负整数')
     try:
-        report, pointer, before, directory = build_review(args.input)
+        report, pointer, before, directory = build_review(args.input, descriptions=args.descriptions)
         if args.output:
             export_review(args.output, report, pointer, before, directory)
     except (OSError, ValueError, KeyError, TypeError):
@@ -169,11 +174,25 @@ def main(argv=None):
     print('原因可重叠；差异不等于错误，未入队也不代表全部字段已审核。')
     for reason, count in summary['reason_counts'].items():
         print(f'  {REASONS[reason]}：{count}')
-    for item in report['items'][:args.limit]:
+    display = report['items']
+    if args.descriptions:
+        counts = report['description_preview']['decisions']
+        print(f"描述预览（仅待复核项）：建议 {counts.get('suggest', 0)}，冲突 {counts.get('conflict', 0)}，"
+              f"原类相符 {counts.get('unchanged', 0)}，受限 {counts.get('guarded', 0)}，已校正 {counts.get('reviewed', 0)}，"
+              f"未命中 {counts.get('no_signal', 0)}，无描述 {counts.get('unavailable', 0)}，"
+              f"历史 {counts.get('historical', 0)}，无效或版本不符 {counts.get('invalid', 0) + counts.get('version_mismatch', 0)}")
+        display = [item for item in display if item['description_preview']['candidate']]
+    for item in display[:args.limit]:
         name = json.dumps(item['name'], ensure_ascii=False)
         table = json.dumps(item['table']['main_category'], ensure_ascii=False)
         primary = json.dumps(item['picker']['analysis']['primary'], ensure_ascii=False)
         print(f"P{item['priority']} AppID {item['appid']} {name}：表格 {table} / picker {primary}")
+        if args.descriptions:
+            suggestion = item['description_preview']
+            terms = '、'.join(hit['term'] for hit in suggestion['hits'])
+            level = '中' if suggestion['confidence'] == 'medium' else '低'
+            print(f"  建议 {suggestion['candidate']}，对应核心玩法 {suggestion['picker_primary']}，"
+                  f"命中「{terms}」，置信度{level}（未应用）")
     if args.output:
         print(f'完整清单已导出：{args.output}（含个人游戏清单，请保存在本地）')
     print('核对后编辑 classification_overrides.local.json，再用 steam-library reclassify（源码也可用 steam_reclassify.py）发布独立运行并重新检查。')
