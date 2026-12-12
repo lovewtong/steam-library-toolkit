@@ -116,8 +116,10 @@ def main(argv=None):
                       'title': '名称', 'action_genre': '动作类型'}
             basis = '、'.join('标签 ' + k[4:] if k.startswith('tag:') else labels[k]
                              for k in suggestion['support'])
-            print(f"  建议 {suggestion['candidate']}，对应核心玩法 {suggestion['picker_primary']}，"
+            primary_label = '射击' if suggestion['candidate'] == '射击' else suggestion['picker_primary']
+            print(f"  建议 {suggestion['candidate']}，对应核心玩法 {primary_label}，"
                   f"命中「{terms}」，依据为{basis}，置信度{level}（未应用）")
+            print(f"  {suggestion['reason']} 描述视角为{suggestion['perspective']}。")
     if args.output:
         print(f'完整清单已导出：{args.output}（含个人游戏清单，请保存在本地）')
     print('核对后编辑 classification_overrides.local.json，再用 steam-library reclassify（源码也可用 steam_reclassify.py）发布独立运行并重新检查。')

@@ -4,9 +4,8 @@ import hmac
 import json
 import secrets
 
-from steam_library_toolkit.classification.five import classify_one
+from steam_library_toolkit.classification.pipeline import classify_run
 from steam_library_toolkit.classification.overrides import validated_rules
-from steam_library_toolkit.classification.tables import classify_library
 from steam_library_toolkit.paths import library_target
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_membership_row
 from steam_library_toolkit.sources.reconcile import select_for_classification
@@ -57,8 +56,7 @@ class ClassificationEditor:
             # Changing an old run with different classifier semantics could
             # silently alter unrelated games. Require an explicit rebuild first.
             run_id = audit["run_id"]
-            before_table = classify_library(selected, rules)
-            before_five = [{**classify_one(r, rules), "run_id": run_id} for r in selected]
+            before_table, before_five = classify_run(selected, rules, audit)
             if (before_table != data["classified.json"] or before_five != data["steam_library_classified.json"]):
                 raise ReviewConflict("当前分类程序与保存的结果不同，请先用 reclassify 生成新库。")
             previous = rules.get(appid)
@@ -87,8 +85,7 @@ class ClassificationEditor:
             if not apply:
                 old_table = next(item for item in before_table if str(item["appid"]) == appid)
                 old_five = next(item for item in before_five if item["appid"] == appid)
-                new_table = classify_library([row], rules)[0]
-                new_five = classify_one(row, rules)
+                (new_table,), (new_five,) = classify_run([row], rules, audit)
                 return {"preview": token, "before": self.display(old_table, old_five),
                         "after": self.display(new_table, new_five), "rule": proposed}
             if token != request.get("preview"):

@@ -134,9 +134,24 @@ Run `python steam_picker.py --serve --input outputs/described.json`. Choose **�
 
 Append `--edit-classification` to the browser command to review a game. **采纳建议** (adopt) and **保留原类** (keep) preselect the suggested or current table category. Enter your reason, check any extra fields and preview both views. Confirming creates a new run and marks the primary category as reviewed in either case. Close the dialog to leave an uncertain game in the queue. The undo control stays above the results even if the filters hide the game.
 
-Each suggestion lists the fields that support it. High confidence requires a matching summary and long description, an explicit gameplay phrase and a matching genre or title. Low confidence means the long description needs corroboration. Titles, genres and tags alone cannot generate a suggestion.
+Each suggestion lists the fields that support it. High confidence requires an explicit phrase in each description and a matching genre or title. A pair of gameplay actions can support a suggestion. Titles, genres and tags alone cannot generate one.
 
 If the command reports an older evidence version, use that run as the input to the first command and choose a fresh output path. Then review the new run. Valid cached descriptions can be reused. The phrases saved in an old audit lack the context needed to evaluate the new rules.
+
+### Classify games from store descriptions
+
+Use a source checkout with `description-v3`. Start with the described run above, or a new collection with store metadata. A run with only a membership list needs ordinary enrichment first. Description-only enrichment never fills in missing store genres.
+
+```powershell
+.\.venv\Scripts\python.exe steam_reclassify.py --input outputs/described.json --use-descriptions -o outputs/inferred.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --edit-classification --input outputs/inferred.json
+```
+
+This offline rebuild uses the corrections saved with the source. To pick up a new local rule file, run an ordinary rebuild first. Without the switch, rebuilding uses the usual genre and name rules. The inferred run also keeps its policy during browser edits and metadata enrichment. Refresh descriptions on the original library first and rebuild from it if a description-only refresh would change the frozen evidence.
+
+Only a high-confidence suggestion backed by a verified store genre can change a primary category. Conflicting, stale, truncated or weak evidence cannot trigger this change. Existing primary corrections and known-title matches are protected. The review queue includes inferred results. In the picker, expand **分类依据** for the evidence. Use **校正分类** to preview and save a correction by AppID, or undo the last edit. Each confirmation creates a new local run.
+
+Choose **玩法建议 → 已按描述改类** to see only applied changes and their evidence. The picker displays **射击** for the old **射击 (FPS/TPS)** value. A camera view requires an explicit shooter phrase. Saved values, filter keys and collection group names retain the old spelling. A category change can move a game between groups. Check the exported plan before using it. This command never writes to Steam.
 
 ## Files and backups
 

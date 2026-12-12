@@ -63,8 +63,28 @@ def add_selection_arguments(parser):
     parser.add_argument("--allow-candidates", action="store_true", help="显式允许分类未经实时确认的候选库")
 
 
-def load_selected(args):
-    rows = load_library(args.input)
+def load_selected(args, *, artifact=None):
+    from pathlib import Path
+    from steam_library_toolkit.storage.runs import manifest_path, read_generation
+    path = Path(args.input)
+    pointer = path if path.name.endswith('.current.json') else manifest_path(path)
+    saved = {}
+    if artifact and pointer.is_file():
+        _, data = read_generation(pointer, optional=(artifact,))
+        rows, audit = data['steam_library.json'], data['steam_library.audit.json']
+        # An explicit inference run has two frozen outputs. Never silently undo
+        # its predictions or later browser edits when exporting with old CLIs.
+        if audit.get('description_policy'):
+            block = data.get(artifact)
+            if (not isinstance(block, list) or any(not isinstance(r, dict)
+                    or r.get('run_id') != audit['run_id'] or not str(r.get('appid')).isascii()
+                    or not str(r.get('appid')).isdigit() for r in block)):
+                raise ValueError('CLASSIFICATION_GENERATION_INVALID')
+            saved = {int(r['appid']): r for r in block}
+            if len(saved) != len(block) or saved.keys() != {r['appid'] for r in select_for_classification(rows)}:
+                raise ValueError('CLASSIFICATION_GENERATION_INVALID')
+    else:
+        rows = load_library(args.input)
     validate_classification_input(rows)
     if not args.allow_candidates and any(r.get("membership", {}).get("state") == "candidate" for r in rows):
         raise ValueError("CANDIDATE_LIBRARY：输入仅是候选集合，使用 --allow-candidates 明确选择")
@@ -75,4 +95,4 @@ def load_selected(args):
         selected = [r for r in rows if wanted == {"all"} or app_type(r.get("app_type")) in wanted]
     else:
         selected = select_for_classification(rows, args.include_demo, args.include_non_game, args.include_unknown)
-    return rows, selected
+    return (rows, selected, saved) if artifact else (rows, selected)

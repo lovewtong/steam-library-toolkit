@@ -18,19 +18,67 @@ from steam_library_toolkit.paths import ROOT, RESOURCES
 
 def _attach_suggestions(run, games, rows, audit, table, rules):
     """Add only validated preview fields from the same saved run as the picker."""
+    from steam_library_toolkit.classification.description_preview import observation
     metadata = audit.get('metadata')
     records = metadata.get('description_evidence') if isinstance(metadata, dict) else None
+    by_id = {}
     if not isinstance(records, dict) or not records:
         validate_review_inputs(rows, audit, table, games, rules, run['run_id'])
-        return
-    queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full')
-    run['description_preview'] = queue['description_preview']
-    by_id = {item['appid']: item for item in queue['items']}
+    else:
+        queue = review_queue(rows, audit, table, games, rules, run['run_id'], descriptions='full')
+        run['description_preview'] = queue['description_preview']
+        by_id = {item['appid']: item for item in queue['items']}
+    tabs = {t['appid']: t for t in table}
     for game in games:
-        item = by_id.get(int(game['appid']))
+        aid = int(game['appid'])
+        item = by_id.get(aid)
+        game['category_explanation'] = _explain(tabs[aid], observation(metadata, aid), rules.get(str(aid)))
         if item is not None:
             game['description_preview'] = {
                 **item['description_preview'], 'main_category': item['table']['main_category']}
+
+
+def _explain(tab, record, rule=None):
+    """Keep saved decisions separate from pending suggestions. Never expose raw text."""
+    from steam_library_toolkit.classification.description_preview import available
+    from steam_library_toolkit.classification.descriptions import perspective
+    from steam_library_toolkit.classification.review_queue import primary_evidence
+    from steam_library_toolkit.classification.rules import GENRE_RULES
+
+    proof = primary_evidence(tab, 'main_category')
+    source, state = proof.get('source'), proof.get('state')
+    if source not in ('description_rules', 'genre_rules', 'appid_override'):
+        source = 'unknown'
+    if state not in ('inferred', 'reviewed'):
+        state = 'unknown'
+    result = {'category': tab['main_category'], 'source': source, 'state': state,
+              'matched_genres': [], 'perspective': '未知', 'hits': [], 'confidence': 'none', 'support': []}
+    if available(tab['appid'], record):
+        result['perspective'] = perspective(record['hits'])
+        if source == 'description_rules' and proof.get('hits') == record['hits']:
+            allowed_support = ('short_description', 'about_the_game', 'genre', 'action_genre',
+                               'title', 'tag:卡牌', 'tag:回合制', 'tag:即时战略')
+            support = proof.get('support')
+            result.update(rule_version=record['rule_version'], hits=record['hits'],
+                          confidence='high' if proof.get('confidence') == 'high' else 'none',
+                          support=[s for s in support if s in allowed_support] if isinstance(support, list) else [])
+    if source in ('genre_rules', 'description_rules'):
+        allowed = {a.casefold() for cat, aliases in GENRE_RULES if cat == tab['main_category'] for a in aliases}
+        if source == 'description_rules' and tab['main_category'] == '射击':
+            allowed.update(('动作', 'action'))
+        genres = proof.get('matched_genres')
+        if isinstance(genres, list):
+            result['matched_genres'] = [g for g in genres if isinstance(g, str) and g in allowed]
+    if source == 'genre_rules':
+        result['reason'] = '按已保存的商店类型及主类优先级推断，可在校正模式中修改。'
+    elif source == 'appid_override' and rule and rule.get('main_category') == tab['main_category']:
+        result['reason'] = rule['reason']
+    elif source == 'description_rules' and result['hits'] and proof.get('previous_category') in tuple(MAIN_TO_PRIMARY):
+        result['reason'] = (f"简介和长说明都指向{tab['main_category']}，已核对的商店类型提供旁证。"
+                            f"原主类为{proof['previous_category']}，仍可人工校正。")
+    else:
+        result['reason'] = '缺少可识别的主类依据，等待人工核对。'
+    return result
 
 
 class PickerLibrary:

@@ -7,6 +7,9 @@ from pathlib import Path
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object
 
 
+VERSION_PAIRS = (('description-v1', 'description-v2'), ('description-v2', 'description-v3'))
+
+
 def _check(condition):
     if not condition:
         raise ValueError('Invalid or unpaired evaluation inputs')
@@ -68,7 +71,68 @@ def _evidence(row, version):
     return {key: preview[key] for key in ('source', 'requested_language', 'fetched_at', 'fields')}
 
 
-def evaluate(baseline, candidate, first, second, sample):
+def _check_inference(original, row):
+    _check('main_category' not in (original['applied_override'] or {}))
+    for proof in (original['table']['primary_evidence'], original['picker']['evidence']['fields']['primary']):
+        _check(isinstance(proof, dict) and proof.get('state') in ('unknown', 'inferred')
+               and proof.get('source') in ('genre_rules', 'unknown'))
+    suggestion = original['description_preview']
+    target = row['table']['main_category']
+    _check(suggestion['decision'] == 'suggest' and suggestion['confidence'] == 'high'
+           and target == suggestion['candidate'] and row['description_preview']['decision'] == 'unchanged')
+    _check(row['picker']['analysis']['primary'] == row['table']['mapped_primary'] == MAIN_TO_PRIMARY[target])
+    evidence = row['table']['primary_evidence']
+    for proof in (evidence, row['picker']['evidence']['fields']['primary']):
+        _check(proof['source'] == 'description_rules' and proof['state'] == 'inferred')
+    _check(evidence['previous_category'] == original['table']['main_category'])
+    _check(evidence['description_source'] == suggestion['source'])
+    for key in ('rule_version', 'reference', 'confidence', 'hits', 'support', 'fetched_at'):
+        _check(evidence[key] == suggestion[key])
+
+
+def _applied_predictions(baseline, candidate, new, applied):
+    """Validate the whole independent full-scope run, even outside the scored sample."""
+    version = candidate['description_preview']['rule_version']
+    _check(version == 'description-v3' and candidate['description_preview']['scope'] == 'full')
+    _check(applied['kind'] == 'classification_review_queue')
+    info = applied['description_preview']
+    _check(info['scope'] == 'full' and info['rule_version'] == version and info['advisory_only'] is True)
+    run = applied['run_id']
+    _check(isinstance(run, str) and run and run not in (baseline['run_id'], candidate['run_id']))
+    for key in ('schema_version', 'scope', 'membership', 'membership_sources', 'membership_observed_at'):
+        _check(applied.get(key) == candidate.get(key))
+    actual = _index(applied['items'])
+    _check(actual.keys() == new.keys())
+    predictions = {}
+    for i, row in actual.items():
+        original = new[i]
+        for key in ('name', 'genres', 'applied_override'):
+            _check(row[key] == original[key])
+        _prediction(row)
+        _check(_evidence(row, version) == _evidence(original, version))
+        suggestion = original['description_preview']
+        replay = row['description_preview']
+        _check(replay['hits'] == suggestion['hits'])
+        predictions[i] = row['table']['main_category']
+        if predictions[i] == original['table']['main_category']:
+            _check(row['table'] == original['table'] and row['picker'] == original['picker'])
+            _check(replay['decision'] == suggestion['decision'] and replay['candidate'] == suggestion['candidate']
+                   and replay['confidence'] == suggestion['confidence'])
+        else:
+            _check_inference(original, row)
+    return predictions
+
+
+def _scores(current, predictions, agreed, count='suggestions'):
+    return {
+        'preferred': sum(predictions[i] == labels[0] for i, labels in agreed.items()),
+        'including_alternative': sum(predictions[i] in labels for i, labels in agreed.items()),
+        count: sum(predictions[i] != current[i] for i in current),
+        'vs_table': _changes((current[i], predictions[i], labels[0]) for i, labels in agreed.items()),
+    }
+
+
+def evaluate(baseline, candidate, first, second, sample, *, applied=None):
     """Abstentions retain the saved table class. Never filter by prediction availability."""
     left, right = _reviewers(first, second)
     _check(isinstance(sample, list) and all(type(i) is int for i in sample))
@@ -77,11 +141,11 @@ def evaluate(baseline, candidate, first, second, sample):
     _check(left.keys() <= old.keys() and old.keys() == new.keys())
     scope = baseline['description_preview']['scope']
     _check(scope in ('short', 'full'))
-    versions = ('description-v1', 'description-v2')
-    for report, version in zip((baseline, candidate), versions):
+    versions = tuple(report['description_preview']['rule_version'] for report in (baseline, candidate))
+    _check(versions in VERSION_PAIRS)
+    for report in (baseline, candidate):
         _check(report['kind'] == 'classification_review_queue')
         info = report['description_preview']
-        _check(info['rule_version'] == version)
         _check(info['scope'] == scope and info['advisory_only'] is True)
     for i in old:
         # Apart from the preview, both exports must describe the same frozen queue.
@@ -110,38 +174,44 @@ def evaluate(baseline, candidate, first, second, sample):
             shared = a.get('alternative') if a.get('alternative') == b.get('alternative') else None
             agreed[i] = (a['label'], shared)
     result = {'scope': scope, 'assigned': len(left), 'scored': len(agreed),
-              'versions': [report['description_preview']['rule_version'] for report in (baseline, candidate)],
+              'versions': list(versions),
               'insufficient': counts['insufficient'], 'disagree': counts['disagree']}
     current = {i: old[i]['table']['main_category'] for i in left}
     prior = {i: _prediction(old[i]) for i in left}
-    for key, predictions in (('table', current), ('baseline', prior),
-                             ('candidate', {i: _prediction(new[i]) for i in left})):
-        result[key] = {
-            'preferred': sum(predictions[i] == labels[0] for i, labels in agreed.items()),
-            'including_alternative': sum(predictions[i] in labels for i, labels in agreed.items()),
-            'suggestions': sum(predictions[i] != current[i] for i in left),
-            'vs_table': _changes((current[i], predictions[i], labels[0]) for i, labels in agreed.items()),
-        }
-    result['vs_baseline'] = _changes((prior[i], _prediction(new[i]), pair[0]) for i, pair in agreed.items())
+    suggested = {i: _prediction(new[i]) for i in left}
+    for key, predictions in (('table', current), ('baseline', prior), ('candidate', suggested)):
+        result[key] = _scores(current, predictions, agreed)
+    result['vs_baseline'] = _changes((prior[i], suggested[i], pair[0]) for i, pair in agreed.items())
     result['confidence'] = {}
     for level in ('high', 'medium', 'low'):
         group = {i for i in left if new[i]['description_preview']['confidence'] == level}
         result['confidence'][level] = {
             'suggestions': len(group),
-            'vs_baseline': _changes((prior[i], _prediction(new[i]), agreed[i][0]) for i in group & agreed.keys()),
-            **_changes((current[i], _prediction(new[i]), agreed[i][0]) for i in group & agreed.keys())}
+            'vs_baseline': _changes((prior[i], suggested[i], agreed[i][0]) for i in group & agreed.keys()),
+            **_changes((current[i], suggested[i], agreed[i][0]) for i in group & agreed.keys())}
+    if applied is not None:
+        actual = _applied_predictions(baseline, candidate, new, applied)
+        result['applied'] = {
+            **_scores(current, actual, agreed, count='applied'),
+            'vs_baseline': _changes((prior[i], actual[i], pair[0]) for i, pair in agreed.items()),
+            'vs_candidate': _changes((suggested[i], actual[i], pair[0]) for i, pair in agreed.items()),
+        }
     return result
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('baseline', 'candidate', 'first', 'second', 'sample'):
         parser.add_argument('--' + arg, required=True, type=Path)
-    args = parser.parse_args()
+    parser.add_argument('--applied', type=Path,
+                        help='Optional full v3 review export from a separate run with inference enabled')
+    args = parser.parse_args(argv)
     try:
         _check(not args.first.samefile(args.second))
         inputs = {k: json.loads(v.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
-                  for k, v in vars(args).items()}
+                  for k, v in vars(args).items() if v is not None}
+        if args.applied is not None:
+            _check(isinstance(inputs['applied'], dict))
         result = evaluate(**inputs)
     except (OSError, ValueError, KeyError, TypeError):
         parser.error('Check paired review exports, unique AppIDs and reviewer labels')

@@ -84,6 +84,8 @@ You can also inspect classifications that need review:
 
 In a source checkout newer than v1.4.0, add `--descriptions` or filter by suggestion and confidence in the local browser. Both use saved store evidence offline. Browsing leaves categories and collections unchanged. [Fill gaps in older runs and review individual games](USAGE.md#preview-gameplay-suggestions).
 
+For a game without an AppID correction, try [description-based classification](USAGE.md#classify-games-from-store-descriptions) in a separate output. The picker shows which phrases and store genres support the result. You can correct one game, preview the change and undo it.
+
 ### Export a collection plan
 
 In another terminal, set the SteamID64 of the account you collected:

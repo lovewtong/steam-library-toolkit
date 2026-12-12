@@ -134,6 +134,21 @@ steam-library picker --serve --input library.json
 
 若终端提示旧版描述依据，请把旧运行作为第一条命令的输入，输出到新路径，再对新运行执行第二条命令。有效的描述缓存可直接复用。旧运行只保留了命中的短语，无法据此重新判断上下文。
 
+### 根据商店描述推断主类
+
+以下命令适用于含 `description-v3` 的源码版。输入可以是上一步另存的描述库，也可以是新版采集并补过商店信息的库。只采集了成员的库要先做普通补全。`--descriptions-only` 不会补入缺失的商店类型。
+
+```powershell
+.\.venv\Scripts\python.exe steam_reclassify.py --input outputs/described.json --use-descriptions -o outputs/inferred.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --edit-classification --input outputs/inferred.json
+```
+
+第一条命令离线另存新库，沿用源库冻结的 AppID 校正。若刚修改个人规则文件，先执行一次不带 `--use-descriptions` 的普通重建，再对新结果做推断。不加参数时沿用原来的类型和名称规则。推断库后续的网页校正和商店补全会沿用推断模式。若只补描述会改变冻结的分类依据，程序会停止，请先对原库补描述，再从新结果推断。
+
+只有简介和长说明都明确指向同一类、还有已核验商店类型旁证的高置信建议才可能改类。冲突、历史、截断和弱证据不会触发改类。已有主类校正和已知名称规则优先。推断结果仍留在复核队列，展开「分类依据」可查看来源，点「校正分类」可按 AppID 预览、确认或撤回最近一次校正。每次确认会生成新运行。
+
+选择「玩法建议 → 已按描述改类」可以只看实际改动的游戏，依据会自动展开。网页把旧标签「射击 (FPS/TPS)」显示为「射击」。只有明确的射击视角短语才会显示具体视角。保存的分类值、筛选键和收藏分组名沿用旧写法。主类变化会影响分组成员，使用前请核对导出的计划。上述命令均不写入 Steam。
+
 ## 数据文件与备份
 
 以 `-o outputs/library.json` 为例：

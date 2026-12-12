@@ -348,6 +348,12 @@ def _classify_one(game):
         }
     }
 
+def reset_details(analysis, fields):
+    for key, value in (('sub', '待核对'), ('vibe', '待核对'), ('intensity', '未知')):
+        analysis[key] = value
+        fields[key] = {'source': 'reset', 'state': 'unknown', 'reason': 'primary_changed'}
+
+
 def classify_one(game, overrides=None):
     from steam_library_toolkit.classification.overrides import load_overrides, correction, evidence, MAIN_TO_PRIMARY
     overrides = load_overrides() if overrides is None else overrides
@@ -374,9 +380,7 @@ def classify_one(game, overrides=None):
         changed = analysis['primary'] != primary
         sub_changed = 'sub' in rule and analysis['sub'] != rule['sub']
         if changed:
-            for key, value in (('sub', '待核对'), ('vibe', '待核对'), ('intensity', '未知')):
-                analysis[key] = value
-                fields[key] = {'source': 'reset', 'state': 'unknown', 'reason': 'primary_changed'}
+            reset_details(analysis, fields)
         analysis['primary'] = primary
         fields['primary'] = {**evidence(rule), 'state': 'reviewed'}
         if changed or sub_changed or not known:

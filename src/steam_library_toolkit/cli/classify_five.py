@@ -23,15 +23,16 @@ def main():
     try:
         from steam_library_toolkit.storage.output_paths import validate_output_paths
         validate_output_paths([args.output], sources=[args.input])
-        games, selected = load_selected(args)
+        games, selected, saved = load_selected(args, artifact='steam_library_classified.json')
     except (OSError, ValueError) as exc:
         parser.exit(1, f"分类失败：{exc}\n")
     from steam_library_toolkit.classification.overrides import load_overrides
     try:
-        overrides = load_overrides()
+        overrides = load_overrides() if any(g['appid'] not in saved for g in selected) else {}
     except (OSError, ValueError):
         parser.exit(1, '分类失败：请检查 AppID 校正规则文件\n')
-    out = [{**classify_one(g, overrides), "run_id": g.get("run_id")} for g in selected]
+    out = [saved[g['appid']] if g['appid'] in saved else
+           {**classify_one(g, overrides), "run_id": g.get("run_id")} for g in selected]
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(f"采集记录 {len(games)} 条，已分类 {len(out)} 条，结果已写入 {args.output}")
