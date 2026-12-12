@@ -30,16 +30,15 @@ def _check(condition):
         raise ValueError('Invalid public fusion fixture')
 
 
-def _rank(appid):
-    return hashlib.sha256(f'slt-p3-8.4-v1:{appid}'.encode()).digest()
-
-
-def draw(windows, excluded):
+def draw(windows, excluded, *, starts=WINDOWS, seed='slt-p3-8.4-v1:', limit=64):
     """Select on search snapshots alone. Reserve each window's general sample first."""
-    _check(isinstance(windows, dict) and set(windows) == set(map(str, WINDOWS)))
+    def rank(appid):
+        return hashlib.sha256(f'{seed}{appid}'.encode()).digest()
+
+    _check(isinstance(windows, dict) and set(windows) == set(map(str, starts)))
     seen = set(excluded)
     general, mixed = [], []
-    for start in WINDOWS:
+    for start in starts:
         entries = windows[str(start)]
         _check(isinstance(entries, list) and len(entries) <= 100)
         candidates = {}
@@ -50,7 +49,7 @@ def draw(windows, excluded):
                    and all(map(holdout._valid_id, tags)) and len(set(tags)) == len(tags))
             if aid not in seen:
                 _check(candidates.setdefault(aid, tags) == tags)
-        ordered = sorted(candidates, key=_rank)
+        ordered = sorted(candidates, key=rank)
         _check(len(ordered) >= 8)
         general.extend(('general', start, aid) for aid in ordered[:8])
         for aid in ordered[8:]:
@@ -59,8 +58,8 @@ def draw(windows, excluded):
         seen.update(candidates)
     if not mixed:
         raise ValueError('No mixed gameplay candidates in the search snapshot')
-    mixed.sort(key=lambda entry: _rank(entry[2]))
-    return general + mixed[:64]
+    mixed.sort(key=lambda entry: rank(entry[2]))
+    return general + mixed[:limit]
 
 
 def evaluate(rows):
