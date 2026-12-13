@@ -187,6 +187,8 @@ Run `python tools/benchmark_ablation.py --summary` to see [which evidence change
 
 Run `python tools/benchmark_puzzle.py --summary` to compare [specific puzzle objectives and tag majorities](docs/validation/CLASSIFICATION_P3_8_10_20261213.md) on separate samples. Try `--explain 2653790` to see why spotting anomalies can outweigh a walking simulator tag line. Use `--locales` to compare the same decisions against both sets of ratings. This offline tool does not edit your library.
 
+Run `python tools/benchmark_overlap.py --summary` for the [tag overlap and secondary category study](docs/validation/CLASSIFICATION_P3_8_11_20261213.md). Use `--explain 3044100` to trace related tags or `--locales` to compare primary ratings on the same games. Run `python tools/overlap_language.py` to flag descriptions for review. All commands run offline and leave your library unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

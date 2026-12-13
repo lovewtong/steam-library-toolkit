@@ -71,6 +71,70 @@ class ObjectiveSignalsTests(unittest.TestCase):
             self.assertEqual(decision['reason'], 'conflicting_objectives')
             self.assertEqual(decision['choices']['combined'], decision['choices']['full'])
 
+    def test_prohibitions_keep_earlier_or_contrasting_player_goals(self):
+        for zh in ('进入游戏之后请勿报告异常现象。', '进入大厅之后切勿寻找隐藏物品。',
+                   '开始任务以后勿解开每个谜题。'):
+            with self.subTest(zh=zh):
+                self.assertTrue(p.actions.usable_chinese(zh))
+                self.assertEqual(p.signals(zh_short=zh), [])
+        for zh in ('你的决定会影响结局，请勿报告异常现象。', '请勿报告异常现象，但你的回答会影响结局。'):
+            self.assertEqual(p.signals(zh_short=zh), p.signals(zh_short=ZH_STORY))
+
+    def test_actions_must_be_instructions_or_player_tasks(self):
+        for en in ('A walking simulator. Guards are trained to report anomalies.',
+                   'The attendants must watch for anomalies.', 'They solve every puzzle.',
+                   'Officials are asked to find all hidden objects.',
+                   'Two visitors compare the pictures to find differences.',
+                   'They choose replies to change the story.'):
+            with self.subTest(en=en):
+                self.assertEqual(p.signals(en), [])
+        result = predict('A walking simulator. Guards are trained to report anomalies.')
+        self.assertEqual(result['reason'], 'no_objective')
+        self.assertEqual(result['choices']['objective'], N)
+        for en in ('Watch for anomalies.', 'As a guard, watch for anomalies.',
+                   'In this walking simulator you must watch for anomalies.',
+                   'Players are trained to report anomalies.', 'Your task is to detect anomalies.',
+                   'They report anomalies, but you must watch for anomalies.'):
+            with self.subTest(en=en):
+                self.assertEqual(p.signals(en), p.signals(REPORT))
+
+    def test_reported_actions_and_negated_goals_are_not_player_instructions(self):
+        self.assertFalse(p.signals('Guards patrol the halls, report anomalies and return to their posts.'))
+        for text in ('值班的警卫需要报告异常现象。', '找到隐藏物品并非本作的目标。'):
+            self.assertFalse(p.signals(zh_short=text))
+
+    def test_decision_owner_must_be_the_player(self):
+        for en in ('The mayor’s decisions shape the plot.', "The captain's responses affect the ending.",
+                   "The visitors' dialogue choices change the story.", 'Their decisions determine the ending.'):
+            with self.subTest(en=en):
+                self.assertEqual(p.signals(en), [])
+        for en in ('Your decisions shape the plot.', "The player's responses affect the ending.",
+                   'Players’ dialogue choices change the story.', 'Choose your replies to change the story.'):
+            with self.subTest(en=en):
+                self.assertEqual(p.signals(en), p.signals(STORY))
+        self.assertEqual(p.signals(zh_short='这位市长的对话选择会影响剧情发展。'), [])
+        self.assertEqual(p.signals(zh_short='玩家的对话选择会影响剧情发展。'), p.signals(zh_short=ZH_STORY))
+
+    def test_player_purpose_and_progression_requirements(self):
+        for text in ('Use your scanners to detect visual anomalies.',
+                     'You must rely on your senses to spot subtle anomalies.',
+                     'The only way to progress is to identify any anomalies.',
+                     'The game asks you to check for anomalies.',
+                     'You will need to watch for anomalies.'):
+            with self.subTest(text=text):
+                self.assertEqual(p.signals(text), p.signals(REPORT))
+        for text in ('Tap into your knowledge of numbers to solve all puzzles.',
+                     'The way to escape is to solve each puzzle.',
+                     'The guide instructs players to solve every puzzle.'):
+            with self.subTest(text=text):
+                self.assertEqual(p.signals(text), p.signals('Solve each puzzle.'))
+        for text in ('The visitors use your scanners to detect anomalies.',
+                     'Ask your assistants to detect anomalies.',
+                     'The guide asks the tourists to solve every puzzle.',
+                     'The only way to lose is to solve all puzzles.'):
+            with self.subTest(text=text):
+                self.assertEqual(p.signals(text), [])
+
     def test_locale_fallbacks_and_missing_fields_never_supply_extra_evidence(self):
         for missing in (None, '', '找出异常', REPORT, 'このゲームではプレイヤーが走廊里找出异常现象。'):
             with self.subTest(missing=missing):
