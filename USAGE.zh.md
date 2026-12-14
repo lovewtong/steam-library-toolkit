@@ -189,6 +189,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_activity.py --explain 4996440` 查看主类在哪一步确定、后续证据能否改变判断。`--early` 列出所有提前定类的记录，隐藏评阅答案。`--summary` 分开汇总历史样本和新样本，详见[核心玩法评测](docs/validation/CLASSIFICATION_P3_8_12_20261213.md)。实验离线运行，不修改游戏库或人工校正。
 
+想看动作或射击玩法和 RPG 标签重叠时，规则为什么会保留原判，可以在源码目录运行 `python tools/benchmark_rpg_pairs.py --summary`。把参数换成 `--explain 4089110` 查看单款依据，或用 `--review` 列出样本中待复核的游戏。加上 `--as-frozen` 可复现统一 ARPG 写法前的结果。[这组离线评测](docs/validation/CLASSIFICATION_P3_8_13_20261215.md)只读取固定样本。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
