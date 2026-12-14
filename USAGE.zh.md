@@ -187,6 +187,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_overlap.py --summary` 查看[标签重叠与主次玩法评测](docs/validation/CLASSIFICATION_P3_8_11_20261213.md)。用 `--explain 3044100` 查看哪些标签在重复表达同一玩法，用 `--locales` 复核不同语言的参考主类。运行 `python tools/overlap_language.py` 可查看需要复核语言的介绍。这些命令离线运行，不修改游戏库。
 
+用 `python tools/benchmark_activity.py --explain 4996440` 查看主类在哪一步确定、后续证据能否改变判断。`--early` 列出所有提前定类的记录，隐藏评阅答案。`--summary` 分开汇总历史样本和新样本，详见[核心玩法评测](docs/validation/CLASSIFICATION_P3_8_12_20261213.md)。实验离线运行，不修改游戏库或人工校正。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

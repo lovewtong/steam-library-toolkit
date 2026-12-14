@@ -189,6 +189,8 @@ Run `python tools/benchmark_puzzle.py --summary` to compare [specific puzzle obj
 
 Run `python tools/benchmark_overlap.py --summary` for the [tag overlap and secondary category study](docs/validation/CLASSIFICATION_P3_8_11_20261213.md). Use `--explain 3044100` to trace related tags or `--locales` to compare primary ratings on the same games. Run `python tools/overlap_language.py` to flag descriptions for review. All commands run offline and leave your library unchanged.
 
+To see why an earlier rule settled on a primary category, run `python tools/benchmark_activity.py --explain 4996440`. Use `--early` to list all early decisions without reference labels. The [activity study](docs/validation/CLASSIFICATION_P3_8_12_20261213.md) explains the separate development and exploratory results shown by `--summary`. This offline experiment leaves your classifications unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
