@@ -31,6 +31,7 @@ Useful references / 常用文档：
 - [Overlapping tags / 复合标签、主次玩法与历史样本隔离](validation/CLASSIFICATION_P3_8_11_20261213.md)
 - [Core activities / 提前定类的 11 款游戏、主次玩法和新样本覆盖](validation/CLASSIFICATION_P3_8_12_20261213.md)
 - [Action and shooter RPGs / 按实际标签分组，检查哪些游戏仍需人工判断](validation/CLASSIFICATION_P3_8_13_20261215.md)
+- [Player tasks / 玩家与非玩家行为、升级与职业选择、17 款分歧](validation/CLASSIFICATION_P3_8_14_20261215.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)

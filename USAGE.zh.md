@@ -191,6 +191,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 想看动作或射击玩法和 RPG 标签重叠时，规则为什么会保留原判，可以在源码目录运行 `python tools/benchmark_rpg_pairs.py --summary`。把参数换成 `--explain 4089110` 查看单款依据，或用 `--review` 列出样本中待复核的游戏。加上 `--as-frozen` 可复现统一 ARPG 写法前的结果。[这组离线评测](docs/validation/CLASSIFICATION_P3_8_13_20261215.md)只读取固定样本。
 
+运行 `python tools/benchmark_player_tasks.py --explain 3936450`，可以查看实验规则如何区分角色升级与玩家选择。换成 `--summary` 查看各批次结果，或用 `--review` 查看隐藏了评阅答案的待复核列表。[玩家行为评测](docs/validation/CLASSIFICATION_P3_8_14_20261215.md)逐项列出了新样本中的 17 款分歧。这些命令离线运行，不修改个人库。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
