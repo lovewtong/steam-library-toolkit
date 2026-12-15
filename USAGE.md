@@ -191,6 +191,8 @@ Run `python tools/benchmark_overlap.py --summary` for the [tag overlap and secon
 
 To see why an earlier rule settled on a primary category, run `python tools/benchmark_activity.py --explain 4996440`. Use `--early` to list all early decisions without reference labels. The [activity study](docs/validation/CLASSIFICATION_P3_8_12_20261213.md) explains the separate development and exploratory results shown by `--summary`. This offline experiment leaves your classifications unchanged.
 
+Run `python tools/benchmark_rpg_pairs.py --summary` from the checkout to compare games where RPG tags overlap with action or shooter tags. Replace `--summary` with `--explain 4089110` to trace one decision or `--review` to list unresolved games. Add `--as-frozen` to replay the results before the ARPG spelling fix. The [offline comparison](docs/validation/CLASSIFICATION_P3_8_13_20261215.md) reads only the bundled samples.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

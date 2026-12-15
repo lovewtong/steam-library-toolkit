@@ -97,8 +97,8 @@ def probe():
     return data['rows'], digest
 
 
-def single_review(rows, source):
-    data, digest = _read(RATINGS)
+def single_review(rows, source, *, path=None):
+    data, digest = _read(RATINGS if path is None else path)
     _check(set(data) == {'source_sha256', 'ratings'} and data['source_sha256'] == source
            and isinstance(data['ratings'], list))
     ids = [r['appid'] for r in rows if r['state'] == 'available']
