@@ -193,6 +193,8 @@ To see why an earlier rule settled on a primary category, run `python tools/benc
 
 Run `python tools/benchmark_rpg_pairs.py --summary` from the checkout to compare games where RPG tags overlap with action or shooter tags. Replace `--summary` with `--explain 4089110` to trace one decision or `--review` to list unresolved games. Add `--as-frozen` to replay the results before the ARPG spelling fix. The [offline comparison](docs/validation/CLASSIFICATION_P3_8_13_20261215.md) reads only the bundled samples.
 
+To trace how the experiment treats character growth and player choices, run `python tools/benchmark_player_tasks.py --explain 3936450`. Use `--summary` for results by sample or `--review` for the unresolved games without reference labels. The [player task study](docs/validation/CLASSIFICATION_P3_8_14_20261215.md) covers the 17 disagreements in the new sample. These commands run offline and leave your library unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

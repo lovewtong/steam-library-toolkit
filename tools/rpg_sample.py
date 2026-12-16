@@ -43,13 +43,13 @@ def excluded():
     return ids
 
 
-def draw(windows, excluded_ids):
-    _check(isinstance(windows, dict) and set(windows) == set(map(str, WINDOWS)))
+def draw(windows, excluded_ids, *, starts=WINDOWS, seed='slt-p3-8.13-v1'):
+    _check(isinstance(windows, dict) and set(windows) == set(map(str, starts)))
     valid = benchmark_actions._valid_id
     seen = set()
     eligible = {key: [] for key in model.PAIRS}
     count = 0
-    for start in WINDOWS:
+    for start in starts:
         rows = windows[str(start)]
         _check(isinstance(rows, list) and len(rows) <= 100)
         for entry in rows:
@@ -68,7 +68,7 @@ def draw(windows, excluded_ids):
                 eligible[group].append((group, start, aid, tags))
     selected = []
     for pool in eligible.values():
-        pool.sort(key=lambda r: hashlib.sha256(f'slt-p3-8.13-v1:{r[2]}'.encode()).digest())
+        pool.sort(key=lambda r: hashlib.sha256(f'{seed}:{r[2]}'.encode()).digest())
         selected.extend(pool[:PER_PAIR])
     return selected, {
         'windows': len(windows), 'records': count, 'distinct': len(seen),
