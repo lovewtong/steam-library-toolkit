@@ -44,8 +44,8 @@ def explain(row):
     }
 
 
-def from_store(record):
-    """Try the experiment on local, already cleaned store fields, without an AppID."""
+def store_features(record):
+    """Extract the same identity-free fields for the baseline and review experiments."""
     fields = ('short_description', 'about_the_game', 'zh_short_description', 'zh_about_the_game')
     if not isinstance(record, dict) or set(record) - {'tags', 'genres', *fields}:
         raise ValueError('Expected store evidence fields only')
@@ -57,7 +57,7 @@ def from_store(record):
             or not all(isinstance(text, str) for text in texts)):
         raise ValueError('Expected a genre list and plain text descriptions')
     source = previous.sample.prior
-    return explain({
+    return {
         'state': 'available', 'tags': tags, 'genres': genres,
         'hits': source.prior.core.descriptions.extract_hits(*texts[:2]),
         'roles': source.gameplay_roles.signals(*texts[:2]),
@@ -65,4 +65,9 @@ def from_store(record):
         'puzzle': source.puzzle_objectives.signals(*texts),
         'activity': source.prior.activity_evidence.signals(*texts),
         'player': previous.sample.player_tasks.signals(*texts),
-    })
+    }
+
+
+def from_store(record):
+    """Try the experiment on local, already cleaned store fields, without an AppID."""
+    return explain(store_features(record))
