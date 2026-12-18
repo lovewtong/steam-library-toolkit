@@ -197,6 +197,8 @@ To trace how the experiment treats character growth and player choices, run `pyt
 
 For a fixed public sample, run `python tools/benchmark_priority.py --table-review strict` to see which table entries to check first. Use `--explain 492860` for the signals behind one ranking or `--input examples/id2-priority.json` to try the text rules offline. The [priority study](docs/validation/CLASSIFICATION_ID2_PRIORITY_20261217.md) explains the samples and limits. These commands leave your library and overrides untouched.
 
+Run `python tools/benchmark_rpg_guard.py --review second` to inspect disagreements on a second public sample. Try `--input examples/id2-rpg-guard.json` to see why automatic combat matters. The [RPG study](docs/validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md) compares missed corrections with changes to RPGs that already matched the assessment. The tool is read-only.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
