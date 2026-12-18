@@ -195,6 +195,8 @@ Run `python tools/benchmark_rpg_pairs.py --summary` from the checkout to compare
 
 To trace how the experiment treats character growth and player choices, run `python tools/benchmark_player_tasks.py --explain 3936450`. Use `--summary` for results by sample or `--review` for the unresolved games without reference labels. The [player task study](docs/validation/CLASSIFICATION_P3_8_14_20261215.md) covers the 17 disagreements in the new sample. These commands run offline and leave your library unchanged.
 
+For a fixed public sample, run `python tools/benchmark_priority.py --table-review strict` to see which table entries to check first. Use `--explain 492860` for the signals behind one ranking or `--input examples/id2-priority.json` to try the text rules offline. The [priority study](docs/validation/CLASSIFICATION_ID2_PRIORITY_20261217.md) explains the samples and limits. These commands leave your library and overrides untouched.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

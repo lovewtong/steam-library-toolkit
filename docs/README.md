@@ -35,6 +35,7 @@ Useful references / 常用文档：
 - [Candidate evidence / RPG 标签组合、候选补位与等量对照](validation/CLASSIFICATION_ID2_CANDIDATES_20261216.md)
 - [Model disagreements / 训练样本隔离、模型分歧与错改检查](validation/CLASSIFICATION_ID2_REVIEW_20261216.md)
 - [Gameplay evidence / 操作与构筑、语义模型实测和 RPG 误改复核](validation/CLASSIFICATION_ID2_FACETS_20261217.md)
+- [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)

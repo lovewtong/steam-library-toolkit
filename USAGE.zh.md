@@ -193,6 +193,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_player_tasks.py --explain 3936450`，可以查看实验规则如何区分角色升级与玩家选择。换成 `--summary` 查看各批次结果，或用 `--review` 查看隐藏了评阅答案的待复核列表。[玩家行为评测](docs/validation/CLASSIFICATION_P3_8_14_20261215.md)逐项列出了新样本中的 17 款分歧。这些命令离线运行，不修改个人库。
 
+运行 `python tools/benchmark_priority.py --table-review strict` 查看固定公开样本中哪些表格分类值得先核对。换成 `--explain 492860` 查看单款排序依据，或用 `--input examples/id2-priority.json` 离线试用文案规则。[复核排序实验](docs/validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)介绍了样本和局限。这些命令不会修改个人库或人工校正。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
