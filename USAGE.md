@@ -203,6 +203,8 @@ Use `python tools/benchmark_multi.py --third combined` to find public examples w
 
 Run `python tools/benchmark_risk.py --summary` to compare the cost of missed corrections and wrong changes. Use `--review combined` to check third candidates first, or `--input examples/id2-risk.json` for a local example. The [calibration study](docs/validation/CLASSIFICATION_ID2_RISK.md) covers assumptions and limits. All results are read-only.
 
+Run `python tools/benchmark_general.py --summary` for the eight-class comparison. Use `--review reverse` to inspect possible missed RPGs, or `--stress` for simulated starting classes. The [eight-class study](docs/validation/CLASSIFICATION_ID2_GENERAL.md) explains the separate baselines. These commands only replay public samples.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

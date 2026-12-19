@@ -201,6 +201,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_risk.py --summary` 比较漏改和误改的代价。用 `--review combined` 先查看第三候选胜出的游戏，或用 `--input examples/id2-risk.json` 离线试算。[风险校准实验](docs/validation/CLASSIFICATION_ID2_RISK.md)解释了各项指标和局限。所有命令只读。
 
+用 `python tools/benchmark_general.py --summary` 对比八类游戏的分类结果。用 `--review reverse` 查看可能漏掉的 RPG，用 `--stress` 单独模拟原类为动作或射击的情形。命令只读回放公开样本，详见[八分类实验](docs/validation/CLASSIFICATION_ID2_GENERAL.md)。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
