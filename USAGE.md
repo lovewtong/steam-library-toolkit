@@ -205,6 +205,8 @@ Run `python tools/benchmark_risk.py --summary` to compare the cost of missed cor
 
 Run `python tools/benchmark_general.py --summary` for the eight-class comparison. Use `--review reverse` to inspect possible missed RPGs, or `--stress` for simulated starting classes. The [eight-class study](docs/validation/CLASSIFICATION_ID2_GENERAL.md) explains the separate baselines. These commands only replay public samples.
 
+Run `python tools/benchmark_bilingual.py --summary` to compare English and Simplified Chinese descriptions for the same games. Use `--review reverse` to see possible missed RPGs in vote order. The [paired comparison](docs/validation/CLASSIFICATION_ID2_BILINGUAL.md) covers offline replay, optional local models and observed errors.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
