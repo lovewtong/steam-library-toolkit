@@ -29,7 +29,7 @@ python -m unittest discover -s tests -p "test_multi.py"
 2. 首次取样排除 16,842 个已见编号，按 Steam 美国区英语公开搜索 `Reviews_DESC` 取 65 个窗口，含交叉玩法标签。只取发行日期不晚于 2026-11-30 且前五标签符合前轮研究条件的游戏。按 `SHA256("id2-37-draw-1:" + 编号)` 排序，122 与 A/S 每组至多 32，4231 与 A/S 每组至多 10。抽得 32、11、2、0 款。检索日的网页可能继续变化。
 3. 第一批射击组仅 11 款。在读文案和看预测之前增加定向射击组，排除含首批搜索窗口在内的 17,650 个编号，改按 `Name_ASC` 检索 44 个窗口。种子替换为 `id2-37-draw-2:`，取到 28 款，均为 122 与 S。缺英语文案 1 款，未补样。两次均用公开页核验身份、标签顺序与类型，沿用系列、标题与文案重叠排查，分别排除 2、1 款有关联的游戏。
 4. 冻结[打分器、门槛和决策](../../tools/multi_model.py)后，两名隔离的 AI 评阅者按不同乱序看相同的短介和长介首尾片段。遮去编号、标签、已有预测并尽量遮名。均允许给出候选外的主类或不确定。评阅完成后离线推理。两者可能共享模型偏差，正文也可能泄露作品名。没有独立真人评阅或实际游玩证明。
-5. [开发补充信号](../../tests/fixtures/classification-multi-development.json)、[留出特征](../../tests/fixtures/classification-multi-holdout.json)和[两份评阅](../../tests/fixtures/classification-multi-assessment.json)分别校验摘要，评阅绑定特征及 AppID 顺序。预测会使用开发标签，不能读取留出答案。仓库可复算拟合、折外门槛、候选及指标。原始文字、评阅映射和模型权重只在研究目录，仓库无法重新生成历史网页与神经网络排名。
+5. [开发补充信号](../../tests/fixtures/classification-multi-development.json)、[留出特征](../../tests/fixtures/classification-multi-holdout.json)和[两份评阅](../../tests/fixtures/classification-multi-assessment.json)分别校验摘要，评阅绑定特征及 AppID 顺序。预测会使用开发标签，不能读取留出答案。仓库可复算拟合、折外门槛、候选及指标。公开特征和评阅按 AppID 对齐。原始文字、匿名编号对照表和预训练模型文件只在本地研究目录，仓库无法重新生成历史网页与神经网络排名。
 
 ## 两个实验问题
 

@@ -201,6 +201,8 @@ Run `python tools/benchmark_rpg_guard.py --review second` to inspect disagreemen
 
 Use `python tools/benchmark_multi.py --third combined` to find public examples where a third class changes the winner. Try `--input examples/id2-multi.json` for a lightweight offline run. The [multi-candidate study](docs/validation/CLASSIFICATION_ID2_MULTI.md) measures coverage, corrections, regressions and deferrals separately. No classifications are written.
 
+Run `python tools/benchmark_risk.py --summary` to compare the cost of missed corrections and wrong changes. Use `--review combined` to check third candidates first, or `--input examples/id2-risk.json` for a local example. The [calibration study](docs/validation/CLASSIFICATION_ID2_RISK.md) covers assumptions and limits. All results are read-only.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
