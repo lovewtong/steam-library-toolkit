@@ -205,6 +205,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_bilingual.py --summary` 比较同一款游戏的中英文分类。用 `--review reverse` 按票数查看可能漏掉的 RPG。回放无需下载模型，试算新文案需要额外文件，详见[双语分类实验](docs/validation/CLASSIFICATION_ID2_BILINGUAL.md)。
 
+用 `python tools/benchmark_gameplay.py --validation --summary` 查看新一批玩法对照。将 `--summary` 换成 `--review unconfirmed`，可查看缺少对应操作证据的模拟换类。两批实测和合成题分开计算，详见[玩法证据实验](docs/validation/CLASSIFICATION_ID2_GAMEPLAY.md)。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

@@ -207,6 +207,8 @@ Run `python tools/benchmark_general.py --summary` for the eight-class comparison
 
 Run `python tools/benchmark_bilingual.py --summary` to compare English and Simplified Chinese descriptions for the same games. Use `--review reverse` to see possible missed RPGs in vote order. The [paired comparison](docs/validation/CLASSIFICATION_ID2_BILINGUAL.md) covers offline replay, optional local models and observed errors.
 
+Use `python tools/benchmark_gameplay.py --validation --summary` for the new gameplay sample. `--review unconfirmed` lists simulated changes without matching action cues. The [gameplay study](docs/validation/CLASSIFICATION_ID2_GAMEPLAY.md) explains the two draws and separate synthetic tests.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import sys
 
+from steam_library_toolkit.classification.overrides import unique_object
+
 if __package__:
     from . import bilingual_model as model
 else:
@@ -52,7 +54,7 @@ def parse(entry):
     return texts
 
 
-def load_head(root, name):
+def load_components(root, name):
     """Read verified bytes before any model parsing. Load optional dependencies on demand."""
     if name not in LIMITS:
         raise ValueError('Unknown encoder')
@@ -80,7 +82,7 @@ def load_head(root, name):
     if any(x.shape != (384, 8) or not np.isfinite(x).all() for x in heads.values()):
         raise ValueError('Invalid projection')
 
-    def infer(text):
+    def embed(text):
         tokens = tok.encode(('query: ' if name == 'e5' else '') + text)
         fields = dict(input_ids=tokens.ids, attention_mask=tokens.attention_mask, token_type_ids=tokens.type_ids)
         feed = {k: np.array([fields[k]], np.int64) for k in inputs}
@@ -94,9 +96,21 @@ def load_head(root, name):
         size = np.linalg.norm(pooled)
         if not np.isfinite(size) or size <= 0:
             raise ValueError('Invalid sentence embedding')
-        return {k: [round(float(v), 7) for v in (pooled / size) @ coef] for k, coef in heads.items()}
+        return pooled / size
 
-    return infer
+    def project(vector):
+        return {k: [round(float(v), 7) for v in vector @ coef] for k, coef in heads.items()}
+
+    return embed, project
+
+
+def load_head(root, name):
+    embed, project = load_components(root, name)
+    return lambda text: project(embed(text))
+
+
+def read_entry(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
 
 
 def inspect_local(entry, root):
@@ -117,7 +131,7 @@ def main(argv=None):
     parser.add_argument('--input', type=Path, required=True, help='Anonymous JSON object with en, zh, current, protected')
     args = parser.parse_args(argv)
     try:
-        result = inspect_local(json.loads(args.input.read_text(encoding='utf-8-sig')), args.models)
+        result = inspect_local(read_entry(args.input), args.models)
     except OSError:
         parser.error('Cannot read local input, manifest or model files')
     except ImportError:
