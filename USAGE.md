@@ -209,6 +209,8 @@ Run `python tools/benchmark_bilingual.py --summary` to compare English and Simpl
 
 Use `python tools/benchmark_gameplay.py --validation --summary` for the new gameplay sample. `--review unconfirmed` lists simulated changes without matching action cues. The [gameplay study](docs/validation/CLASSIFICATION_ID2_GAMEPLAY.md) explains the two draws and separate synthetic tests.
 
+Run `python tools/benchmark_learning.py --summary` to compare training sets and opponent selection. `--review` lists disagreements without changing your library. See the [training and blind evaluation notes](docs/validation/CLASSIFICATION_ID2_LEARNING.md).
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

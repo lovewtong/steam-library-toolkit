@@ -35,6 +35,7 @@ Useful references / 常用文档：
 - [Candidate evidence / RPG 标签组合、候选补位与等量对照](validation/CLASSIFICATION_ID2_CANDIDATES_20261216.md)
 - [Model disagreements / 训练样本隔离、模型分歧与错改检查](validation/CLASSIFICATION_ID2_REVIEW_20261216.md)
 - [Gameplay evidence / 操作与构筑、语义模型实测和 RPG 误改复核](validation/CLASSIFICATION_ID2_FACETS_20261217.md)
+- [Gameplay classifiers / 玩法分类训练与对照](validation/CLASSIFICATION_ID2_LEARNING.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
