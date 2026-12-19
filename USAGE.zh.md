@@ -197,6 +197,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_rpg_guard.py --review second` 查看第二批公开样本的分类分歧，用 `--input examples/id2-rpg-guard.json` 试验自动战斗如何影响判断。[RPG 分类复核](docs/validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)分别统计误改和漏纠。工具只读。
 
+用 `python tools/benchmark_multi.py --third combined` 找出第三候选改变了首选的公开样本，用 `--input examples/id2-multi.json` 离线试用轻量版。[多候选实验](docs/validation/CLASSIFICATION_ID2_MULTI.md)分别统计候选覆盖、改对、误改和暂缓。只读，不写入分类。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
