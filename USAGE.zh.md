@@ -195,6 +195,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_priority.py --table-review strict` 查看固定公开样本中哪些表格分类值得先核对。换成 `--explain 492860` 查看单款排序依据，或用 `--input examples/id2-priority.json` 离线试用文案规则。[复核排序实验](docs/validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)介绍了样本和局限。这些命令不会修改个人库或人工校正。
 
+运行 `python tools/benchmark_rpg_guard.py --review second` 查看第二批公开样本的分类分歧，用 `--input examples/id2-rpg-guard.json` 试验自动战斗如何影响判断。[RPG 分类复核](docs/validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)分别统计误改和漏纠。工具只读。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
