@@ -55,6 +55,8 @@ class CalibrationTests(TestCase):
 
     def test_choices_require_more_than_identity_or_unrelated_activity(self):
         for text in ('Talk or forcefield.', 'The NPCs negotiate or fight.', 'Enemies talk or fight.', 'You cannot talk or fight.',
+                     'NPC choices shape the ending.', 'The enemy decides the fate of the kingdom.',
+                     'The NPCs decide the fate of the world.', 'Talkative friends or killers.',
                      'The trailer shows choices that affect the story.', 'Dialogue and combat.'):
             self.assertEqual(risk.role_cues(dict(short_description=text)), [])
             self.assertEqual(narrative.prompts(dict(short_description=text)), [])
@@ -65,6 +67,13 @@ class CalibrationTests(TestCase):
         self.assertEqual(narrative.prompts(dict(short_description='Try diplomacy or beat up the gang.')),
                          ['social_or_force'])
         self.assertEqual(narrative.prompts(dict(short_description='No branching storylines.')), [])
+
+    def test_player_clause_after_enemy_and_inflected_diplomacy(self):
+        self.assertEqual(risk.role_cues(dict(
+            short_description='When the enemy attacks, your choices shape the ending.')), ['outcome'])
+        for text in ('Try persuading the guards or fighting them.', 'Try negotiations or fighting.',
+                     'When the enemy attacks, you can try diplomacy or fight.'):
+            self.assertEqual(narrative.prompts(dict(short_description=text)), ['social_or_force'])
 
     def test_untrusted_local_inputs(self):
         for args in (dict(appid=20), dict(rating='R'), dict(current='ZZ'), dict(protected=1),

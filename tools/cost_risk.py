@@ -30,8 +30,9 @@ _ROLE = {
     'peaceful': (r'(?:complete|finish|resolve|solve|beat)\b.{0,44}\bwithout (?:ever )?'
                  r'(?:fighting|killing|violence|combat|firing a shot)\b'),
 }
-_OTHER_ACTOR = re.compile(r'\b(?:npcs?|enemies|the enemy|other players?|opponents?) '
-                          r'(?:can |will )?(?:negotiate|talk|fight|persuade|shoot|attack|choose)\b')
+_OTHER_ACTOR = re.compile(r'\b(?:npcs?|enemies|the enemy|other players?|opponents?)'
+                          r"(?:['’]s|['’])? (?:can |will )?(?:choices?|decisions?|actions?|"
+                          r'negotiates?|talks?|fights?|persuades?|shoots?|attacks?|chooses?|decides?)\b')
 _PATTERNS = {k: re.compile(r'\b' + v) for k, v in _ROLE.items()}
 
 
@@ -45,7 +46,7 @@ def role_cues(body):
         raise ValueError('Expected only store descriptions')
     found = set()
     for _, part in multi.model.text.fragments(**body):
-        for clause in re.split(r'[.!?;\n]|\b(?:but|however|whereas)\b',
+        for clause in re.split(r'[.!?;\n]|,\s+(?=(?:you|your|the player)\b)|\b(?:but|however|whereas)\b',
                                unicodedata.normalize('NFKC', part).lower()):
             clause = ' '.join(clause.split())
             if other_actor(clause):

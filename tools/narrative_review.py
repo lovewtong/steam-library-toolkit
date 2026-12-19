@@ -8,8 +8,9 @@ else:
     import cost_risk as risk
 
 
-_SOCIAL = r'(?:diplomacy|conversation system|negotiat\w*|persua\w*|dialogue|talk\w*|brib\w*)'
-_VIOLENCE = r'(?:beat (?:\w+ )?up|brawl\w*|shoot\w*|violence|fight\w*|kill\w*|armed combat)'
+_SOCIAL = (r'(?:diplomacy|conversation system|negotiat(?:e|ing|ions?)|persua(?:de|ding|sion)|'
+           r'dialogue|talk(?:ing)?|brib(?:e|ing|ery))')
+_VIOLENCE = r'(?:beat (?:\w+ )?up|brawl\w*|shoot(?:ing)?|violence|fight(?:ing)?|kill(?:ing)?|armed combat)'
 _LINK = r'\b.{0,88}\b(?:or|alternatively|instead of|rather than)\b.{0,44}\b'
 _PROMPTS = {
     'social_or_force': re.compile(r'\b(?:' + _SOCIAL + _LINK + _VIOLENCE + '|' +
@@ -26,7 +27,7 @@ def prompts(body):
         raise ValueError('Expected only store descriptions')
     found = set()
     for _, part in risk.multi.model.text.fragments(**body):
-        for clause in re.split(r'[.!?;\n]', unicodedata.normalize('NFKC', part).lower()):
+        for clause in re.split(r'[.!?;\n]|,\s+(?=(?:you|your|the player)\b)', unicodedata.normalize('NFKC', part).lower()):
             clause = ' '.join(clause.split())
             if (risk.other_actor(clause)
                     or risk.multi.rpg_guard._CONTEXT.search(clause.replace('instead of', ''))):
