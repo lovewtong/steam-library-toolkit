@@ -40,6 +40,7 @@ Useful references / 常用文档：
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
 - [Calibration and review costs / 分类代价、候选集合与剧情选择](validation/CLASSIFICATION_ID2_RISK.md)
 - [Eight-class replay / 八分类与反向 RPG 复核](validation/CLASSIFICATION_ID2_GENERAL.md)
+- [Bilingual classification / 中英文分类对照](validation/CLASSIFICATION_ID2_BILINGUAL.md)
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)
