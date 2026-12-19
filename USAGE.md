@@ -199,6 +199,8 @@ For a fixed public sample, run `python tools/benchmark_priority.py --table-revie
 
 Run `python tools/benchmark_rpg_guard.py --review second` to inspect disagreements on a second public sample. Try `--input examples/id2-rpg-guard.json` to see why automatic combat matters. The [RPG study](docs/validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md) compares missed corrections with changes to RPGs that already matched the assessment. The tool is read-only.
 
+Use `python tools/benchmark_multi.py --third combined` to find public examples where a third class changes the winner. Try `--input examples/id2-multi.json` for a lightweight offline run. The [multi-candidate study](docs/validation/CLASSIFICATION_ID2_MULTI.md) measures coverage, corrections, regressions and deferrals separately. No classifications are written.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
