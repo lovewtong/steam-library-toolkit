@@ -209,6 +209,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_learning.py --summary` 比较训练样本和配对方式对玩法分类的影响。`--review` 列出待核对的分歧，结果不会写入游戏库。详见[训练与新游戏盲评](docs/validation/CLASSIFICATION_ID2_LEARNING.md)。
 
+`python tools/benchmark_confidence.py --summary` 比较各策略的命中数，省略 `--summary` 查看误改和风险。`--review role` 复核疑似漏标 RPG，`--review role_loss` 查看可能被移出 RPG 的游戏。详见[选择性预测实验](docs/validation/CLASSIFICATION_ID2_CONFIDENCE.md)。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

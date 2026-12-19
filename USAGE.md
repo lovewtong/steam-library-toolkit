@@ -211,6 +211,8 @@ Use `python tools/benchmark_gameplay.py --validation --summary` for the new game
 
 Run `python tools/benchmark_learning.py --summary` to compare training sets and opponent selection. `--review` lists disagreements without changing your library. See the [training and blind evaluation notes](docs/validation/CLASSIFICATION_ID2_LEARNING.md).
 
+Run `python tools/benchmark_confidence.py --summary` to compare selective policies. Use `--review role` for potential missed RPGs and `--review role_loss` for possible removals. See the [confidence study](docs/validation/CLASSIFICATION_ID2_CONFIDENCE.md).
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
