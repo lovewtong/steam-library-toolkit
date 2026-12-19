@@ -199,6 +199,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_multi.py --third combined` 找出第三候选改变了首选的公开样本，用 `--input examples/id2-multi.json` 离线试用轻量版。[多候选实验](docs/validation/CLASSIFICATION_ID2_MULTI.md)分别统计候选覆盖、改对、误改和暂缓。只读，不写入分类。
 
+用 `python tools/benchmark_risk.py --summary` 比较漏改和误改的代价。用 `--review combined` 先查看第三候选胜出的游戏，或用 `--input examples/id2-risk.json` 离线试算。[风险校准实验](docs/validation/CLASSIFICATION_ID2_RISK.md)解释了各项指标和局限。所有命令只读。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
