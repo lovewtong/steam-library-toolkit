@@ -69,6 +69,22 @@ class LocalReliabilityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             local.replay([example(en=EN)])
 
+    def test_duplicate_channels_are_checked_before_and_after_truncation(self):
+        mixed = EN + ZH + 'x' * 900
+        for extra in (' ', '，', '_', '[title]', '[link]'):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, 'Duplicate language channels'):
+                local.prepare(example(en=mixed, zh=extra + mixed))
+        with self.assertRaisesRegex(ValueError, 'Duplicate language channels'):
+            local.prepare(example(en=mixed + 'English', zh=mixed + '中文'))
+
+    def test_only_two_usable_channels_are_checked_for_duplicates(self):
+        for text, expected in ((EN, {'en': EN}), (ZH, {'zh': ZH}), ('abc短', {}), ('[title][link]', {})):
+            with self.subTest(text=text):
+                _, texts, _ = local.prepare(example(en=text, zh=text))
+                self.assertEqual(texts, expected)
+        _, texts, _ = local.prepare(example(en=EN * 30, zh=ZH * 30))
+        self.assertEqual(texts, {'en': (EN * 30)[:900], 'zh': (ZH * 30)[:900]})
+
     def test_cli_accepts_metadata_without_model_files_or_text(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'input.json'

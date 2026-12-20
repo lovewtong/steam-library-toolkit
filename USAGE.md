@@ -217,6 +217,8 @@ Run `python tools/benchmark_reliability.py --summary` to compare the same games 
 
 Use `python tools/benchmark_role_evidence.py --review secondary --budget 20` to rank the fixed public sample for possible secondary RPG mechanics. The [RPG study](docs/validation/CLASSIFICATION_ID2_ROLE.md) explains the bilingual experiment, missing evidence tests and anonymous feedback.
 
+Run `python tools/benchmark_core_gameplay.py --summary` to compare ordinary training with simulated missing metadata on a new public sample. The [core gameplay study](docs/validation/CLASSIFICATION_ID2_CORE.md) also tests what the models can infer from text after removing explicit RPG names.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
