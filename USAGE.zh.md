@@ -213,6 +213,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/benchmark_reliability.py --summary` 比较加入商店类型和标签前后的结果。用 `--review errors --budget 10` 查看最值得核对的十项原分类。单语输入、证据冲突与离线重放见[分类可靠性复验](docs/validation/CLASSIFICATION_ID2_RELIABILITY.md)。
 
+要从固定公开样本中找出主类不在 RPG、但可能含有角色扮演玩法的游戏，可运行 `python tools/benchmark_role_evidence.py --review secondary --budget 20`。双语试算、资料缺失测试和匿名复核见 [RPG 主次玩法实验](docs/validation/CLASSIFICATION_ID2_ROLE.md)。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

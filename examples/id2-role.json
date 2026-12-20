@@ -1,0 +1,18 @@
+[
+  {
+    "current": "T",
+    "protected": false,
+    "genres": ["Strategy"],
+    "tags": [9, 21725, 14139],
+    "en": "Command a squad in turn-based battles. Recruit companions and decide which side quests to accept. Your choices change the ending.",
+    "zh": "在回合制战斗中指挥小队，招募伙伴并决定接受哪些支线任务。你的选择将会影响故事的结局。"
+  },
+  {
+    "current": "R",
+    "protected": true,
+    "genres": [],
+    "tags": [],
+    "en": "Aim carefully and shoot down each wave of drones. Upgrade your weapons to defend the last station.",
+    "zh": "瞄准每一波来袭的无人机，利用掩体躲避攻击并击落敌机。升级武器，守住最后的空间站。"
+  }
+]

@@ -28,7 +28,7 @@ def prepare(entry):
         if len(re.findall(pattern, text)) >= minimum:
             state[lang] = 'used'
             texts[lang] = text
-    if len(texts) == 2 and len({re.sub(r'\W+', '', t).casefold() for t in texts.values()}) == 1:
+    if len(texts) == 2 and len({re.sub(r'[\W_]+', '', t).casefold() for t in texts.values()}) == 1:
         raise ValueError('Duplicate language channels')
     return obs, texts, state
 

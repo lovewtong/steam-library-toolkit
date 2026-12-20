@@ -38,6 +38,7 @@ Useful references / 常用文档：
 - [Gameplay classifiers / 玩法分类训练与对照](validation/CLASSIFICATION_ID2_LEARNING.md)
 - [Confidence and selective prediction / 分类置信度与选择性预测](validation/CLASSIFICATION_ID2_CONFIDENCE.md)
 - [Metadata reliability / 元数据可靠性与分类复验](validation/CLASSIFICATION_ID2_RELIABILITY.md)
+- [Primary and secondary RPG mechanics / RPG 主次玩法与证据缺失](validation/CLASSIFICATION_ID2_ROLE.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
