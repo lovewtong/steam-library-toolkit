@@ -215,6 +215,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 要从固定公开样本中找出主类不在 RPG、但可能含有角色扮演玩法的游戏，可运行 `python tools/benchmark_role_evidence.py --review secondary --budget 20`。双语试算、资料缺失测试和匿名复核见 [RPG 主次玩法实验](docs/validation/CLASSIFICATION_ID2_ROLE.md)。
 
+运行 `python tools/benchmark_core_gameplay.py --summary`，可用新一批公开游戏复验模拟资料缺失的训练方法。去掉 RPG 名称后模型还能识别哪些玩法，见[主类改判与纯文案识别](docs/validation/CLASSIFICATION_ID2_CORE.md)。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

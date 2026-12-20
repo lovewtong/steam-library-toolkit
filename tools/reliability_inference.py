@@ -14,21 +14,27 @@ else:
 FIELDS = {'current', 'protected', 'genres', 'tags', 'en', 'zh'}
 
 
+def _duplicate_channels(texts):
+    return len({re.sub(r'[\W_]+', '', t).casefold() for t in texts.values()}) == 1
+
+
 def prepare(entry):
     if (not isinstance(entry, dict) or entry.keys() != FIELDS
             or entry['current'] not in (*model.cal.CLASSES, '-') or type(entry['protected']) is not bool):
         raise ValueError('Invalid shadow record')
     obs = model.observe(entry['genres'], entry['tags'])
-    texts, state = {}, {}
+    cleaned, texts, state = {}, {}, {}
     for lang, pattern, minimum in (('en', '[A-Za-z]', 16), ('zh', '[一-龥]', 30)):
         if not isinstance(entry[lang], str):
             raise ValueError('Expected text or an empty string')
-        text = entry[lang].replace('[title]', ' ').replace('[link]', ' ')[:900]
+        cleaned[lang] = entry[lang].replace('[title]', ' ').replace('[link]', ' ')
+        text = cleaned[lang][:900]
         state[lang] = 'missing' if not text.strip() else 'short'
         if len(re.findall(pattern, text)) >= minimum:
             state[lang] = 'used'
             texts[lang] = text
-    if len(texts) == 2 and len({re.sub(r'[\W_]+', '', t).casefold() for t in texts.values()}) == 1:
+    # A separator can shift the cutoff, and distinct full texts can share a model input.
+    if len(texts) == 2 and (_duplicate_channels(cleaned) or (texts != cleaned and _duplicate_channels(texts))):
         raise ValueError('Duplicate language channels')
     return obs, texts, state
 

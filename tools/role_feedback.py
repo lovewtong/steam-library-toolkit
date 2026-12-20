@@ -12,17 +12,30 @@ else:
     import bilingual_inference
 
 
-def panel(rows):
+def _study(study):
+    if study == '315':
+        return bench
+    if study != '316':
+        raise ValueError('Unexpected review batch')
+    if __package__:
+        from . import benchmark_core_gameplay as core
+    else:
+        import benchmark_core_gameplay as core
+    return core
+
+
+def panel(rows, *, study='315'):
     # Pin both the panel and order. G numbers carry no class or sampling information.
-    seed = 'id2-315-review-v1:' + bench.DIGESTS['holdout']
-    ids = sorted((i for i, r in rows.items() if not r['related']),
+    source = _study(study)
+    seed = f'id2-{study}-review-v1:' + source.DIGESTS['holdout']
+    ids = sorted((i for i, r in rows.items() if not r['related'] and (study == '315' or source.eligible(r))),
                  key=lambda i: hashlib.sha256(f'{seed}:{i}'.encode()).digest())
     key = hashlib.sha256((seed + ':' + ','.join(map(str, ids))).encode()).hexdigest()
     return key, {f'G{n:03}': i for n, i in enumerate(ids, 1)}
 
 
-def compare(rows, response):
-    key, mapping = panel(rows)
+def compare(rows, response, *, study='315'):
+    key, mapping = panel(rows, study=study)
     if (not isinstance(response, dict) or response.keys() != {'version', 'rows', 'key'}
             or type(response['version']) is not int or response['version'] != 1
             or response['key'] != key or not isinstance(response['rows'], list)):
@@ -48,9 +61,10 @@ def compare(rows, response):
             known += 1
             for k in bench.model.POLICIES:
                 hits[k] += r['labels'][k] == primary
-            if primary != r['labels']['robust']:
+            if primary != r['labels']['dropout' if study == '316' else 'robust']:
                 reasons.append('primary')
-        if role in ('Y', 'N') and (r['role']['any_role'] >= 0.5) != (role == 'Y'):
+        scores = rows[i]['strict']['scores'] if study == '316' else r['role']
+        if role in ('Y', 'N') and (scores['any_role'] >= 0.5) != (role == 'Y'):
             reasons.append('role_presence')
         if primary == 'R' and role == 'N':
             reasons.append('inconsistent_answers')
@@ -62,9 +76,11 @@ def compare(rows, response):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--answers', required=True, type=Path)
+    p.add_argument('--study', choices=('315', '316'), default='315')
     args = p.parse_args(argv)
     try:
-        value = compare(bench.predict(), bilingual_inference.read_entry(args.answers))
+        value = compare(_study(args.study).predict(), bilingual_inference.read_entry(args.answers),
+                        study=args.study)
     except (OSError, ValueError):
         p.error('Check feedback file and panel version')
     print(json.dumps(value, indent=2))

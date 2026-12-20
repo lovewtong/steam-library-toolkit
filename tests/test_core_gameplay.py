@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import benchmark_core as core
+from tools import core_gameplay as gameplay
 from tools.gameplay_signals import signals
 
 
@@ -125,3 +126,83 @@ class CoreGameplayTests(unittest.TestCase):
             with patch.object(core.calibration, '_read', side_effect=lambda p: (altered, 'invalid')
                               if p == core.FIXTURE else read(p)), self.assertRaises(ValueError):
                 core.benchmark()
+
+
+class AnonymousCoreGameplayTests(unittest.TestCase):
+    EN = 'Choose a class. Explore the desert and travel between the villages.'
+    ZH = '管理有限的资源。穿越荒芜的沙漠，沿途寻找水源，并在各个村庄之间运送货物。'
+
+    def setUp(self):
+        self.pair = dict(zh='[title] 角色扮演游戏 ＲＰＧ ' + self.ZH,
+                         en='[link] JRPG role-playing game R.P.G ' + self.EN)
+
+    def test_only_distinct_anonymous_prose_survives_masking(self):
+        self.assertEqual(gameplay.clean_pair(self.pair), dict(en=self.EN, zh=self.ZH))
+        same = self.EN + self.ZH
+        invalid = [dict(en=self.EN), dict(self.pair, zh=None), dict(self.pair, en=[self.EN]),
+                   dict(self.pair, en='RPG ' * 6 + 'Go'), dict(self.pair, zh='角色扮演游戏' * 6 + '走'),
+                   dict(en='RPG ' + same, zh='角色扮演 ' + same)]
+        for field in ('appid', 'title', 'tags', 'genres', 'current', 'protected', 'scores', 'actions', 'labels'):
+            invalid.append(dict(self.pair, **{field: None}))
+        with patch.object(gameplay.runtime, 'load_components') as load:
+            for batch in [[], self.pair, *[[self.pair, bad] for bad in invalid]]:
+                with self.subTest(batch=batch), self.assertRaises(ValueError):
+                    gameplay.encode(batch, None)
+            load.assert_not_called()
+
+    def test_both_encoders_receive_only_masked_text_in_both_languages(self):
+        calls = []
+
+        def load(models, name):
+            def embed(text):
+                calls.append((name, text))
+                return {'mini': 0, 'e5': 1}[name] + {self.EN: 1, self.ZH: 3}[text]
+            return embed, lambda v: {name + '_983': [v] + [0] * 7}
+
+        def contrasts(v, axes):
+            return dict(RT=-v / 4, RS=0, RA=v / 4)
+
+        with patch.object(gameplay.runtime, 'load_components', side_effect=load), \
+                patch.object(gameplay.play_contrasts, 'directions'), \
+                patch.object(gameplay.play_contrasts, 'project', side_effect=contrasts):
+            (views, actions), = gameplay.encode([self.pair], None)
+        self.assertCountEqual(calls, [(name, text) for name in ('mini', 'e5') for text in (self.EN, self.ZH)])
+        # Fixed wire order: en-mini, en-e5, zh-mini, zh-e5. Contrast order: RA, RS, RT.
+        self.assertEqual(views, [[[v] + [0] * 7, [v / 4, 0, -v / 4]] for v in (1, 2, 3, 4)])
+        self.assertEqual(actions, dict(en=['build', 'specialize'], zh=['manage']))
+
+    def test_player_filter_applies_to_both_generations_of_action_rules(self):
+        def cues(clause):
+            return gameplay.actions(dict(en='Walk along the river.', zh=clause))['zh']
+
+        for action in ('选择职业', '分配属性点'):
+            self.assertEqual(cues(action), ['build', 'specialize'])
+            for prefix in ('你不', '你不再', '你无需', '敌人可以', '非玩家角色会', 'NPC也能'):
+                with self.subTest(prefix=prefix, action=action):
+                    self.assertEqual(cues(prefix + action), [])
+                    self.assertEqual(cues(prefix + action + '，但你可以管理资源。'), ['manage'])
+
+    def test_prediction_is_anonymous_read_only_and_counts_each_action_once(self):
+        features = [[[[0, 0, .1, 0, 0, 0, 0, 0], [0, 0, 0]] for _ in range(4)],
+                    dict(en=['build', 'specialize'], zh=['build', 'specialize'])]
+        original = deepcopy(features)
+        result = gameplay.predict(features, gameplay.parameters(), gameplay.role_model.parameters())
+        self.assertEqual(features, original)
+        self.assertEqual(set(result), {'winner', 'scores', 'actions', 'suggestion'})
+        self.assertIn(result['winner'], gameplay.cal.CLASSES)
+        self.assertEqual(result['actions'], ['build', 'specialize'])
+        self.assertIsNone(result['suggestion'])
+        scores = result['scores']
+        self.assertEqual(set(scores), {'baseline', 'semantic', 'actions', 'secondary', 'any_role'})
+        self.assertTrue(all(0 <= p <= 1 for p in scores.values()))
+        self.assertAlmostEqual(scores['any_role'], scores['actions'] + scores['secondary'])
+        features[1]['zh'] = []
+        self.assertEqual(gameplay.unpack(features)[2], gameplay.unpack(original)[2])
+
+    def test_malformed_scores_and_contrasts_are_rejected(self):
+        for field, limit in ((0, 100), (1, 2)):
+            for bad in (True, '0', None, float('nan'), float('inf'), -limit - .01, limit + .01):
+                views = [[[0] * 8, [0] * 3] for _ in range(4)]
+                views[-1][field][-1] = bad
+                with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                    gameplay.unpack([views, dict(en=[], zh=[])])
