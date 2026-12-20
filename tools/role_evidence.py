@@ -113,7 +113,7 @@ _NEGATIVE = re.compile(
 )
 _OTHER = re.compile(
     r'\b(?:enemies|enemy|npcs?|monsters?|opponents?) (?:can |will )?(?=level|unlock|gain|choose|recruit|complete)'
-    r'|(?<!击败)(?<!打败)(?<!击杀)(?<!消灭)(?<!击倒)(?:敌人|敌方|怪物|对手)'
+    r'|(?<!击败)(?<!打败)(?<!击杀)(?<!消灭)(?<!击倒)(?<!射击)(?<!射杀)(?:敌人|敌方|怪物|对手)'
     r'(?:也|将|会|能|可以){0,2}(?=升级|解锁|招募|获得|完成|选择)'
 )
 

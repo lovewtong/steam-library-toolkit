@@ -1,6 +1,7 @@
 """Primary RPG and secondary mechanics from two anonymous, genre-masked texts."""
 import hashlib
 import json
+import re
 
 if __package__:
     from . import core_actions, play_contrasts, role_inference, role_model
@@ -28,8 +29,29 @@ def parameters():
     return json.loads(data)
 
 
+_URL = re.compile(r'(?:https?://|www\.)[^\s<>"“”。，、；！？（）【】]+', re.I)
+_COMPOUND = re.compile(
+    r'(?<![a-z])[a-z]*(?:r[._-]*p[._-]*g|role[._-]*playing)'
+    r'(?:s|[._-]*(?:games?|gameplay|mechanics?|elements?|maker|like|lite|style))?(?![a-z])', re.I,
+)
+
+
+def strip_urls(value):
+    """Preserve offsets and the genre declarations outside links."""
+    return _URL.sub(lambda match: ' ' * len(match[0]), value)
+
+
+def _mask(value):
+    # Preserve offsets, including when a URL or compound straddles the cutoff.
+    value = role_model.role_evidence.strip_mentions(strip_urls(value))
+    chars = list(value)
+    for match in _COMPOUND.finditer(value.translate(role_model.role_evidence._WIDTH)):
+        chars[match.start():match.end()] = ' ' * len(match[0])
+    return ''.join(chars)
+
+
 def scrub(value):
-    return ' '.join(role_model.role_evidence.strip_mentions(value).split())
+    return ' '.join(_mask(value).split())
 
 
 def clean_pair(pair):
@@ -39,9 +61,12 @@ def clean_pair(pair):
     _, texts, _ = role_inference.text.prepare(entry)
     if texts.keys() != pair.keys():
         raise ValueError('Missing or short description')
-    masked = {k: scrub(v) for k, v in texts.items()}
-    if (not all(masked.values()) or any(scrub(v) != v for v in masked.values())
-            or role_inference.text.prepare(dict(entry, **masked))[1].keys() != pair.keys()):
+    # Reuse prepare's duplicate checks on *both* full masked prose and the
+    # original 900-character window. Collapse whitespace only after slicing.
+    full = {k: _mask(v.replace('[title]', ' ').replace('[link]', ' ')) for k, v in pair.items()}
+    _, windows, _ = role_inference.text.prepare(dict(entry, **full))
+    masked = {k: ' '.join(v.split()) for k, v in windows.items()}
+    if masked.keys() != pair.keys() or any(scrub(v) != v for v in masked.values()):
         raise ValueError('Insufficient distinct text after masking')
     return masked
 

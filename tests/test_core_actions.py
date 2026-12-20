@@ -1,7 +1,7 @@
 """Anonymous synthetic pairs only. No library, model, or network fixtures."""
 import unittest
 
-from tools.core_actions import CODES, actions
+from tools.core_actions import CODES, actions, player_clauses
 
 
 class CoreActionsTests(unittest.TestCase):
@@ -53,6 +53,16 @@ class CoreActionsTests(unittest.TestCase):
         self.assertEqual(actions('不能管理资源，但可以部署部队。', 'zh'), ['command'])
         self.assertEqual(actions('Shoot enemies and assign attribute points.', 'en'), ['reflex', 'specialize'])
         self.assertEqual(actions('射击敌人并分配属性点。', 'zh'), ['reflex', 'specialize'])
+
+    def test_other_subjects_do_not_pass_legacy_rules(self):
+        for lang, text in (('en', 'NPCs can earn XP. NPCs can finish side quests.'),
+                           ('en', 'Enemies may learn skills. Opponents recruit companions.'),
+                           ('zh', '非玩家角色会赚取经验。怪物也能解决支线任务。')):
+            with self.subTest(text=text):
+                self.assertEqual(list(player_clauses(text, lang)), [])
+        self.assertEqual(list(player_clauses('Shoot enemies and earn XP.', 'en')),
+                         ['shoot enemies and earn xp'])
+        self.assertEqual(list(player_clauses('击败敌人获得经验值。', 'zh')), ['击败敌人获得经验值'])
 
     def test_mixed_actions_stay_distinct(self):
         en = ('Take on the role of a scout. PICK your class, spend talent points, lead an army, '

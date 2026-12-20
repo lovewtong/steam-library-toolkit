@@ -150,6 +150,33 @@ class AnonymousCoreGameplayTests(unittest.TestCase):
                     gameplay.encode(batch, None)
             load.assert_not_called()
 
+    def test_masked_duplicates_checked_before_and_after_cutoff(self):
+        body = (self.EN + self.ZH) * 12
+        invalid = [
+            dict(en='[title] ActionRPG ' + body, zh='角色扮演游戏 ' + body.lower().replace(' ', '_')),
+            dict(en='RPG ' + body, zh='角色扮演游戏 ' + body),
+            dict(en='JRPG ' + body + ' extra', zh='角色扮演 ' + body + ' 其他'),
+            dict(en='https://example.org/choose-your-class', zh=self.ZH),
+        ]
+        with patch.object(gameplay.runtime, 'load_components') as load:
+            for pair in invalid:
+                with self.subTest(prefix=pair['en'][:12]), self.assertRaises(ValueError):
+                    gameplay.encode([self.pair, pair], None)
+            load.assert_not_called()
+
+    def test_mask_compounds_links_and_crossing_tokens_without_refilling_window(self):
+        for label in ('ActionRPG', 'ＴａｃｔｉｃａｌＲＰＧ', 'ActionRolePlayingGame', 'RPGElements',
+                      'RPGmechanics', 'RPGgameplay', 'role.playing.game',
+                      'http://example.net/side-quests', 'HTTPS://example.net/#RPG', 'www.example.net'):
+            with self.subTest(label=label):
+                pair = dict(self.pair, en=label + ' ' + self.EN)
+                self.assertEqual(gameplay.clean_pair(pair)['en'], self.EN)
+        for token in ('ActionRPG', 'https://example.net'):
+            text = self.EN.ljust(896) + token + ' Earn XP.'
+            self.assertEqual(gameplay.clean_pair(dict(self.pair, en=text))['en'], self.EN)
+        self.assertEqual(gameplay.scrub('WarpGate roleplayer'), 'WarpGate roleplayer')
+        self.assertEqual(gameplay.scrub('www.example.org，选择职业。'), '，选择职业。')
+
     def test_both_encoders_receive_only_masked_text_in_both_languages(self):
         calls = []
 
@@ -172,9 +199,16 @@ class AnonymousCoreGameplayTests(unittest.TestCase):
         self.assertEqual(actions, dict(en=['build', 'specialize'], zh=['manage']))
 
     def test_player_filter_applies_to_both_generations_of_action_rules(self):
+        self.assertEqual(gameplay.actions(dict(
+            en='NPCs can earn XP. NPCs can finish side quests, but you shoot enemies.',
+            zh='怪物也能解决支线任务。击败敌人获得经验值。')), dict(en=['reflex'], zh=['growth']))
+
         def cues(clause):
             return gameplay.actions(dict(en='Walk along the river.', zh=clause))['zh']
 
+        self.assertEqual(cues('射击敌人获得经验值。'), ['growth', 'reflex'])
+        self.assertEqual(cues('NPC 可以学习技能。'), [])
+        self.assertEqual(cues('敌人 也 能 学习技能。'), [])
         for action in ('选择职业', '分配属性点'):
             self.assertEqual(cues(action), ['build', 'specialize'])
             for prefix in ('你不', '你不再', '你无需', '敌人可以', '非玩家角色会', 'NPC也能'):

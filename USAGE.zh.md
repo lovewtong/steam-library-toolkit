@@ -217,6 +217,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_core_gameplay.py --summary`，可用新一批公开游戏复验模拟资料缺失的训练方法。去掉 RPG 名称后模型还能识别哪些玩法，见[主类改判与纯文案识别](docs/validation/CLASSIFICATION_ID2_CORE.md)。
 
+运行 `python tools/benchmark_source_role.py --summary`，可比较哪些方法更容易找出把 RPG 当作次要玩法的游戏。[来源对照](docs/validation/CLASSIFICATION_ID2_SOURCE_ROLE.md)把原来就归入 RPG 的游戏和可能漏标的游戏分开统计。实验不修改游戏库。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
