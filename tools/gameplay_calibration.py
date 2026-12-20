@@ -18,17 +18,17 @@ def parameters():
     return json.loads(data)
 
 
-def features(views, current):
+def features(views, current, *, channels=4):
     """One row per class. View agreement is a feature, not independent evidence."""
-    if current not in (*CLASSES, '-') or len(views) != 4:
-        raise ValueError('Expected a table class and four views')
+    if current not in (*CLASSES, '-') or channels not in (2, 4) or len(views) != channels:
+        raise ValueError('Unexpected table class or encoder count')
     winners = []
     for scores in views:
         if len(scores) != len(CLASSES) or any(type(v) not in (int, float) or not -100 <= v <= 100 for v in scores):
             raise ValueError('Expected eight finite model scores')
         top = max(scores)
         winners.append(scores.index(top) if scores.count(top) == 1 else None)
-    return [(sum(col) / 4, winners.count(j) / 4, float(current == c))
+    return [(sum(col) / channels, winners.count(j) / channels, float(current == c))
             for j, (col, c) in enumerate(zip(zip(*views), CLASSES, strict=True))]
 
 
@@ -57,7 +57,7 @@ def quantile(scores, alpha=0.10):
 
 
 def _solve(matrix, rhs):
-    # One or three dimensions. The L2 penalty makes the Hessian positive definite.
+    # The L2 penalty makes the Hessian positive definite.
     a = [row + [b] for row, b in zip(matrix, rhs, strict=True)]
     for i, row in enumerate(a):
         pivot = row[i]
@@ -75,13 +75,24 @@ def fit(examples, *, temperature_only=False):
     if not examples:
         raise ValueError('Missing calibration data')
     n = 1 if temperature_only else 3
-    ridge = 0.0001
+    data = [([f[:n] for f in x], y) for x, y in examples]
+    coef = fit_design(data, [0.0001] * n)
+    if temperature_only and coef[0] <= 0:
+        raise ValueError('Nonpositive temperature')
+    return coef + [0.0] * (3 - n)
+
+
+def fit_design(examples, penalties):
+    """One shared coefficient per column, with a positive ridge for each."""
+    n = len(penalties)
+    if not examples or not n or any(not 0 < p < math.inf for p in penalties):
+        raise ValueError('Invalid regularization or empty design')
     coef = [1.0] + [0.0] * (n - 1)
-    data = [([f[:n] for f in x], CLASSES.index(y)) for x, y in examples]
-    reg = ridge * len(data)
+    data = [(x, CLASSES.index(y)) for x, y in examples]
+    reg = [p * len(data) for p in penalties]
     for _ in range(35):
-        grad = [reg * z for z in coef]
-        hessian = [[reg * int(i == j) for j in range(n)] for i in range(n)]
+        grad = [r * z for r, z in zip(reg, coef, strict=True)]
+        hessian = [[reg[i] * int(i == j) for j in range(n)] for i in range(n)]
         for x, y in data:
             probs = list(probabilities(x, coef).values())
             mean = [sum(p * row[i] for p, row in zip(probs, x)) for i in range(n)]
@@ -97,9 +108,7 @@ def fit(examples, *, temperature_only=False):
             break
     else:
         raise ValueError('Calibration did not converge')
-    if temperature_only and coef[0] <= 0:
-        raise ValueError('Nonpositive temperature')
-    return [round(v, 9) for v in coef] + [0.0] * (3 - n)
+    return [round(v, 9) for v in coef]
 
 
 def historical():

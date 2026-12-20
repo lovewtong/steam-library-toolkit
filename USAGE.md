@@ -213,6 +213,8 @@ Run `python tools/benchmark_learning.py --summary` to compare training sets and 
 
 Run `python tools/benchmark_confidence.py --summary` to compare selective policies. Use `--review role` for potential missed RPGs and `--review role_loss` for possible removals. See the [confidence study](docs/validation/CLASSIFICATION_ID2_CONFIDENCE.md).
 
+Run `python tools/benchmark_reliability.py --summary` to compare the same games with and without Steam tags. Use `--review errors --budget 10` to inspect ten possible table errors. The [reliability study](docs/validation/CLASSIFICATION_ID2_RELIABILITY.md) covers single-language inputs, source conflicts and offline replay.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
