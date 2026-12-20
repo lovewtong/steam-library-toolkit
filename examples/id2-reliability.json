@@ -1,0 +1,18 @@
+[
+  {
+    "current": "A",
+    "protected": false,
+    "genres": ["Adventure"],
+    "tags": [1774, 1663, 21],
+    "en": "Aim from cover and shoot through successive waves of enemy drones to reach the extraction point.",
+    "zh": "从掩体后瞄准敌方无人机，射击击退一波又一波的敌人，守住阵地并成功撤离。"
+  },
+  {
+    "current": "R",
+    "protected": true,
+    "genres": ["RPG", "Strategy"],
+    "tags": [21725, 122, 9],
+    "en": "",
+    "zh": ""
+  }
+]
