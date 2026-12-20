@@ -61,7 +61,8 @@ class LocalReliabilityTests(unittest.TestCase):
             self.assertEqual(row['logit_delta'], {})
 
     def test_invalid_channels_and_identity_fail_before_loading(self):
-        for bad in [[], [example(en=EN + ZH, zh=EN + ZH)], [example(zh=None)], [example(appid=1)],
+        for bad in [[], [example(en=EN + ZH, zh=EN + ZH)],
+                    [example(en=EN + ZH, zh=EN + '_ ' + ZH)], [example(zh=None)], [example(appid=1)],
                     [example(protected=0)], [example(current='?')], [example(tags=[1, False])]]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 local.replay(bad)

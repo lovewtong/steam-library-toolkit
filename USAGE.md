@@ -215,6 +215,8 @@ Run `python tools/benchmark_confidence.py --summary` to compare selective polici
 
 Run `python tools/benchmark_reliability.py --summary` to compare the same games with and without Steam tags. Use `--review errors --budget 10` to inspect ten possible table errors. The [reliability study](docs/validation/CLASSIFICATION_ID2_RELIABILITY.md) covers single-language inputs, source conflicts and offline replay.
 
+Use `python tools/benchmark_role_evidence.py --review secondary --budget 20` to rank the fixed public sample for possible secondary RPG mechanics. The [RPG study](docs/validation/CLASSIFICATION_ID2_ROLE.md) explains the bilingual experiment, missing evidence tests and anonymous feedback.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
