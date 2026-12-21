@@ -15,6 +15,12 @@ else:
 def _study(study):
     if study == '315':
         return bench
+    if study == '318':
+        if __package__:
+            from . import benchmark_role_recovery as recovery
+        else:
+            import benchmark_role_recovery as recovery
+        return recovery
     if study == '317':
         if __package__:
             from . import benchmark_source_role as source
@@ -40,6 +46,31 @@ def panel(rows, *, study='315'):
     return key, {f'G{n:03}': i for n, i in enumerate(ids, 1)}
 
 
+def _recovery_feedback(rows, mapping, answers):
+    # Each binary task has its own denominator. Do not turn an abstention into a negative.
+    flags = []
+    counts = {t: dict(answered=0, hits=0) for t in _study('318').model.TASKS}
+    for code, i in mapping.items():
+        primary, role = answers[code]
+        marks = (primary or '?') * 2 + (role or '?') * 2
+        reasons = []
+        if primary == 'R' and role == 'N':
+            reasons.append('inconsistent_answers')
+        else:
+            scores = rows[i]['views']['natural']['scores']['paired']
+            for key, value in bench.role_metrics.targets(marks).items():
+                if value is None:
+                    continue
+                counts[key]['answered'] += 1
+                if (scores[key] >= .5) == value:
+                    counts[key]['hits'] += 1
+                else:
+                    reasons.append(key)
+        if reasons:
+            flags.append(dict(id=code, reasons=reasons, suggestion=None))
+    return dict(n=len(answers), tasks=counts, disagreements=flags)
+
+
 def compare(rows, response, *, study='315'):
     key, mapping = panel(rows, study=study)
     if (not isinstance(response, dict) or response.keys() != {'version', 'rows', 'key'}
@@ -57,6 +88,8 @@ def compare(rows, response, *, study='315'):
         answers[code] = primary, role
     if answers.keys() != mapping.keys():
         raise ValueError('Incomplete feedback file')
+    if study == '318':
+        return _recovery_feedback(rows, mapping, answers)
     hits = Counter()
     known, flags = 0, []
     for code, i in mapping.items():
@@ -87,7 +120,7 @@ def compare(rows, response, *, study='315'):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--answers', required=True, type=Path)
-    p.add_argument('--study', choices=('315', '316', '317'), default='315')
+    p.add_argument('--study', choices=('315', '316', '317', '318'), default='315')
     args = p.parse_args(argv)
     try:
         value = compare(_study(args.study).predict(), bilingual_inference.read_entry(args.answers),

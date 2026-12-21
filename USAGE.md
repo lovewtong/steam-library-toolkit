@@ -221,6 +221,8 @@ Run `python tools/benchmark_core_gameplay.py --summary` to compare ordinary trai
 
 Run `python tools/benchmark_source_role.py --summary` to compare rankings for games with secondary RPG mechanics. The [source study](docs/validation/CLASSIFICATION_ID2_SOURCE_ROLE.md) separates games already filed under RPG from possible omissions. These tools leave your library unchanged.
 
+Run `python tools/benchmark_role_recovery.py --summary` to evaluate games currently filed outside RPG. The [missing-label study](docs/validation/CLASSIFICATION_ID2_RECOVERY.md) compares ordinary training with simulated loss of genre, tag and description evidence. Use `--review any_role --budget 20` for a read-only shortlist.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

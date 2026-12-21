@@ -166,7 +166,7 @@ class AnonymousCoreGameplayTests(unittest.TestCase):
 
     def test_mask_compounds_links_and_crossing_tokens_without_refilling_window(self):
         for label in ('ActionRPG', 'ＴａｃｔｉｃａｌＲＰＧ', 'ActionRolePlayingGame', 'RPGElements',
-                      'RPGmechanics', 'RPGgameplay', 'role.playing.game',
+                      'RPGmechanics', 'RPGgameplay', 'role.playing.game', 'RPGfeatures', 'RPGsystems', 'JRPGinspired',
                       'http://example.net/side-quests', 'HTTPS://example.net/#RPG', 'www.example.net'):
             with self.subTest(label=label):
                 pair = dict(self.pair, en=label + ' ' + self.EN)
