@@ -221,6 +221,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_role_recovery.py --summary`，查看原分类非 RPG 的游戏里有多少可能包含 RPG 玩法。[漏标评测](docs/validation/CLASSIFICATION_ID2_RECOVERY.md)区分真实资料和模拟隐藏资料两种情况。用 `--review any_role --budget 20` 代替 `--summary` 可列出前 20 个复核项。
 
+运行 `python tools/benchmark_role_priority.py --review 20`，最多列出 20 款有多类证据支持的游戏。[复核优先级实验](docs/validation/CLASSIFICATION_ID2_PRIORITY.md)说明了入选条件、评阅分歧以及被遗漏的游戏。队列为空时，也可能有游戏包含 RPG 玩法。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
