@@ -32,7 +32,7 @@ def parameters():
 _URL = re.compile(r'(?:https?://|www\.)[^\s<>"“”。，、；！？（）【】]+', re.I)
 _COMPOUND = re.compile(
     r'(?<![a-z])[a-z]*(?:r[._-]*p[._-]*g|role[._-]*playing)'
-    r'(?:s|[._-]*(?:games?|gameplay|mechanics?|elements?|maker|like|lite|style))?(?![a-z])', re.I,
+    r'(?:s|[._-]*(?:games?|gameplay|mechanics?|elements?|features?|systems?|inspired|maker|like|lite|style))?(?![a-z])', re.I,
 )
 
 
