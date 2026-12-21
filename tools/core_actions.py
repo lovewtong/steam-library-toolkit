@@ -2,6 +2,11 @@
 import re
 import unicodedata
 
+if __package__:
+    from . import role_evidence
+else:
+    import role_evidence
+
 
 CODES = ('identity', 'specialize', 'consequence', 'command', 'reflex', 'manage')
 
@@ -67,9 +72,10 @@ _NEGATIVE = re.compile(
 _OTHER = {
     'en': re.compile(r"\b(?:enemies|enemy|npcs?|monsters?|opponents?|rivals?|bosses|ai)(?:['’]s?)? "
                      r'(?:can |also |will |may |must |often |themselves ){0,3}'
-                     rf'(?=(?:{"|".join(_EN.values())})\b)'),
-    'zh': re.compile(r'(?:敌人|敌方|怪物|对手|电脑|非玩家角色|npc)(?:也|将|会|能|可以|的){0,3}'
-                     rf'(?=(?:{"|".join(_ZH.values())}))'),
+                     rf'(?=(?:{"|".join((*_EN.values(), *role_evidence._EN.values()))})\b)'),
+    'zh': re.compile(r'(?<!击败)(?<!打败)(?<!击杀)(?<!消灭)(?<!击倒)(?<!射击)(?<!射杀)'
+                     r'(?:敌人|敌方|怪物|对手|电脑|非玩家角色|npcs?) ?(?:(?:也|将|会|能|可以|的) ?){0,3}'
+                     rf'(?=(?:{"|".join((*_ZH.values(), *role_evidence._ZH.values()))}))'),
 }
 
 

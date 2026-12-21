@@ -15,6 +15,12 @@ else:
 def _study(study):
     if study == '315':
         return bench
+    if study == '317':
+        if __package__:
+            from . import benchmark_source_role as source
+        else:
+            import benchmark_source_role as source
+        return source
     if study != '316':
         raise ValueError('Unexpected review batch')
     if __package__:
@@ -61,11 +67,16 @@ def compare(rows, response, *, study='315'):
             known += 1
             for k in bench.model.POLICIES:
                 hits[k] += r['labels'][k] == primary
-            if primary != r['labels']['dropout' if study == '316' else 'robust']:
+            if primary != r['labels']['robust' if study == '315' else 'dropout']:
                 reasons.append('primary')
         scores = rows[i]['strict']['scores'] if study == '316' else r['role']
-        if role in ('Y', 'N') and (scores['any_role'] >= 0.5) != (role == 'Y'):
+        presence = rows[i]['estimates']['presence'] if study == '317' else scores['any_role']
+        if role in ('Y', 'N') and (presence >= 0.5) != (role == 'Y'):
             reasons.append('role_presence')
+        if study == '317' and primary in bench.model.cal.CLASSES and role in ('Y', 'N'):
+            secondary = rows[i]['estimates']['secondary']['reverse']
+            if (secondary >= .5) != (primary != 'R' and role == 'Y'):
+                reasons.append('secondary')
         if primary == 'R' and role == 'N':
             reasons.append('inconsistent_answers')
         if reasons:
@@ -76,7 +87,7 @@ def compare(rows, response, *, study='315'):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--answers', required=True, type=Path)
-    p.add_argument('--study', choices=('315', '316'), default='315')
+    p.add_argument('--study', choices=('315', '316', '317'), default='315')
     args = p.parse_args(argv)
     try:
         value = compare(_study(args.study).predict(), bilingual_inference.read_entry(args.answers),

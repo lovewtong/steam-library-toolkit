@@ -219,6 +219,8 @@ Use `python tools/benchmark_role_evidence.py --review secondary --budget 20` to 
 
 Run `python tools/benchmark_core_gameplay.py --summary` to compare ordinary training with simulated missing metadata on a new public sample. The [core gameplay study](docs/validation/CLASSIFICATION_ID2_CORE.md) also tests what the models can infer from text after removing explicit RPG names.
 
+Run `python tools/benchmark_source_role.py --summary` to compare rankings for games with secondary RPG mechanics. The [source study](docs/validation/CLASSIFICATION_ID2_SOURCE_ROLE.md) separates games already filed under RPG from possible omissions. These tools leave your library unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
