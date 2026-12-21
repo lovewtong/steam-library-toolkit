@@ -223,6 +223,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/benchmark_role_priority.py --review 20`，最多列出 20 款有多类证据支持的游戏。[复核优先级实验](docs/validation/CLASSIFICATION_ID2_PRIORITY.md)说明了入选条件、评阅分歧以及被遗漏的游戏。队列为空时，也可能有游戏包含 RPG 玩法。
 
+运行 `python tools/cross_language.py --input examples/id2-core.json` 查看双语介绍中具体的玩法词句位置。用 `python tools/benchmark_cross_language.py --explain 2774690` 查看公开样本的证据来源。[双语玩法实验](docs/validation/CLASSIFICATION_ID2_CROSS_LANGUAGE.md)记录了单侧命中、分歧和遗漏。这些操作不会改动游戏分类。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
