@@ -223,6 +223,8 @@ Run `python tools/benchmark_source_role.py --summary` to compare rankings for ga
 
 Run `python tools/benchmark_role_recovery.py --summary` to evaluate games currently filed outside RPG. The [missing-label study](docs/validation/CLASSIFICATION_ID2_RECOVERY.md) compares ordinary training with simulated loss of genre, tag and description evidence. Use `--review any_role --budget 20` for a read-only shortlist.
 
+Run `python tools/benchmark_role_priority.py --review 20` to list up to 20 games with multiple sources of evidence. The [priority study](docs/validation/CLASSIFICATION_ID2_PRIORITY.md) explains the threshold, disagreements and missed games. An empty queue does not rule out RPG mechanics.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

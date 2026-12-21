@@ -42,6 +42,7 @@ Useful references / 常用文档：
 - [Core gameplay replication / 主类改判与纯文案识别](validation/CLASSIFICATION_ID2_CORE.md)
 - [Secondary RPG evidence / 次要玩法与来源依赖](validation/CLASSIFICATION_ID2_SOURCE_ROLE.md)
 - [Missing RPG labels / RPG 玩法补漏与误报](validation/CLASSIFICATION_ID2_RECOVERY.md)
+- [RPG evidence and review priority / RPG 证据与复核优先级](validation/CLASSIFICATION_ID2_PRIORITY.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
