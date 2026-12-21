@@ -12,7 +12,7 @@ FLAGS = ('award', 'blend', 'reference', 'tool')
 # Require award language near the category. "Play the best RPG" is still a claim.
 _BEST = re.compile(r'\bbest(?: (?:new|indie|action|mobile|fantasy)){0,2}$|最佳(?:年度|独立|动作)?$')
 _AWARD = re.compile(
-    r'\b(?:awards?|won|winner|nominat(?:ed|ion)|nominee|prize)\b(?: (?:of|for|as|the|in|\d{4})){0,4}$'
+    r'\b(?:awards?|awarded|won|winner|nominat(?:ed|ion)|nominee|prize)\b(?: (?:of|for|as|the|in|\d{4})){0,4}$'
     r'|(?:荣获|赢得|获得|斩获|获奖|提名|入围)(?:\d{4}年?|年度)?$'
 )
 _PRIZE = re.compile(
@@ -90,9 +90,14 @@ def inspect_text(text, lang):
         for segment in clause.split(','):
             # The canonical name has surrounding spaces except at the text boundaries.
             pieces = re.split(r'\brpg\b', segment)
-            for left, right in zip(pieces, pieces[1:]):
-                if _RESET.search(left) or _NEW_SUBJECT.search(left):
-                    reference_list = False
+            # Advance the reference scope before each mention, including the
+            # trailing words that govern the next comma-separated segment.
+            for index, left in enumerate(pieces):
+                for boundary in _BOUNDARY.finditer(left):
+                    reference_list = bool(_LIST.fullmatch(boundary[0]))
+                if index + 1 == len(pieces):
+                    break
+                right = pieces[index + 1]
                 cue, flag = _mention(left[-80:], right[:80])
                 if reference_list and cue:
                     cue, flag = None, 'reference'
@@ -100,7 +105,4 @@ def inspect_text(text, lang):
                     after.add(cue)
                 if flag:
                     flags.add(flag)
-            # Keep only the last cue; a new subject can end an earlier list.
-            for cue in _BOUNDARY.finditer(segment):
-                reference_list = bool(_LIST.fullmatch(cue[0]))
     return dict(original=sorted(before), contextual=sorted(after), flags=sorted(flags))

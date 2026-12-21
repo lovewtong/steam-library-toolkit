@@ -77,6 +77,15 @@ class RoleContextTests(unittest.TestCase):
                            ('灵感来自赛车，本作是一款角色扮演游戏。', 'zh')]:
             self.assertEqual(role_context.inspect_text(text, lang)['contextual'], ['explicit'])
 
+    def test_repeated_references_remain_scoped_until_subject_changes(self):
+        self.check('For fans of classic RPGs and tactical RPGs.', '灵感来自日式 RPG 和美式 RPG。',
+                   [], ['reference'])
+        self.check('Inspired by RPGs and JRPGs.', '灵感来自桌面 RPG、日式 RPG 和美式 RPG。',
+                   [], ['reference'])
+        self.check('Inspired by RPGs and JRPGs, this game is an action RPG.',
+                   '灵感来自日式 RPG 和美式 RPG，本作是一款动作 RPG。', ['explicit'], ['reference'])
+        self.check('Awarded Best RPG at the annual festival.', '获奖最佳角色扮演游戏。', [], ['award'])
+
     def test_existing_exclusions_and_weak_statements(self):
         self.check('Not a mix of racing and RPG.', '并非赛车与 RPG 的混合。', [], [])
         self.check('See https://example.org/RPG here.', '网址 https://example.org/RPG。', [], [])
