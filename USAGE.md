@@ -225,6 +225,8 @@ Run `python tools/benchmark_role_recovery.py --summary` to evaluate games curren
 
 Run `python tools/benchmark_role_priority.py --review 20` to list up to 20 games with multiple sources of evidence. The [priority study](docs/validation/CLASSIFICATION_ID2_PRIORITY.md) explains the threshold, disagreements and missed games. An empty queue does not rule out RPG mechanics.
 
+Run `python tools/cross_language.py --input examples/id2-core.json` to locate gameplay phrases in English and Chinese. Use `python tools/benchmark_cross_language.py --explain 2774690` to inspect the sources for a public example. The [bilingual study](docs/validation/CLASSIFICATION_ID2_CROSS_LANGUAGE.md) covers disagreements and missed actions. Both commands leave classifications unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
