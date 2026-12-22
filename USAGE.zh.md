@@ -225,6 +225,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/cross_language.py --input examples/id2-core.json` 查看双语介绍中具体的玩法词句位置。用 `python tools/benchmark_cross_language.py --explain 2774690` 查看公开样本的证据来源。[双语玩法实验](docs/validation/CLASSIFICATION_ID2_CROSS_LANGUAGE.md)记录了单侧命中、分歧和遗漏。这些操作不会改动游戏分类。
 
+用 `python tools/character_choices.py --input examples/id2-core.json` 检查职业选择和加点的动作、对象及排除原因。把命令中的 `character_choices.py` 换成 `character_review.py` 并加 `--html reading.html`，即可在浏览器中独立评阅。生成的页面含有输入原文，建议只在本地打开，关闭前导出进度。[盲评与复验说明](docs/validation/CLASSIFICATION_ID2_CHOICES.md)介绍了续评、评分和实验限制。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

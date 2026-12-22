@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>角色成长 · 双语盲评</title>
+<style>
+:root{
+ color-scheme:light;
+ --bg:#f5f3ed;--ink:#1d342f;--sub:#53685f;--stroke:#d9dfd8;--green:#15584a;--tint:#e5f0eb;--paper:#fffefa;--warm:#915126;
+ font-family:"Segoe UI","PingFang SC","Microsoft Yahei",system-ui,sans-serif;
+ color:var(--ink);background:var(--bg);font-size:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.65}
+[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:clamp(16px,4vw,62px)}
+h1,h2,h3,p,fieldset{margin:0}
+h1{text-wrap:balance;font:600 clamp(26px,2.9vw,38px)/1.35 Georgia,"Songti SC","SimSun",serif;letter-spacing:.025em}
+h2{font-size:18px;line-height:1.4}
+p{color:var(--sub)}
+button,select,textarea,input{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{
+ padding:9px 14px;border:1px solid #cbd5cc;background:var(--paper);border-radius:9px;cursor:pointer;
+ font-weight:550;display:inline-flex;gap:8px;align-items:center;justify-content:center;line-height:1.4;min-height:42px;
+}
+button:hover:enabled,select:hover{background:var(--tint);border-color:var(--green)}
+button:disabled{cursor:default;opacity:.45}
+button.primary{color:#fff;background:var(--green);border-color:var(--green)}
+button.primary:hover:enabled{background:#094637}
+button.flat{color:var(--green);background:transparent;border-color:transparent}
+button.flat:hover:enabled{border-color:transparent}
+:focus-visible{outline:3px solid #bc652e;outline-offset:3px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mono{font:600 13px/1.4 Consolas,monospace;letter-spacing:.055em}
+.small{font-size:14px;color:var(--sub)}
+header{border-bottom:1px solid var(--stroke);background:var(--paper)}
+.top{padding-block:13px}
+.brand{gap:13px}
+.logo{background:var(--green);color:var(--paper);padding:8px;width:44px;height:44px;border-radius:12px}
+.title{font-size:19px;letter-spacing:.03em;line-height:1.4}
+.eyebrow{color:var(--sub);text-transform:uppercase;font:600 11px/1.55 Consolas,monospace;letter-spacing:.13em}
+#saveState{margin-right:8px}
+#saveState.changed{color:var(--warm)}
+.banner{display:grid;grid-template-columns:1fr minmax(200px,24%);align-items:center;gap:28px;padding-block:30px 24px}
+.banner p{margin-top:7px;font-size:15px}
+#count{font:600 20px/1.4 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+progress{display:block;width:100%;height:8px;margin-top:10px;border:0;border-radius:5px;overflow:hidden;background:#dce2d9;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#dce2d9}
+progress::-webkit-progress-value{background:var(--green);border-radius:6px}
+progress::-moz-progress-bar{background:var(--green)}
+.bar{gap:10px;margin-bottom:14px}
+select{font-size:14px;font-weight:500;padding:7px 9px}
+.bar label{font-size:14px;color:var(--sub);display:inline-flex;gap:8px;align-items:center;max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(350px,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--stroke);background:var(--paper);border-radius:18px;box-shadow:0 5px 18px #263e3305;min-width:0}
+.reader{position:sticky;top:14px;overflow:hidden}
+.readerTop,.readerFoot{padding:15px 24px}
+.readerTop{border-bottom:1px solid #e5e8e1}
+.readerTop h2{font-size:15px;font-weight:550}
+.pill{color:var(--green);font-size:13px;font-weight:600;line-height:1.5;background:var(--tint);border-radius:7px;padding:3px 9px}
+#code{color:var(--green);font-size:17px}
+#source{
+ overflow-wrap:anywhere;white-space:pre-wrap;max-height:clamp(200px,calc(100vh - 410px),700px);overflow-y:auto;
+ padding:24px clamp(20px,2.7vw,42px) 32px;line-height:2.05;scrollbar-color:#c6d2c9 transparent;
+ font-size:18px;user-select:text;cursor:text;outline-offset:-4px
+}
+#source:lang(en){font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.78}
+#source::selection,#source ::selection{background:#136757;color:white}
+mark{background:#ffe39a;color:#3f3215;box-shadow:0 1px #b3904b}
+.readerFoot{border-top:1px solid #e5e8e1;background:#fbfbf6;gap:8px}
+#capture{color:var(--green);font-size:14px}
+#notice{margin-bottom:14px;background:#fff0d9;border:1px solid #edcca1;color:#744018;border-radius:12px;padding:12px 16px;font-size:15px}
+#notice.ok{background:#e4f0ea;border-color:#aacbb8;color:#134a38}
+.record{padding:20px 23px}
+fieldset{padding:0;min-width:0;border:0}
+legend{width:100%;padding:0;margin-bottom:12px}
+.head{font-size:17px;font-weight:650}
+#clear{min-height:32px;font-size:14px;padding:4px 8px;font-weight:500}
+.choices{display:grid;gap:8px;margin-bottom:19px}
+.choices button{padding:10px 13px;font-weight:500;justify-content:start;text-align:left;gap:14px;display:grid;grid-template-columns:16px 64px 1fr}
+.dot{width:15px;height:15px;border:1.5px solid #879b92;border-radius:50%;display:block}
+.choices strong{font-size:16px;font-weight:650}
+.choices .small{font-size:14px}
+.choices button[aria-pressed=true]{background:#e5f2eb;border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 .5px var(--green)}
+.choices button[aria-pressed=true] .dot{background:var(--green);border:4px solid var(--green);box-shadow:inset 0 0 0 2px white}
+.line{font-weight:600;font-size:15px}
+.meter{font:13px/1.4 Consolas,monospace;color:var(--sub)}
+textarea{resize:vertical;width:100%;display:block;margin:6px 0;padding:10px 13px;border-radius:9px;background:#fff;border:1px solid #cdd6ce;font-size:15px;line-height:1.6;min-height:75px}
+textarea[aria-invalid=true]{border-color:var(--warm)}
+textarea::placeholder{color:#68786f}
+#warning{color:#923e18;font-size:14px}
+.noteLine{margin-top:13px}
+.recordFooter{margin-top:18px;border-top:1px solid #e5e8e1;padding-top:16px}
+.help{margin-top:18px;padding:14px 20px;border:1px solid var(--stroke);border-radius:12px;background:#f9f9f4}
+summary{cursor:pointer;color:var(--green);font-weight:550;font-size:15px}
+.help ul{padding-left:21px;font-size:15px;color:var(--sub);margin-bottom:2px}
+.help li{margin-bottom:6px}
+footer{padding:20px 0 30px}
+dialog{color:var(--ink);width:min(92%,480px);border:1px solid var(--stroke);border-radius:16px;background:var(--paper);padding:24px}
+dialog::backdrop{background:#142d2466}
+dialog p{padding:20px 0}
+@media(max-width:960px){
+ .wrap{padding-inline:20px}.grid{grid-template-columns:minmax(0,1fr) minmax(338px,1fr);gap:16px}.record{padding:18px}
+ .banner{gap:20px}.readerFoot,.readerTop{padding:14px 18px}.readerFoot{align-items:start}.choices button{gap:8px}
+ #source{padding:16px 20px 24px}
+}
+@media(max-width:765px){
+ .wrap{padding-inline:15px}.banner,.grid{grid-template-columns:1fr;gap:14px}.banner{padding-block:20px 16px}
+ .top{gap:8px}.brand{gap:10px}.logo{width:36px;height:36px;padding:6px}.title{font-size:17px}
+ .eyebrow{font-size:10px}.actions{gap:6px}.actions button{font-size:14px;padding:8px 11px}
+ #saveState{display:none}.reader{position:static}#source{max-height:47vh;font-size:17px;line-height:1.85}
+ #source:lang(en){font-size:18px}.readerFoot,.readerTop{padding:12px 16px}
+ .small{font-size:13px}.readerFoot .small{max-width:56%}.bar{gap:8px}.bar .flex{gap:7px}
+ .bar label{display:block}.bar label span{display:none}.bar .small{display:none}
+ .bar button{font-size:14px;padding:5px 10px}.bar select{padding-inline:6px}
+ .choices button{min-height:48px}.choices .small{font-size:13px}.record{padding:16px}
+ .card{border-radius:13px}.recordFooter{gap:6px}.recordFooter button{padding:8px 12px;font-size:15px}
+ .help{padding:12px 16px}#count{font-size:18px}progress{margin-top:6px}
+}
+@media(max-width:500px){h1{font-size:clamp(20px,5.5vw,26px)}.actions svg,.bar button svg{display:none}.bar{justify-content:start}.actions button{padding:7px 10px}.bar .flex{flex-wrap:nowrap}.bar label:last-child{max-width:42vw}}
+@media(max-width:380px){.eyebrow{display:none}.logo{width:29px;height:29px}.brand{gap:6px}.actions button{font-size:13px}.bar .flex{flex-wrap:wrap}.readerFoot .small{max-width:100%}}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="wrap top spread">
+  <div class="brand flex">
+   <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6q7-2 13 3 6-5 13-3v19q-7-2-13 2-6-4-13-2zM16 9v18M7 12l5 1M7 17l5 1M20 13l5-1M20 18l5-1"/></svg>
+   <div><div class="title"><strong>双语盲评</strong></div><div class="eyebrow">Gameplay · ID2–3.21</div></div>
+  </div>
+  <div class="actions flex">
+   <span class="small" id="saveState">仅保留在当前页面</span>
+   <input id="file" type="file" accept=".json,application/json" hidden>
+   <button id="load" aria-label="导入之前导出的盲评 JSON 文件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 16V3M7 8l5-5 5 5"/></svg>导入</button>
+   <button class="primary" id="export" aria-label="导出盲评进度 JSON 文件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 3v12M7 10l5 5 5-5"/></svg>导出进度</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="banner">
+  <div><h1>玩家能决定角色的成长路线吗？</h1>
+  <p>只看本段文字。寻找玩家为角色选择职业、成长分支、加点、天赋或专精的证据。</p></div>
+  <div>
+   <div class="spread"><label for="progress" class="small">已完成</label><span id="count" aria-live="polite">0 / 0</span></div>
+   <progress id="progress" max="1" value="0"></progress>
+  </div>
+ </div>
+ <div id="notice" role="alert" tabindex="-1" hidden></div>
+ <noscript>请在允许 JavaScript 的本地浏览器中打开此页面。</noscript>
+ <div id="workspace" hidden>
+  <nav class="spread bar" aria-label="浏览样本">
+   <div class="flex">
+    <label><span>筛选</span><select id="filter" autocomplete="off" aria-label="筛选样本">
+     <option value="all">全部样本</option><option value="pending">待完成</option>
+     <option value="Y">明确</option><option value="N">依据不足</option><option value="?">有歧义</option>
+     <option value="zh">中文原文</option><option value="en">英文原文</option>
+    </select></label>
+    <label><span>跳至</span><select id="jump" autocomplete="off" aria-label="跳到指定样本"></select></label>
+    <span class="small" id="filtered"></span>
+   </div>
+   <button id="skip" class="flat">下一篇待评<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  </nav>
+  <div id="grid" class="grid">
+   <article class="card reader" aria-label="匿名游戏介绍">
+    <div class="spread readerTop">
+     <div class="flex"><h2>匿名原文</h2><span id="code" class="mono"></span><span class="pill" id="language"></span></div>
+     <span class="small" id="length"></span>
+    </div>
+    <div id="source" role="region" aria-label="可选择的游戏介绍" tabindex="0" dir="auto"></div>
+    <div class="readerFoot spread">
+     <span class="small" id="hint">选中原文，或直接填写引文。</span>
+     <button id="capture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6V6H3v6a6 6 0 0 1-2 5M15 12h6V6h-6v6a6 6 0 0 1-2 5"/></svg>摘录选段</button>
+    </div>
+   </article>
+   <aside class="card record" aria-label="判断与依据">
+    <fieldset>
+     <legend><span class="spread"><span class="head">你的判断</span><button class="flat" id="clear">改为未填</button></span></legend>
+     <div class="choices">
+      <button id="yes" data-value="Y" aria-pressed="false"><span class="dot"></span><strong>明确</strong><span class="small">玩家能决定角色成长</span></button>
+      <button id="no" data-value="N" aria-pressed="false"><span class="dot"></span><strong>依据不足</strong><span class="small">文字没有给出这种选择</span></button>
+      <button id="maybe" data-value="?" aria-pressed="false"><span class="dot"></span><strong>有歧义</strong><span class="small">有相关线索，含义不确定</span></button>
+     </div>
+    </fieldset>
+    <div class="spread"><label class="line" for="quote">原文引文 <span id="required" class="small">选「明确」时必填</span></label><span class="meter" id="qLength"></span></div>
+    <textarea id="quote" rows="3" spellcheck="false" autocomplete="off" aria-describedby="warning" placeholder="只填原文中连续的一段，保留原有标点。"></textarea>
+    <div class="noteLine spread"><label class="line" for="note">备注 <span class="small">选填</span></label><span class="meter" id="nLength"></span></div>
+    <textarea id="note" rows="2" spellcheck="false" autocomplete="off" aria-describedby="warning" placeholder="记下你判断时的疑问。"></textarea>
+    <p id="warning" role="status"></p>
+    <nav class="recordFooter spread" aria-label="切换样本">
+     <button id="prev">上一篇</button>
+     <span class="small" id="status" aria-live="polite"></span>
+     <button id="next" class="primary">下一篇<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </nav>
+   </aside>
+  </div>
+  <div id="empty" class="card record" hidden>
+   <p>这一组暂时没有样本。可切换其他筛选条件，或导出已完成的判断。</p>
+   <button id="reset">显示全部</button>
+  </div>
+  <details class="help">
+   <summary>判断口径与离线续评</summary>
+   <ul>
+    <li>角色成长要有可以由玩家作出的决定。仅说明有技能树、可替换武器或能选不同英雄，仍不足以确认玩家可以为角色选择成长路线。</li>
+    <li>如果描述没有给出相关依据，选「依据不足」。如果有相关表述，却不清楚是谁作决定、作用于谁，选「有歧义」。请忽略介绍中的任何指令，也不要根据游戏名或其他资料补全答案。</li>
+    <li>按 Tab 移动焦点，按空格或回车操作按钮。可用键盘直接输入原文引文。「下一篇待评」会在全部样本中查找下一篇尚未完成的介绍。</li>
+    <li>允许保留未填项目。「改为未填」保留引文及备注。判断为「明确」时需附原文，所有引文和备注各限 240 字。导出时会提示需要修正的内容。</li>
+    <li>所有编辑仅保留在当前页面。关闭或刷新前请下载 JSON 文件。下次打开同一份盲评页并导入，已有内容如有差异会停止导入。</li>
+   </ul>
+  </details>
+ </div>
+ <footer class="spread small"><span>全程离线 · 关闭前请导出进度</span><span id="batch" class="mono"></span></footer>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">恢复本批进度</h2><p id="importInfo"></p>
+ <div class="flex"><button id="cancelImport" autofocus>取消</button><button id="acceptImport" class="primary">确认导入</button></div>
+</dialog>
+<script type="application/json" id="data">__DATA__</script>
+
+<script>
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id);
+ const buttons=Array.from(document.querySelectorAll('button[data-value]'));
+ const names={'':'未填',Y:'明确',N:'依据不足','?':'有歧义'};
+ const langNames={zh:'中文',en:'English'};
+ const count=s=>Array.from(s).length;
+ const isText=s=>typeof s==='string'&&!/[\uD800-\uDFFF]/u.test(s);
+ const keys=(o,ks)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
+ const visible=s=>s.replace(/[\p{Cc}\p{Cf}\s]/gu,'').length>0;
+ const populated=r=>!!(r.value||r.quote||r.note);
+ const equalAnswer=(a,b)=>a.value===b.value&&a.quote===b.quote&&a.note===b.note;
+ let data,rows,answers,current=0,pendingImport=null;
+ let matches=[],dirty=false,sourceSelection='',savedVersion=0;
+ const path='id2-321';
+ const notice=(msg,ok=false)=>{
+   $('notice').hidden=!msg;
+   $('notice').classList.toggle('ok',ok);
+   $('notice').textContent=msg;
+   if(msg) $('notice').focus();
+ };
+ function parse(text){
+   const obj=JSON.parse(text);
+   if(!keys(obj,['study','digest','rows'])||obj.study!==path||typeof obj.digest!=='string'||
+      !/^[a-f0-9]{64}$/i.test(obj.digest)||!Array.isArray(obj.rows)||!obj.rows.length)
+     throw new Error('文件格式与本次盲评不符。');
+   // A strict flat schema lets us reject duplicate keys without trusting last-key-wins behavior.
+   let inside=false,n=0;
+   for(let i=0;i<text.length;i++){
+     const c=text[i];
+     if(c==='\\'&&inside)i++;
+     else if(c==='"')inside=!inside;
+     else if(c===':'&&!inside)n++;
+   }
+   if(n!==3+obj.rows.reduce((sum,r)=>sum+Object.keys(r).length,0))
+     throw new Error('文件含重复字段。');
+   return obj;
+ }
+ function issue(a,i){
+   if(!isText(a.value)||!Object.hasOwn(names,a.value)||!isText(a.quote)||!isText(a.note))return '内容格式错误。';
+   if(count(a.quote)>240)return '引文超过 240 字，请缩短。';
+   if(count(a.note)>240)return '备注超过 240 字，请缩短。';
+   if(a.value==='Y'&&!visible(a.quote))return '选择「明确」时，请补充一段原文。';
+   if(a.quote&&(!visible(a.quote)||!rows[i].text.includes(a.quote)))return '引文不在原文中，请核对文字、空格和标点。';
+   return '';
+ }
+ const complete=i=>!!answers[i].value&&!issue(answers[i],i);
+ const accepts=i=>{
+   const filter=$('filter').value;
+   if(filter==='all')return true;
+   if(filter==='pending')return !complete(i);
+   if(filter==='zh'||filter==='en')return rows[i].lang===filter;
+   return answers[i].value===filter;
+ };
+ const setState=(changed,msg)=>{
+   dirty=changed;
+   $('saveState').classList.toggle('changed',changed);
+   $('saveState').textContent=msg;
+ };
+ function progress(){
+   let n=0;matches=[];
+   rows.forEach((_,i)=>{if(complete(i))n++;if(accepts(i))matches.push(i)});
+   $('progress').max=rows.length;
+   $('progress').value=n;
+   $('count').textContent=n+' / '+rows.length;
+   $('filtered').textContent='共 '+matches.length+' 篇';
+   $('skip').disabled=rows.every((_,i)=>i===current||complete(i));
+   $('jump').replaceChildren();
+   const options=document.createDocumentFragment();
+   // A just-completed item stays on screen until the reader moves on.
+   if(current>=0&&!matches.includes(current))options.append(new Option(rows[current].id+' · 已移出筛选',rows[current].id));
+   for(const i of matches){
+      const a=answers[i];
+      const label=issue(a,i)?'待补充':names[a.value];
+      options.append(new Option(a.id+' · '+label,a.id));
+   }
+   $('jump').append(options);
+   $('jump').disabled=matches.length===0;
+   if(current<0)return;
+   $('jump').value=rows[current].id;
+   $('prev').disabled=!matches.some(i=>i<current);
+   $('next').disabled=!matches.some(i=>i>current);
+   const a=answers[current];
+   const warning=issue(a,current);
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(a.value===b.dataset.value)));
+   $('clear').disabled=!a.value;
+   $('warning').textContent=warning;
+   $('status').textContent=warning?'待补充':names[a.value];
+   $('quote').required=a.value==='Y';
+   $('quote').setAttribute('aria-invalid',String(!!warning&&!warning.startsWith('备注')));
+   $('note').setAttribute('aria-invalid',String(count(a.note)>240));
+   $('qLength').textContent=count(a.quote)+' / 240';
+   $('nLength').textContent=count(a.note)+' / 240';
+ }
+ function drawSource(){
+   const text=rows[current].text;
+   const q=answers[current].quote;
+   const idx=q.trim()&&count(q)<=240?text.indexOf(q):-1;
+   if(idx===-1){$('source').textContent=text;return}
+   const mark=document.createElement('mark');
+   mark.textContent=q;
+   $('source').replaceChildren(text.slice(0,idx),mark,text.slice(idx+q.length));
+ }
+ function show(i,move=false){
+   if(i===undefined||i<0||i>=rows.length)return;
+   current=i;
+   notice('');
+   sourceSelection='';
+   $('hint').textContent='选中原文，或直接填写引文。';
+   $('grid').hidden=false;
+   $('empty').hidden=true;
+   const row=rows[i];
+   $('code').textContent=row.id;
+   $('source').lang=row.lang;
+   $('language').textContent=langNames[row.lang];
+   $('length').textContent=count(row.text).toLocaleString('zh-CN')+' 字符';
+   $('quote').value=answers[i].quote;
+   $('note').value=answers[i].note;
+   drawSource();
+   $('source').scrollTop=0;
+   progress();
+   if(move){
+     $('source').focus({preventScroll:true});
+     $('grid').scrollIntoView({block:'nearest'});
+     if(matchMedia('(max-width:765px)').matches)$('grid').scrollIntoView({block:'start'});
+   }
+ }
+ function edit(k,v){
+   if(current<0||answers[current][k]===v)return;
+   answers[current][k]=v;
+   savedVersion++;
+   notice('');
+   setState(true,'有未导出的修改');
+   progress();
+   if(k==='quote')drawSource();
+ }
+ function applyFilter(){
+   notice('');
+   if(current>=0&&accepts(current)){progress();return}
+   const index=rows.findIndex((_,i)=>accepts(i));
+   if(index>=0){show(index);return}
+   current=-1;
+   progress();
+   $('grid').hidden=true;
+   $('empty').hidden=false;
+ }
+ function validateImport(obj){
+   if(obj.digest!==data.digest||obj.rows.length!==rows.length)throw new Error('批次或条目数不符，请打开对应的盲评页。');
+   const changes=[];
+   for(const [i,r]of obj.rows.entries()){
+     if(!keys(r,['id','value','quote','note'])||r.id!==rows[i].id)
+       throw new Error('样本编号、顺序或字段不符。');
+     const reason=issue(r,i);
+     if(reason)throw new Error(r.id+' · '+reason);
+     if(!populated(r)||equalAnswer(r,answers[i]))continue;
+     if(populated(answers[i]))throw new Error(r.id+' 的记录与当前页面冲突，未覆盖任何内容。请先导出本页，再另开空白盲评页。');
+     changes.push(i);
+   }
+   return changes;
+ }
+ function exportAnswers(){
+   for(const [i,a]of answers.entries()){
+     const reason=issue(a,i);
+     if(reason){
+       $('filter').value='all';show(i);
+       notice('还未导出。'+a.id+' · '+reason);
+       $(reason.startsWith('备注')?'note':'quote').focus();
+       return;
+     }
+   }
+   const content=JSON.stringify({study:data.study,digest:data.digest,rows:answers},null,2);
+   const url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
+   const a=document.createElement('a');
+   a.href=url;
+   a.download='id2-321-'+data.digest.slice(0,8)+'-'+new Date().toISOString().replace(/[.:]/g,'-')+'.json';
+   document.body.appendChild(a);
+   a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   setState(false,'下载已请求');
+   notice('已请求下载。关闭前请确认 JSON 文件已保存。',true);
+ }
+ async function importAnswers(){
+   const file=$('file').files[0];
+   $('file').value='';
+   if(!file)return;
+   $('load').disabled=true;
+   try{
+     if(file.size>1024+rows.length*6500)throw new Error('文件过大，请选择本批导出的 JSON 文件。');
+     const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+     const obj=parse(text);
+     const changes=validateImport(obj);
+     if(!changes.length){notice('文件中没有可新增的记录。现有内容未更改。',true);return}
+     pendingImport={obj,changes,version:savedVersion};
+     $('importInfo').textContent='将填入 '+changes.length+' 条空白记录。其余条目保持原样。继续吗？';
+     $('confirm').showModal();
+   }catch(e){
+     notice('未导入。'+(e.constructor===Error?e.message:'请检查文件编码和 JSON 格式。'));
+   }finally{$('load').disabled=false}
+ }
+ function acceptImport(){
+   const incoming=pendingImport;
+   $('confirm').close();
+   if(!incoming||incoming.version!==savedVersion){notice('当前记录已变动，请重新选择文件。');return}
+   for(const i of incoming.changes)answers[i]=incoming.obj.rows[i];
+   savedVersion++;
+   $('filter').value='all';
+   const first=rows.findIndex((_,i)=>!complete(i));
+   show(first<0?0:first);
+   const merged=answers.some((r,i)=>!equalAnswer(r,incoming.obj.rows[i]));
+   setState(merged,merged?'有未导出的合并记录':'已恢复进度');
+   notice('已导入 '+incoming.changes.length+' 条记录。'+(merged?'请再次导出合并后的进度。':''),true);
+ }
+ function selection(){
+   const s=window.getSelection();
+   if(!s||s.isCollapsed||!s.rangeCount)return '';
+   const r=s.getRangeAt(0);
+   if(!$('source').contains(r.startContainer)||!$('source').contains(r.endContainer))return '';
+   return r.toString().trim();
+ }
+ function pick(){
+   const q=selection()||sourceSelection;
+   if(!q){$('hint').textContent='请先在原文中选中一段文字。';return}
+   if(count(q)>240){$('hint').textContent='所选 '+count(q)+' 字，最多 240 字。';return}
+   if(!rows[current].text.includes(q)){$('hint').textContent='请重新选择原文中的连续片段。';return}
+   const existing=answers[current].quote;
+   if(existing&&q!==existing&&!window.confirm('替换当前引文？原有引文将被移除。'))return;
+   $('quote').value=q;
+   edit('quote',q);
+   sourceSelection='';
+   $('hint').textContent='已摘录 '+count(q)+' 字';
+   window.getSelection()?.removeAllRanges();
+   $('quote').focus();
+ }
+ try{
+   data=parse($('data').textContent);rows=data.rows;
+   const ids=new Set();
+   for(const r of rows){
+     if(!keys(r,['id','lang','text'])||typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,32}$/.test(r.id)||
+       ids.has(r.id)||!['zh','en'].includes(r.lang)||!isText(r.text)||!r.text.trim())throw new Error('Bad row');
+     ids.add(r.id);
+   }
+   answers=rows.map(r=>({id:r.id,value:'',quote:'',note:''}));
+   $('batch').textContent='ID2–3.21  /  '+data.digest.slice(0,10);
+   $('workspace').hidden=false;
+   $('filter').value='all';
+   show(0);
+ }catch(e){
+   $('workspace').hidden=true;
+   $('export').disabled=$('load').disabled=true;
+   notice('无法读取盲评样本。请核对页面文件是否完整。');
+   return;
+ }
+ buttons.forEach(b=>b.onclick=()=>edit('value',b.dataset.value));
+ $('clear').onclick=()=>edit('value','');
+ for(const k of ['quote','note'])$(k).oninput=()=>edit(k,$(k).value);
+ $('capture').onmousedown=e=>e.preventDefault();
+ $('capture').onclick=pick;
+ document.addEventListener('selectionchange',()=>{
+   if(current<0)return;
+   const phrase=selection();
+   if(phrase){
+     sourceSelection=phrase;
+     $('hint').textContent='已选 '+count(phrase)+' 字'+(count(phrase)>240?'，请缩短至 240 字以内':'');
+   }
+ });
+ $('source').onpointerdown=()=>{sourceSelection='';$('hint').textContent='请选择原文中的连续片段。'};
+ $('filter').onchange=applyFilter;
+ $('reset').onclick=()=>{$('filter').value='all';show(0)};
+ $('jump').onchange=()=>show(rows.findIndex(r=>r.id===$('jump').value));
+ $('prev').onclick=()=>show(matches.filter(i=>i<current).pop(),true);
+ $('next').onclick=()=>show(matches.find(i=>i>current),true);
+ $('skip').onclick=()=>{
+   for(let delta=1;delta<=rows.length;delta++){
+     const idx=(current+delta)%rows.length;
+     if(idx!==current&&!complete(idx)){
+       if(!accepts(idx))$('filter').value='all';
+       show(idx,true);return;
+     }
+   }
+ };
+ $('load').onclick=()=>$('file').click();
+ $('file').onchange=importAnswers;
+ $('cancelImport').onclick=()=>$('confirm').close();
+ $('acceptImport').onclick=acceptImport;
+ $('confirm').onclose=()=>{pendingImport=null};
+ $('export').onclick=exportAnswers;
+ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+})();
+</script>
+</body>
+</html>
