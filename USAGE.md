@@ -229,6 +229,8 @@ Run `python tools/cross_language.py --input examples/id2-core.json` to locate ga
 
 Run `python tools/character_choices.py --input examples/id2-core.json` to inspect class and progression decisions. Use `character_review.py` in the same command with `--html reading.html` to open a separate blind review in your browser. Keep the generated file local because it contains source text. Export your work before closing the page. See [review and replication](docs/validation/CLASSIFICATION_ID2_CHOICES.md) for resuming and scoring.
 
+Run `python tools/gameplay_loops.py --input examples/id2-core.json` to compare RPG declarations, character mechanics and competing activities in each language. The [RPG study](docs/validation/CLASSIFICATION_ID2_LOOPS.md) explains the evidence offsets and how to reproduce both tests offline. These scores never update your library.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

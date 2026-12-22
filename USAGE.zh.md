@@ -227,6 +227,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/character_choices.py --input examples/id2-core.json` 检查职业选择和加点的动作、对象及排除原因。把命令中的 `character_choices.py` 换成 `character_review.py` 并加 `--html reading.html`，即可在浏览器中独立评阅。生成的页面含有输入原文，建议只在本地打开，关闭前导出进度。[盲评与复验说明](docs/validation/CLASSIFICATION_ID2_CHOICES.md)介绍了续评、评分和实验限制。
 
+想看一款游戏是把 RPG 当作主玩法，还是只借用了部分机制，可运行 `python tools/gameplay_loops.py --input examples/id2-core.json`。结果保留中英文各自的证据位置，不修改游戏库。[RPG 主次判断实验](docs/validation/CLASSIFICATION_ID2_LOOPS.md)介绍了如何读结果、复算两批测试。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
