@@ -227,6 +227,8 @@ Run `python tools/benchmark_role_priority.py --review 20` to list up to 20 games
 
 Run `python tools/cross_language.py --input examples/id2-core.json` to locate gameplay phrases in English and Chinese. Use `python tools/benchmark_cross_language.py --explain 2774690` to inspect the sources for a public example. The [bilingual study](docs/validation/CLASSIFICATION_ID2_CROSS_LANGUAGE.md) covers disagreements and missed actions. Both commands leave classifications unchanged.
 
+Run `python tools/character_choices.py --input examples/id2-core.json` to inspect class and progression decisions. Use `character_review.py` in the same command with `--html reading.html` to open a separate blind review in your browser. Keep the generated file local because it contains source text. Export your work before closing the page. See [review and replication](docs/validation/CLASSIFICATION_ID2_CHOICES.md) for resuming and scoring.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
