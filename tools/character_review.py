@@ -21,14 +21,21 @@ def _digest(value):
                                      separators=(',', ':')).encode('utf-8')).hexdigest()
 
 
-_APP = re.compile(r'(?i)\b(?:app[ _-]?id\s*[:=]?\s*\d+|(?:store\.steampowered\.com/|steam://)(?:app|run|rungameid)/\d+\S*)')
+_APP = re.compile(
+    r'(?<![a-z0-9_])(?:app[ _-]?id\s*[:=]?\s*\d+'
+    r'|(?:store\.steampowered\.com/|steam://)(?:app|run|rungameid)/\d+[^\s,;!。，；！）)\]]*)', re.I)
+_WIDTH = str.maketrans({i: i - 0xFEE0 for i in range(0xFF01, 0xFF5F)})
 
 
 def _visible_text(text):
-    # Preserve offsets when hiding URLs and explicit app numbers. The caller
-    # must still remove titles, account information and identifying prose.
+    # Use a length-preserving search copy. A Chinese character next to AppID
+    # isn't a regex word boundary. Keep the original punctuation for excerpts.
     text = choices.prior.core.strip_urls(text)
-    return _APP.sub(lambda m: ' ' * len(m[0]), text)[:choices.prior.WINDOW]
+    chars = list(text)
+    for match in _APP.finditer(text.translate(_WIDTH)):
+        chars[match.start():match.end()] = ' ' * len(match[0])
+    return ''.join(chars[:choices.prior.WINDOW])
+
 
 
 def deck(pairs, arm):

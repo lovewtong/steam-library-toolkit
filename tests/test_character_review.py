@@ -80,6 +80,16 @@ class ReviewContracts(unittest.TestCase):
         self.assertEqual(visible.index('Select'), pairs[0]['en'].index('Select'))
         self.assertNotIn('123456789', review.render(data))
 
+    def test_ids_adjacent_to_chinese_and_full_width_separators(self):
+        for token in ('AppID: 12345678', 'App ID：12345678', 'ＡｐｐＩＤ＝１２３４５６７８',
+                      'steam://run/12345678', 'store.steampowered.com/app/12345678/foo'):
+            pairs = sample()
+            pairs[0]['zh'] = '游戏' + token + '，选择职业。' + pairs[0]['zh']
+            data, plan = review.deck(pairs, 'both')
+            shown = data['rows'][plan.index((0, 'zh'))]['text']
+            self.assertEqual(shown, '游戏' + ' ' * len(token) + '，选择职业。' + sample()[0]['zh'])
+        self.assertEqual(review._visible_text('myAppId:12'), 'myAppId:12')
+
     def test_html_embeds_only_prompt_prefixes_as_safe_data(self):
         pairs = sample()
         fragment = '</script><script>alert(123)</script>'
