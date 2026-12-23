@@ -121,7 +121,7 @@ def _rule(lang, action, target):
 
 
 _RULES = {l: [(name, _rule(l, *expr)) for name, expr in entries.items()] for l, entries in _TARGETS.items()}
-_GOAL = re.compile(r'\b(?:in order to|so (?:that )?you can|to) +(?=[a-z])|以便|从而|用以|以此|来(?=解|完|打|战|通|击|增|提|抵)', re.I)
+_GOAL = re.compile(r'\b(?:in order to|so (?:that )?you can|to) +(?=[a-z])|以便|用以|以此|来(?=解|完|打|战|通|击|增|提|抵)', re.I)
 _EFFECT = re.compile(r'\b(?:which (?:allows|lets|unlocks)|allowing you to|letting you|granting|unlocking)\b'
                      r'|进而|使你|让你|从而|即可|就能|便能', re.I)
 _END = re.compile(r'[,，:：#]|\b(?:but|while|however)\b', re.I)
@@ -133,7 +133,12 @@ _WRONG = re.compile(r'^(?: +(?:of|for|on) +(?:the |your )?(?:towers?|cards?|weap
 def _complement(marker, right, start):
     match = marker.search(right)
     if not match or _END.search(right[:match.start()]) or re.search(
-            r'\b(?:and|then|when|or|while)\b|然后|随后|并且|或者|以及', right[:match.start()], re.I):
+            r'\b(?:and|then|when|or|while)\b|然后|随后|并|或者|以及|再去|接着|同时', right[:match.start()], re.I):
+        return None
+    # "allowing you to ..." is an effect. The embedded infinitive belongs
+    # to that effect, not to a second independent purpose of the first verb.
+    effect = _EFFECT.search(right)
+    if marker is _GOAL and effect and effect.start() < match.start():
         return None
     phrase = _END.split(right[match.end():], 1)[0].rstrip()
     if not phrase or _NEGATED.search(phrase):

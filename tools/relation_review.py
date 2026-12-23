@@ -20,7 +20,7 @@ _URL = re.compile(r'(?:https?://|steam://|www\.|(?:store\.steampowered|steamcomm
 _URL_WIDTH = {k: v for k, v in _WIDTH.items() if chr(k) not in '，；！？（）'}
 _MASK = re.compile(
     r'\[(?:title|link)\]'
-    r'|(?<![a-z0-9_])(?:(?:steam[ _-]?)?app[ _-]?id|steam[ _-]?id(?:64)?)\s*[:=]?\s*\d+'
+    r'|(?<![a-z0-9_])(?:(?:steam[ _-]?)?app[ _-]?id|steam[ _-]?id(?:64)?)\s*(?:[:=]\s*)?\d+'
     r'|(?<![a-z0-9_])steam_\d+:\d+:\d+|\[U:\d+:\d+\]'
     r'|(?<!\d)7656119\d{10}(?!\d)', re.I)
 

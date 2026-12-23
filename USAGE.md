@@ -231,7 +231,9 @@ Run `python tools/character_choices.py --input examples/id2-core.json` to inspec
 
 Run `python tools/gameplay_loops.py --input examples/id2-core.json` to compare RPG declarations, character mechanics and competing activities in each language. The [RPG study](docs/validation/CLASSIFICATION_ID2_LOOPS.md) explains the evidence offsets and how to reproduce both tests offline. These scores never update your library.
 
-Run `python tools/relation_policy.py --input examples/id2-core.json` to trace actions, objects and stated goals. The [gameplay evidence study](docs/validation/CLASSIFICATION_ID2_RELATIONS.md) also covers generating an offline review page and checking exported answers. These experiments leave your classifications unchanged.
+Run `python tools/relation_policy.py --input examples/id2-core.json` to examine whether character progression is central or secondary. See the [gameplay evidence study](docs/validation/CLASSIFICATION_ID2_RELATIONS.md).
+
+To trace the action and purpose in phrases like “collect coins to increase your score”, run `python tools/inspect_evidence.py --input examples/id2-evidence.json`. The [guide to independent evidence review](docs/validation/CLASSIFICATION_ID2_EVIDENCE.md) (in Chinese) shows how to highlight supporting words, save your answers and compare them with the rules. Both tools leave your classifications unchanged.
 
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
