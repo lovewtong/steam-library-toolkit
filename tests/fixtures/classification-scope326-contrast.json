@@ -1,0 +1,290 @@
+[
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你潜入钟楼，是为了调换守军的值班表。",
+    "distractor": "街上一个人也没有，你潜入钟楼，是为了调换守军的值班表。",
+    "denied": "你潜入钟楼，并不是为了调换守军的值班表。",
+    "source": "潜入",
+    "target": "调换"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "为了驯服那头飞龙，你在巢边吹奏牧人的摇篮曲。",
+    "distractor": "为了驯服那头并不温顺的飞龙，你在巢边吹奏牧人的摇篮曲。",
+    "denied": "你是为了驯服那头飞龙才在巢边吹奏牧人的摇篮曲吗？",
+    "source": "吹奏",
+    "target": "驯服"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你通过分析声呐回波来定位海底的沉船。",
+    "distractor": "海图上的水深标记可能有误，你通过分析声呐回波来定位海底的沉船。",
+    "denied": "你并非通过分析声呐回波来定位海底的沉船。",
+    "source": "分析",
+    "target": "定位"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你解开墓门上的字谜，靠的是比对两块石碑的铭文。",
+    "distractor": "你解开墓门上的字谜，靠的是比对两块石碑上残缺不全的铭文。",
+    "denied": "你解开墓门上的字谜，靠的不是比对两块石碑的铭文。",
+    "source": "比对",
+    "target": "解开"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你翻越屋顶的矮墙，想借此甩开巡逻无人机。",
+    "distractor": "尽管腿伤还没好，你还是翻越屋顶的矮墙，想借此甩开巡逻无人机。",
+    "denied": "你翻越屋顶的矮墙，真是想借此甩开巡逻无人机吗？",
+    "source": "翻越",
+    "target": "甩开"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "为在日落前送达急件，你横穿了结冰的湖面。",
+    "distractor": "为在日落前送达急件，你冒着风雪，横穿了冰层并不厚的湖面。",
+    "denied": "你是为在日落前送达急件才横穿了结冰的湖面吗？",
+    "source": "横穿",
+    "target": "送达"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你向狱卒行贿，以换取一张通行证。",
+    "distractor": "典狱长今晚或许会来巡查，你向狱卒行贿，以换取一张通行证。",
+    "denied": "你向狱卒行贿，是想换取一张通行证吗？",
+    "source": "行贿",
+    "target": "换取"
+  },
+  {
+    "lang": "zh",
+    "kind": "G",
+    "base": "你维持殖民地供电的办法是轮流停用几座冶炼厂。",
+    "distractor": "你维持殖民地供电的办法，听上去不太寻常，其实就是轮流停用几座冶炼厂。",
+    "denied": "你维持殖民地供电的办法也许是轮流停用几座冶炼厂。",
+    "source": "停用",
+    "target": "维持"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "你拔出石槽里的短剑，导致密室的地板塌陷。",
+    "distractor": "墙上的警示已经模糊不清，你拔出石槽里的短剑，导致密室的地板塌陷。",
+    "denied": "你拔出石槽里的短剑，却没有导致密室的地板塌陷。",
+    "source": "拔出",
+    "target": "塌陷"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "客舱之所以失压，是因为你拆除了舱门的密封圈。",
+    "distractor": "驾驶舱并无异常，客舱之所以失压，是因为你拆除了舱门的密封圈。",
+    "denied": "客舱之所以失压，并不是因为你拆除了舱门的密封圈。",
+    "source": "拆除",
+    "target": "失压"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "你在酒馆里公开了账本，使商会的声望暴跌。",
+    "distractor": "你在酒馆里，当着几位不知情的商人的面，公开了账本，使商会的声望暴跌。",
+    "denied": "你在酒馆里公开了账本，此举可能使商会的声望暴跌。",
+    "source": "公开",
+    "target": "暴跌"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "矿井里的水位上涨，起因是你关闭了排水泵。",
+    "distractor": "矿井里的水位上涨，起因很简单，就是你关闭了那台并未损坏的排水泵。",
+    "denied": "矿井里的水位上涨，起因可能是你关闭了排水泵。",
+    "source": "关闭",
+    "target": "上涨"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "你驱散了山谷里的瘴气，药草因此复苏。",
+    "distractor": "你驱散了山谷里的瘴气，那些看似毫无生机的药草因此复苏。",
+    "denied": "你驱散了山谷里的瘴气，药草却没有因此复苏。",
+    "source": "驱散",
+    "target": "复苏"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "隧道里的警报响起，是因为你误触了红外感应器。",
+    "distractor": "守卫也许还在打盹，隧道里的警报响起，是因为你误触了红外感应器。",
+    "denied": "隧道里的警报响起，是因为你误触了红外感应器吗？",
+    "source": "误触",
+    "target": "响起"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "你启动了重力井，令附近的敌舰偏离航线。",
+    "distractor": "你在护盾尚未恢复时启动了重力井，令附近的敌舰偏离航线。",
+    "denied": "你启动了重力井，却没能令附近的敌舰偏离航线。",
+    "source": "启动",
+    "target": "偏离"
+  },
+  {
+    "lang": "zh",
+    "kind": "R",
+    "base": "北境各部落与你决裂，直接原因是你撕毁了停战协议。",
+    "distractor": "在南方战事尚未平息之际，北境各部落与你决裂，直接原因是你撕毁了停战协议。",
+    "denied": "北境各部落与你决裂，直接原因真的是你撕毁了停战协议吗？",
+    "source": "撕毁",
+    "target": "决裂"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "You crouch behind a wrecked taxi to evade the sniper.",
+    "distractor": "You crouch behind a wrecked taxi, just out of sight of the empty watchtower, to evade the sniper.",
+    "denied": "Did you crouch behind a wrecked taxi to evade the sniper?",
+    "source": "crouch",
+    "target": "evade"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "In order to reclaim the throne, you challenge the regent to a duel.",
+    "distractor": "In order to reclaim the throne, you challenge the notoriously unpredictable regent to a duel.",
+    "denied": "In order to reclaim the throne, you might challenge the regent to a duel.",
+    "source": "challenge",
+    "target": "reclaim"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "You tune the radio so you can intercept the convoy's orders.",
+    "distractor": "Although the batteries may be low, you tune the radio so you can intercept the convoy's orders.",
+    "denied": "Do you tune the radio so you can intercept the convoy's orders?",
+    "source": "tune",
+    "target": "intercept"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "You repair the mill by replacing the cracked axle.",
+    "distractor": "You repair the mill, long abandoned by the villagers, by replacing the cracked axle.",
+    "denied": "Can you repair the mill by replacing the cracked axle?",
+    "source": "replacing",
+    "target": "repair"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "You enter the demolition derby in hopes of winning a new engine.",
+    "distractor": "You enter the demolition derby in an untested car in hopes of winning a new engine.",
+    "denied": "You might enter the demolition derby in hopes of winning a new engine.",
+    "source": "enter",
+    "target": "winning"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "The way you unlock the vault is to rotate the three brass rings.",
+    "distractor": "The way you unlock the vault, unlikely as it sounds, is to rotate the three brass rings.",
+    "denied": "Is the way you unlock the vault to rotate the three brass rings?",
+    "source": "rotate",
+    "target": "unlock"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "You forge a staff badge with the aim of infiltrating the embassy.",
+    "distractor": "You forge a staff badge, complete with an unreadable signature, with the aim of infiltrating the embassy.",
+    "denied": "You forge a staff badge with no intention of infiltrating the embassy.",
+    "source": "forge",
+    "target": "infiltrating"
+  },
+  {
+    "lang": "en",
+    "kind": "G",
+    "base": "To capture the last wild stallion, you lure him into a corral.",
+    "distractor": "To capture the last wild stallion, you lure him into an unused corral behind the saloon.",
+    "denied": "To capture the last wild stallion, would you lure him into a corral?",
+    "source": "lure",
+    "target": "capture"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "You overcharge the plasma cannon, causing its barrel to melt.",
+    "distractor": "While the mechanic is off duty, you overcharge the plasma cannon, causing its barrel to melt.",
+    "denied": "You overcharge the plasma cannon, but this does not cause its barrel to melt.",
+    "source": "overcharge",
+    "target": "melt"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "The castle gates swing open because you pull the iron lever.",
+    "distractor": "The castle gates, silent for a century, swing open because you pull the iron lever.",
+    "denied": "Do the castle gates swing open because you pull the iron lever?",
+    "source": "pull",
+    "target": "swing"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "You sell your entire harvest at once, so grain prices plummet.",
+    "distractor": "You sell your entire harvest at once, well before the other farmers are ready, so grain prices plummet.",
+    "denied": "You sell your entire harvest at once, so grain prices might plummet.",
+    "source": "sell",
+    "target": "plummet"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "The engine room floods as a result of the hole you cut in the hull.",
+    "distractor": "The engine room floods, despite the crew's best efforts, as a result of the hole you cut in the hull.",
+    "denied": "The engine room floods, but not as a result of the hole you cut in the hull.",
+    "source": "cut",
+    "target": "floods"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "You shatter the crystal and thereby break the spell on the prince.",
+    "distractor": "You shatter the crystal with an ordinary hammer and thereby break the spell on the unsuspecting prince.",
+    "denied": "You shatter the crystal but fail to break the spell on the prince.",
+    "source": "shatter",
+    "target": "break"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "Ticket sales collapse because you trade the team captain.",
+    "distractor": "Ticket sales collapse because, barely a week before the playoffs, you trade the team captain.",
+    "denied": "Ticket sales collapse, though not because you trade the team captain.",
+    "source": "trade",
+    "target": "collapse"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "You uncork the poison vial, which makes the nearby flowers wilt.",
+    "distractor": "You uncork the poison vial, which makes the nearby flowers wilt even though the grass looks fine.",
+    "denied": "You uncork the poison vial, which may make the nearby flowers wilt.",
+    "source": "uncork",
+    "target": "wilt"
+  },
+  {
+    "lang": "en",
+    "kind": "R",
+    "base": "Your fox companion flees because you fire a flare.",
+    "distractor": "Your fox companion, normally fearless, flees because you fire a flare.",
+    "denied": "Your fox companion flees, but not because you fire a flare.",
+    "source": "fire",
+    "target": "flees"
+  }
+]

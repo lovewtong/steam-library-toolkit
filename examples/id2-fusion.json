@@ -1,0 +1,12 @@
+[
+  {"lang":"zh","text":"使用错误的材料会带来不愉快的后果。你击败敌人后，闸门解锁。"},
+  {"lang":"zh","text":"你收集十枚金币后，关卡会自动解锁，游戏继续。"},
+  {"lang":"zh","text":"你收集十枚金币后，关卡不会自动解锁。"},
+  {"lang":"zh","text":"你击败对手后，可能获得奖励。"},
+  {"lang":"zh","text":"无需联网。你培养英雄并收集金币来提升分数。"},
+  {"lang":"en","text":"When you finish a quest, the door automatically unlocks."},
+  {"lang":"en","text":"Your health increases after you eat fruit."},
+  {"lang":"en","text":"You collect gems to unlock the vault. You can also build a camp to protect your crew."},
+  {"lang":"en","text":"You will not unlock the door after you defeat the boss."},
+  {"lang":"en","text":"If you eat a berry, you might gain health."}
+]
