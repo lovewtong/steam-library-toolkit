@@ -47,6 +47,7 @@ Useful references / 常用文档：
 - [Character choices and blind review / 角色成长选择与双语盲评](validation/CLASSIFICATION_ID2_CHOICES.md)
 - [Core RPG or secondary mechanics? / RPG 是主玩法吗？](validation/CLASSIFICATION_ID2_LOOPS.md)
 - [Gameplay evidence and offline review / 玩法证据与离线复核](validation/CLASSIFICATION_ID2_RELATIONS.md)
+- [Directed actions, goals and outcomes / 玩法关系与独立复核](validation/CLASSIFICATION_ID2_EVIDENCE.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
