@@ -233,6 +233,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 想知道“收集金币来提升分数”里哪段是行动、哪段是目的，可以运行 `python tools/inspect_evidence.py --input examples/id2-evidence.json`。[玩法关系与独立复核](docs/validation/CLASSIFICATION_ID2_EVIDENCE.md)介绍了怎样在原文中标出依据、保存答卷并核对程序的判断。这两项实验都不会写回分类。
 
+运行 `python tools/semantic_calibration.py --input examples/id2-frames.json --html example-report.html`，可以查看玩家的动作、受影响的对象和结果分别出现在原文哪里。[双人盲评说明](docs/validation/CLASSIFICATION_ID2_FRAMES.md)介绍了怎样分别保存两份判断、找出分歧并核对原句。对照页含原文，请留在本机。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

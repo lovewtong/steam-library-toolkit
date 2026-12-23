@@ -235,6 +235,8 @@ Run `python tools/relation_policy.py --input examples/id2-core.json` to examine 
 
 To trace the action and purpose in phrases like “collect coins to increase your score”, run `python tools/inspect_evidence.py --input examples/id2-evidence.json`. The [guide to independent evidence review](docs/validation/CLASSIFICATION_ID2_EVIDENCE.md) (in Chinese) shows how to highlight supporting words, save your answers and compare them with the rules. Both tools leave your classifications unchanged.
 
+Run `python tools/semantic_calibration.py --input examples/id2-frames.json --html example-report.html` to inspect who acted and what changed. The [two-reader guide](docs/validation/CLASSIFICATION_ID2_FRAMES.md) (in Chinese) covers separate offline answer sheets and how to review disagreements. Keep the report private because it includes the supplied text.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
