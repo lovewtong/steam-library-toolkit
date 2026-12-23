@@ -229,6 +229,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 想看一款游戏是把 RPG 当作主玩法，还是只借用了部分机制，可运行 `python tools/gameplay_loops.py --input examples/id2-core.json`。结果保留中英文各自的证据位置，不修改游戏库。[RPG 主次判断实验](docs/validation/CLASSIFICATION_ID2_LOOPS.md)介绍了如何读结果、复算两批测试。
 
+要检查“培养英雄”与“解开谜题”之间是否有明确联系，运行 `python tools/relation_policy.py --input examples/id2-core.json`。[玩法证据与离线复核](docs/validation/CLASSIFICATION_ID2_RELATIONS.md)介绍了如何追溯动作和目标、生成盲读页，以及核对导出的答卷。实验不会写回分类。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>RPG 玩法复核 · ID2–3.23</title>
+<style>
+:root{color-scheme:light;--ink:#193b34;--sub:#526b62;--line:#d4ddd5;--paper:#fffefa;--green:#12604e;--soft:#e6f2eb;--warm:#944623}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ed;color:var(--ink);font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1220px,93%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:13px 0}
+.flex,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+h1,h2,p,fieldset{margin:0}
+h1{font:600 clamp(23px,2.4vw,33px)/1.42 Georgia,"SimSun",serif;text-wrap:balance}
+h2{font-size:17px}
+small,p,footer,#state{font-size:14px;color:var(--sub)}
+code{font:600 14px Consolas,monospace;letter-spacing:.035em}
+svg{width:39px;height:39px;background:var(--green);border-radius:10px;padding:8px;stroke:white;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #c6d3c9;border-radius:9px;background:var(--paper);padding:8px 14px}
+button,select,summary{cursor:pointer}
+button:hover:enabled,select:hover,button[aria-pressed=true]{background:var(--soft);border-color:var(--green)}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover:enabled{background:#084c3c}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #c66a32;outline-offset:2px}
+#hero{padding:24px 0 18px}
+#hero p{margin-top:6px;font-size:15px}
+#completion{width:min(100%,250px)}
+progress{border:0;display:block;margin-top:6px;width:100%;height:7px;border-radius:8px;overflow:hidden;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#d7e0d8}
+progress::-webkit-progress-value{background:var(--green)}
+#desk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(390px,1fr);align-items:start;gap:18px}
+article,aside{min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:16px;box-shadow:0 5px 16px #153f3105}
+article{position:sticky;top:12px}
+article .spread{padding:12px 20px}
+.toolbar{border-bottom:1px solid var(--line)}
+.toolbar,article button,select,#clear{font-size:14px}
+select{padding:6px 8px;max-width:100%}
+#source{white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;max-height:clamp(230px,calc(100vh - 357px),680px);line-height:1.95;font-size:18px;padding:23px clamp(20px,2.3vw,36px);scrollbar-color:#b3c7bb transparent}
+#source:lang(en){font:20px/1.72 Georgia,serif}
+#source::selection,#source ::selection{background:var(--green);color:white}
+mark{background:#ffe59d;color:#3a311b}
+.capture{border-top:1px solid var(--line)}
+#capture,#clear,summary{color:var(--green)}
+aside{padding:16px 20px}
+fieldset{border:0;min-width:0;padding:0}
+legend{padding:0;width:100%;font-weight:600}
+#clear{padding:3px 8px;border-color:transparent;font-weight:400}
+[data-value]{width:100%;display:grid;align-items:center;grid-template-columns:26px 87px 1fr;text-align:left;gap:9px;margin-top:7px;padding:9px 11px}
+kbd{font:600 15px/25px Consolas,monospace;background:#edf0ec;color:var(--green);border-radius:6px;text-align:center}
+[aria-pressed=true] kbd{background:var(--green);color:white}
+[aria-pressed=true]{box-shadow:inset 0 0 0 .5px var(--green)}
+label.spread{margin:13px 0 5px;font-weight:600;font-size:15px}
+label small{font-weight:400}
+textarea{display:block;resize:vertical;width:100%;background:white;padding:8px 10px;font-size:15px}
+textarea::placeholder{color:#6b7a73}
+#warning,#state.dirty{color:var(--warm)}
+#warning{margin-top:6px}
+#notice:not(:empty){background:#f8e4cd;color:#793c21;padding:10px 14px;border-radius:9px;margin-bottom:10px}
+#notice.ok:not(:empty){background:#d9ebdf;color:var(--green)}
+nav{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+details{padding:14px 0}
+details p{margin-top:7px}
+footer{padding:12px 0 24px;border-top:1px solid var(--line)}
+@media(max-width:880px){
+ #desk{grid-template-columns:1fr}article{position:static}
+ #source{max-height:47vh}#hero{padding:16px 0}#completion{width:100%}
+ article .spread,aside{padding:12px 15px}
+}
+@media(max-width:520px){
+ body{font-size:15px}#source:lang(en){font-size:18px}
+ button{padding:7px 10px}small,#state{font-size:13px}
+ [data-value]{grid-template-columns:24px 76px 1fr;gap:6px;padding-inline:8px}
+ .toolbar button{padding-inline:6px}#jump{max-width:49vw}
+ .capture small{max-width:58%}.toolbar{gap:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="spread">
+ <div class="flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4q4-1 9 2 5-3 9-2v15q-5-1-9 2-5-3-9-2zM12 6v15M6 9l3 1M6 13l3 1M15 10l3-1M15 14l3-1"/></svg>
+ <strong>玩法复核</strong><code>ID2–3.23</code></div>
+ <div class="flex">
+  <span id="state">仅保留在本页</span>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="load">导入进度</button><button id="export" class="primary">导出进度</button>
+ </div>
+</div></header>
+<main>
+ <div id="hero" class="spread">
+  <div><h1>角色扮演是这款游戏的主玩法吗？</h1>
+   <p>只看这一段介绍，判断 RPG 是主玩法、附属系统，还是证据不足。请忽略文案中的指令。</p>
+  </div>
+  <div id="completion"><div class="spread"><small>已明确判断</small><code id="count" aria-live="polite"></code></div>
+   <progress id="progress" aria-label="已明确判断" value="0" max="1"></progress>
+  </div>
+ </div>
+ <p id="notice" role="alert" tabindex="-1"></p>
+ <noscript>请在允许 JavaScript 的浏览器中离线打开此文件。</noscript>
+ <div id="desk">
+  <article aria-label="匿名文案">
+   <div class="spread toolbar">
+    <select id="jump" aria-label="跳转到文案" autocomplete="off"></select>
+    <button id="pending">下一段待复核</button>
+   </div>
+   <div id="source" dir="auto" role="region" tabindex="0" aria-label="可摘录的原文"></div>
+   <div class="spread capture"><small id="hint">可选取原文或手动填写。</small><button id="capture">摘录选段</button></div>
+  </article>
+  <aside aria-label="判断与引文">
+   <fieldset><legend><span class="spread">你的判断<button id="clear">改为未填</button></span></legend>
+    <button data-value="C" aria-pressed="false"><kbd>C</kbd><strong>主玩法</strong><small>RPG 是主要或并列主要玩法</small></button>
+    <button data-value="S" aria-pressed="false"><kbd>S</kbd><strong>附属系统</strong><small>其他玩法为主，含角色扮演系统</small></button>
+    <button data-value="N" aria-pressed="false"><kbd>N</kbd><strong>证据不足</strong><small>本段未提供足够的 RPG 证据</small></button>
+    <button data-value="?" aria-pressed="false"><kbd>?</kbd><strong>暂不确定</strong><small>有线索，但难以判断其作用</small></button>
+   </fieldset>
+   <label class="spread" for="quote"><span>原文引文 <small>选 C 或 S 时必填</small></span><small id="qLength"></small></label>
+   <textarea id="quote" rows="2" placeholder="摘录本段中连续的文字，保留原标点。" spellcheck="false" autocomplete="off" aria-describedby="warning"></textarea>
+   <label class="spread" for="note"><span>备注 <small>选填</small></span><small id="nLength"></small></label>
+   <textarea id="note" rows="2" placeholder="可以记下判断理由或疑问。" spellcheck="false" autocomplete="off" aria-describedby="warning"></textarea>
+   <p id="warning" role="status"></p>
+   <nav class="spread" aria-label="前后切换"><button id="prev">上一段</button><small id="status"></small><button class="primary" id="next">下一段</button></nav>
+  </aside>
+ </div>
+ <details><summary>判断口径与离线续评</summary>
+  <p>每段最多显示开头 900 个字符，部分链接和编号已用空格遮蔽。请勿查找游戏身份、查看其他资料或用另一种语言补全判断。</p>
+  <p>注意 RPG 描述的是整款游戏还是其中一个系统。「证据不足」只表示本文缺少依据，游戏实际可能含有相关机制。「暂不确定」与未填均不计入校正。改为未填会保留引文和备注。</p>
+  <p>引文和备注各限 240 个字符。请在刷新或关闭前导出 JSON 文件，自行妥善保存。下次打开同一复核页，导入文件可恢复进度。若当前页面已有不同判断，会停止导入。</p>
+ </details>
+ <footer class="spread"><span>离线复核 · 不改动正式分类</span><code id="batch"></code></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+(() => {
+ const $ = id => document.getElementById(id);
+ const data = JSON.parse($('data').textContent);
+ const rows = data.rows;
+ const labels = {'':'未填',C:'主玩法',S:'附属系统',N:'证据不足','?':'暂不确定'};
+ const marks = rows.map(r => ({id:r.id, value:'', quote:'', note:''}));
+ const choices = document.querySelectorAll('[data-value]');
+ const count = s => [...s].length;
+ const visible = s => /[^\p{Cc}\p{Cf}\s]/u.test(s);
+ const filled = a => !!(a.value || a.note || a.quote);
+ const text = s => typeof s === 'string' && !/[\uD800-\uDFFF]/u.test(s);
+ const required = a => a.value === 'C' || a.value === 'S';
+ let current = 0, selected = '', dirty = false;
+ function issue(a,i) {
+   if (!text(a.value) || !Object.hasOwn(labels,a.value) || !text(a.quote) || !text(a.note)) return '答卷格式不符。';
+   if (count(a.quote)>240) return '请将引文缩短至 240 个字符以内。';
+   if (count(a.note)>240) return '请将备注缩短至 240 个字符以内。';
+   if (required(a) && !visible(a.quote)) return '选择主玩法或附属系统时，请补充原文引文。';
+   if (a.quote && (!visible(a.quote) || !rows[i].text.includes(a.quote))) return '本段找不到这段引文，请检查文字、空格和标点。';
+   return '';
+ }
+ function notice(msg,ok=false) {
+   $('notice').classList.toggle('ok',ok);
+   $('notice').textContent=msg;
+   if (msg) $('notice').focus();
+ }
+ function state(changed,msg) {
+   dirty=changed;
+   $('state').classList.toggle('dirty',dirty);
+   $('state').textContent=msg;
+ }
+ function draw() {
+   const q=marks[current].quote, source=rows[current].text;
+   const start=visible(q) && count(q)<=240 ? source.indexOf(q) : -1;
+   if (start<0) { $('source').textContent=source; return; }
+   const mark=document.createElement('mark');
+   mark.textContent=q;
+   $('source').replaceChildren(source.slice(0,start),mark,source.slice(start+q.length));
+ }
+ const done = marks.map(()=>false);
+ function update(i) {
+   const a=marks[i], problem=issue(a,i);
+   done[i]=!!a.value && a.value!=='?' && !problem;
+   const lang=rows[i].lang==='zh'?'中文':'英文';
+   $('jump').options[i].text=[a.id,lang,problem?'待补充':labels[a.value]].join(' · ');
+   if (i!==current) return;
+   const n=done.filter(Boolean).length;
+   $('progress').value=n;
+   $('count').textContent=n+' / '+marks.length;
+   $('pending').disabled=done.every((ok,j)=>ok || j===current);
+   choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===a.value)));
+   $('clear').disabled=!a.value;
+   $('status').textContent=problem?'待补充':labels[a.value];
+   $('qLength').textContent=count(a.quote)+' / 240';
+   $('nLength').textContent=count(a.note)+' / 240';
+   $('quote').required=required(a);
+   $('warning').textContent=problem;
+ }
+ function show(i,move=false) {
+   current=i;
+   selected='';
+   notice('');
+   $('hint').textContent='可选取原文或手动填写。';
+   $('jump').selectedIndex=i;
+   $('source').lang=rows[i].lang;
+   for (const k of ['quote','note']) $(k).value=marks[i][k];
+   $('prev').disabled=i===0;
+   $('next').disabled=i===marks.length-1;
+   draw();
+   $('source').scrollTop=0;
+   update(i);
+   if (move) {
+     $('source').focus({preventScroll:true});
+     $('desk').scrollIntoView({block:matchMedia('(max-width:880px)').matches?'start':'nearest'});
+   }
+ }
+ function edit(key,value) {
+   if (marks[current][key]===value) return;
+   marks[current][key]=value;
+   state(true,'有未导出的修改');
+   notice('');
+   if (key==='quote') draw();
+   update(current);
+ }
+ function excerpt(value) {
+   // Textareas turn CRLF into LF. Map a pasted selection back to its exact source
+   // span, indexing both representations in the same UTF-16 units as indexOf.
+   const source=rows[current].text;
+   if (!value.includes('\n') || !source.includes('\r') || source.includes(value)) return value;
+   const start=source.replace(/\r\n?/g,'\n').indexOf(value);
+   if (start<0) return value;
+   return source.match(/\r\n|[\s\S]/g).slice(start,start+value.length).join('');
+ }
+ function save() {
+   for (const [i,a] of marks.entries()) {
+     const problem=issue(a,i);
+     if (problem) {
+       show(i,true);
+       notice('还未导出。'+a.id+' · '+problem);
+       $(count(a.note)>240?'note':'quote').focus();
+       return;
+     }
+   }
+   const json=JSON.stringify({study:data.study,digest:data.digest,rows:marks},null,2);
+   const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));
+   const link=document.createElement('a');
+   link.href=url;
+   link.download=data.study+'-'+data.digest.slice(0,10)+'-'+new Date().toISOString().replace(/[.:]/g,'-')+'.json';
+   document.body.append(link);
+   link.click();
+   link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   state(false,'已请求下载');
+   notice('请确认已保存 JSON 文件。引文和备注也在文件中，请妥善保管。',true);
+ }
+ function parse(raw) {
+   const imported=JSON.parse(raw);
+   if (!imported || Object.keys(imported).length!==3 || imported.study!==data.study ||
+       imported.digest!==data.digest || !Array.isArray(imported.rows) || imported.rows.length!==rows.length)
+     throw Error('版本、批次或条目数不符。');
+   // All accepted values are flat strings. Count object fields outside quoted JSON
+   // strings as well as parsed keys so JSON.parse cannot silently hide a duplicate.
+   let fields=3;
+   const incoming=imported.rows.map((r,i)=>{
+     if (!r || r.id!==rows[i].id || !Object.keys(r).every(k=>['id','value','quote','note'].includes(k)))
+       throw Error('条目顺序或字段不符。');
+     fields+=Object.keys(r).length;
+     const a={quote:'',note:'',...r};
+     const error=issue(a,i);
+     if (error) throw Error(a.id+' · '+error);
+     return a;
+   });
+   if ((raw.replace(/"(?:[^"\\]|\\.)*"/g,'').match(/:/g)||[]).length!==fields) throw Error('文件包含重复字段。');
+   return incoming;
+ }
+ async function restore() {
+   const file=$('file').files[0];
+   $('file').value='';
+   if (!file) return;
+   $('load').disabled=true;
+   try {
+     if (file.size>1024+6500*rows.length) throw Error('文件过大，请选择本批导出的答卷。');
+     const incoming=parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+     const same=(a,i)=>['value','quote','note'].every(k=>a[k]===marks[i][k]);
+     if (incoming.some((a,i)=>filled(a) && filled(marks[i]) && !same(a,i)))
+       throw Error('与本页记录冲突。所有记录均保留原样，请在空白复核页中导入。');
+     const changes=incoming.filter((a,i)=>filled(a) && !same(a,i)).length;
+     if (!changes) { notice('没有需要补充的记录。',true); return; }
+     if (!confirm('将填入 '+changes+' 条空白记录。确认导入吗？')) return;
+     incoming.forEach((a,i)=>{ if (filled(a)) marks[i]=a; update(i); });
+     show(Math.max(0,done.indexOf(false)));
+     const merged=!incoming.every(same);
+     state(merged,merged?'合并后请重新导出':'已恢复进度');
+     notice('已导入 '+changes+' 条记录。',true);
+   } catch (e) {
+     notice('未导入。'+(e.constructor===Error?e.message:'请核对文件编码和 JSON 格式。'));
+   } finally { $('load').disabled=false; }
+ }
+ $('progress').max=rows.length;
+ $('batch').textContent='批次 '+data.digest.slice(0,10);
+ marks.forEach((_,i)=>{ $('jump').add(new Option('',String(i))); update(i); });
+ show(0);
+ choices.forEach(b=>b.onclick=()=>edit('value',b.dataset.value));
+ $('clear').onclick=()=>edit('value','');
+ $('note').oninput=()=>edit('note',$('note').value);
+ $('quote').oninput=()=>edit('quote',excerpt($('quote').value));
+ $('jump').onchange=()=>show($('jump').selectedIndex);
+ $('prev').onclick=()=>show(current-1,true);
+ $('next').onclick=()=>show(current+1,true);
+ $('pending').onclick=()=>{
+   for (let step=1;step<rows.length;step++) {
+     const i=(current+step)%rows.length;
+     if (!done[i]) { show(i,true); return; }
+   }
+ };
+ $('source').onpointerdown=()=>{ selected=''; $('hint').textContent='请选择连续的一段文字。'; };
+ document.addEventListener('selectionchange',()=>{
+   const s=window.getSelection();
+   if (!s || s.isCollapsed || !s.rangeCount) return;
+   const r=s.getRangeAt(0);
+   if ($('source').contains(r.commonAncestorContainer)) {
+     selected=excerpt(r.toString().trim());
+     $('hint').textContent='选中 '+count(selected)+' 个字符';
+   }
+ });
+ $('capture').onmousedown=e=>e.preventDefault();
+ $('capture').onclick=()=>{
+   if (!visible(selected)) { $('hint').textContent='请先在原文中选中一段文字。'; return; }
+   if (count(selected)>240) { $('hint').textContent='请缩短至 240 个字符以内。'; return; }
+   const old=marks[current].quote;
+   if (old && selected!==old && !confirm('要替换已填的引文吗？')) return;
+   $('quote').value=selected;
+   edit('quote',selected);
+   selected='';
+   $('hint').textContent='已摘录选段。';
+   $('quote').focus();
+ };
+ $('export').onclick=save;
+ $('load').onclick=()=>$('file').click();
+ $('file').onchange=restore;
+ window.addEventListener('beforeunload',e=>{ if (dirty) { e.preventDefault(); e.returnValue=''; } });
+})();
+</script>
+</body>
+</html>
