@@ -237,6 +237,8 @@ To trace the action and purpose in phrases like “collect coins to increase you
 
 Run `python tools/semantic_calibration.py --input examples/id2-frames.json --html example-report.html` to inspect who acted and what changed. The [two-reader guide](docs/validation/CLASSIFICATION_ID2_FRAMES.md) (in Chinese) covers separate offline answer sheets and how to review disagreements. Keep the report private because it includes the supplied text.
 
+To check which action a denial or exception affects, run `python tools/relation_fusion.py --input examples/id2-fusion.json --html scope-demo.html`. The [local evidence guide](docs/validation/CLASSIFICATION_ID2_SCOPE_FUSION.md) explains why alternatives are kept or withheld. This offline tool does not change classifications.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

@@ -235,6 +235,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/semantic_calibration.py --input examples/id2-frames.json --html example-report.html`，可以查看玩家的动作、受影响的对象和结果分别出现在原文哪里。[双人盲评说明](docs/validation/CLASSIFICATION_ID2_FRAMES.md)介绍了怎样分别保存两份判断、找出分歧并核对原句。对照页含原文，请留在本机。
 
+想核对否定或例外影响了哪个动作，可以运行 `python tools/relation_fusion.py --input examples/id2-fusion.json --html scope-demo.html`。[局部关系复核说明](docs/validation/CLASSIFICATION_ID2_SCOPE_FUSION.md)介绍了同一句话中的不同解释和筛选依据。该工具离线运行，不改动分类。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
