@@ -50,6 +50,7 @@ Useful references / 常用文档：
 - [Directed actions, goals and outcomes / 玩法关系与独立复核](validation/CLASSIFICATION_ID2_EVIDENCE.md)
 - [Actions, state changes and independent review / 玩法语义结构与双人盲评](validation/CLASSIFICATION_ID2_FRAMES.md)
 - [Local scope and candidate fusion / 局部语义范围与关系候选融合](validation/CLASSIFICATION_ID2_SCOPE_FUSION.md)
+- [Player actions and open-vocabulary predicates / 玩家动作和表外谓词定位](validation/CLASSIFICATION_ID2_ENDPOINTS.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)
