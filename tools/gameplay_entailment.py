@@ -27,7 +27,12 @@ HYPOTHESES = {
 MARGIN = 0.20
 
 
-def load(folder):
+def load(folder, hypotheses=None):
+    hypotheses = dict(HYPOTHESES if hypotheses is None else hypotheses)
+    if not hypotheses or any(not isinstance(text, str) or not text.strip()
+                             for text in hypotheses.values()):
+        raise ValueError('Expected nonempty entailment hypotheses')
+
     def checked(name):
         raw = (folder / name).read_bytes()
         if hashlib.sha256(raw).hexdigest() != PINS[name]:
@@ -54,7 +59,7 @@ def load(folder):
 
     def infer(text):
         scores = {}
-        for code, hypothesis in HYPOTHESES.items():
+        for code, hypothesis in hypotheses.items():
             pair = tok.encode(text, hypothesis)
             inputs = dict(input_ids=pair.ids, token_type_ids=pair.type_ids, attention_mask=pair.attention_mask)
             feed = {k: np.asarray([inputs[k]], dtype=np.int64) for k in names}
