@@ -23,6 +23,7 @@ PINS = {
     'frozen': '0b226947b2f831c5c420f9420cc4c98a216ddb496b9c5d5cdd9f5657748075d0',
     'ratings': '5804bfac3c05a6d0ea0d376387b45d03833bf9f2bbe69d39f50efce69ce5d7c5',
 }
+ARCHIVE_SHA256 = '94a0a008aa7a295a8438eca0ef4ef22fe2391ae4823f6733ef4b29b2cf9315df'
 METHODS = ('previous', 'first_old', 'closed', 'selected')
 
 
@@ -82,6 +83,10 @@ def _provenance(panels, archive):
     if (not isinstance(archive, list) or len(archive) != 824 or
             any(type(i) is not int or i <= 0 for i in archive) or len(set(archive)) != 824):
         raise ValueError('Invalid timing archive')
+    # The union alone cannot distinguish substitutions among the public exclusions.
+    canonical = json.dumps(sorted(archive), separators=(',', ':')).encode()
+    if hashlib.sha256(canonical).hexdigest() != ARCHIVE_SHA256:
+        raise ValueError('Wrong timing archive membership')
     excluded.update(archive)
     digest = hashlib.sha256(('predicate327|' + str(sorted(excluded))).encode()).hexdigest()
     fresh = {r['id'] for r in panels['fresh']}
@@ -247,8 +252,7 @@ def replication(panels, draws):
             metrics.validate(pair, size)
             if pair == ['N'] or not all(span in verbs for span in pair[1:]):
                 raise ValueError('Missing parsed verb')
-        if supported is not (selected != ['N'] and all(any(metrics.overlap(span, v) for v in verbs)
-                                                      for span in selected[1:])):
+        if supported is not parser_study.supports_endpoints(selected, verbs):
             raise ValueError('Wrong parser support')
         expected = selected if baseline != ['N'] or supported else study.choose(
             ['N'], [dict(claim=edge, status='allow') for edge in pairs])

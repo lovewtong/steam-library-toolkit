@@ -1,5 +1,7 @@
 """Reproduce frozen candidate statistics and test failure modes without trained models."""
 from copy import deepcopy
+import hashlib
+import json
 import unittest
 from unittest.mock import patch
 
@@ -26,6 +28,7 @@ class EndpointBenchmarkTests(unittest.TestCase):
         self.assertEqual(report['contrast']['selected']['denied_pair_hits'], 0)
         self.assertEqual(report['contrast']['selected']['negative_errors'], 2)
         self.assertFalse(report['provenance']['archive_verified'])
+        self.assertFalse(report['provenance']['source_match']['dependency_probe'])
         self.assertEqual(report['provenance']['public_excluded'], 937)
         self.assertEqual(report['provenance']['planned_excluded'], 949)
 
@@ -34,6 +37,25 @@ class EndpointBenchmarkTests(unittest.TestCase):
         for ids in ([], list(range(1, 825)), [True] * 824):
             with self.assertRaises(ValueError):
                 study._provenance(panels, ids)
+
+    def test_archive_membership_and_merged_exclusions_are_both_checked(self):
+        panels = study.samples()
+        public = sorted(study._exclusions(r['id'] for r in panels['development']))
+        synthetic = public[:812] + list(range(10**12, 10**12 + 12))
+        swapped = synthetic[1:] + [public[812]]
+        merged = sorted(set(public).union(synthetic))
+        self.assertEqual(merged, sorted(set(public).union(swapped)))
+        pin = hashlib.sha256(json.dumps(synthetic, separators=(',', ':')).encode()).hexdigest()
+        frozen, repeat = study._load('frozen'), study._load('repeat')
+        frozen['plan']['exclusion_digest'] = hashlib.sha256(('predicate327|' + str(merged)).encode()).hexdigest()
+        with patch.object(study, 'ARCHIVE_SHA256', pin), patch.object(
+                study, '_load', side_effect=dict(frozen=frozen, repeat=repeat).__getitem__):
+            self.assertTrue(study._provenance(panels, synthetic[::-1])['archive_verified'])
+            with self.assertRaisesRegex(ValueError, 'membership'):
+                study._provenance(panels, swapped)
+            frozen['plan']['exclusion_digest'] = 'wrong digest'
+            with self.assertRaisesRegex(ValueError, 'Wrong archive'):
+                study._provenance(panels, synthetic)
 
     def test_no_mixed_answer_panels_or_changed_history(self):
         frozen, answers = study._load('frozen'), study._load('ratings')
@@ -73,6 +95,16 @@ class EndpointBenchmarkTests(unittest.TestCase):
             with patch.object(study, '_load', side_effect=dict(repeat=data, replication=ref).__getitem__):
                 with self.assertRaises(ValueError):
                     study.replication(panels, 50)
+
+    def test_replication_rejects_one_verb_covering_both_endpoints(self):
+        panels = study.samples()
+        repeat, ratings = study._load('repeat'), study._load('replication')
+        row = next(r for r in repeat['rows'] if r[4] == ['N'] and r[-2])
+        row[-4] = []
+        row[-3] = [[0, row[3]]]
+        with patch.object(study, '_load', side_effect=dict(repeat=repeat, replication=ratings).__getitem__):
+            with self.assertRaisesRegex(ValueError, 'Wrong parser support'):
+                study.replication(panels, 50)
 
     def test_partial_answer_sheets_are_bound_to_slots_and_not_used_as_predictions(self):
         snippets = [dict(text='You polish the mirror to dazzle the ghost.', lang='en'),
