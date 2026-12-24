@@ -239,6 +239,8 @@ Run `python tools/semantic_calibration.py --input examples/id2-frames.json --htm
 
 To check which action a denial or exception affects, run `python tools/relation_fusion.py --input examples/id2-fusion.json --html scope-demo.html`. The [local evidence guide](docs/validation/CLASSIFICATION_ID2_SCOPE_FUSION.md) explains why alternatives are kept or withheld. This offline tool does not change classifications.
 
+Run `python tools/inspect_endpoints.py --input examples/id2-endpoints.json --html endpoints.html` to compare the original and proposed action spans. The [endpoint study](docs/validation/CLASSIFICATION_ID2_ENDPOINTS.md) describes two blind panels and an optional offline parsing experiment. No weights are needed for the example.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
