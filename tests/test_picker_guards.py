@@ -21,7 +21,7 @@ class PickerGuardTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
         self.source = self.root / 'fixture.json'
         publish_run(self.source, *run_bundle('first'), overrides={})
         self.pointer = manifest_path(self.source)
@@ -165,6 +165,23 @@ class PickerGuardTests(unittest.TestCase):
                     self.cli('--export-collections', '--guide-output', sidecar / 'guide.md')
                 self.assertFalse(sidecar.exists())
                 self.assertEqual(PickerLibrary(self.source).read(), before)
+
+    def test_guide_cannot_replace_or_occupy_collection_locks(self):
+        from steam_library_toolkit.storage.lock import collection_lock
+
+        locks = [self.source.with_suffix(s) for s in ('.collect.lock', '.candidates.collect.lock')]
+        with redirect_stderr(io.StringIO()):
+            for path in locks:
+                self.assertFalse(path.exists())
+                with self.assertRaises(SystemExit):
+                    self.cli('--export-collections', '--guide-output', path / 'guide.md')
+                self.assertFalse(path.exists())
+            with collection_lock(self.source):
+                for path in locks:
+                    prior = path.stat()
+                    with self.assertRaises(SystemExit):
+                        self.cli('--export-collections', '--guide-output', path)
+                    self.assertEqual(path.stat().st_ino, prior.st_ino)
 
     def test_guide_protects_additional_inputs_and_aliases(self):
         other = self.root / 'second.json'
