@@ -245,6 +245,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/action_agency.py --input examples/id2-agency.json --html agency.html` 逐句核对谁在行动、哪些操作可选、为何排除了其他候选。[动作归属实验](docs/validation/CLASSIFICATION_ID2_AGENCY.md)列出了复验结果与本地校正方法。
 
+用 `python tools/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html` 检查执行者、对象、委托与触发关系。[玩法事件实验](docs/validation/CLASSIFICATION_ID2_STRUCTURE.md)说明了如何独立校正首选以及哪些结果仍待核实。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
