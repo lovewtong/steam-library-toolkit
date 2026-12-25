@@ -165,7 +165,7 @@ def package_bytes(path):
         return {name: archive.read(name) for name in names if name.startswith('steam_library_toolkit/')}
 
 
-def check_sdist(source, work, python, environment):
+def check_sdist(source, work, python, environment, build_source):
     """Run template consumers on the files actually shipped to source users."""
     target = work / 'unpacked'
     with tarfile.open(source) as archive:
@@ -173,10 +173,15 @@ def check_sdist(source, work, python, environment):
             raise ValueError('Unexpected special file in sdist')
         archive.extractall(target, filter='data')
     root, = target.iterdir()
-    for name in ('CONTRIBUTING.md', 'SECURITY.md', 'legacy/package.json', 'legacy/package-lock.json'):
+    for name in ('CONTRIBUTING.md', 'SECURITY.md', 'legacy/package.json', 'legacy/package-lock.json',
+                 'tools/run_tests.py', 'tests/research_modules.txt'):
         if not (root / name).is_file():
             raise ValueError(f'Missing from sdist: {name}')
+    for module in (build_source / 'tests').glob('test_*.py'):
+        if not (root / 'tests' / module.name).is_file():
+            raise ValueError(f'Missing test module from sdist: {module.name}')
     env = {**environment, 'PYTHONPATH': os.pathsep.join([str(root), str(root / 'src')])}
+    print(run([python, '-m', 'tools.run_tests', 'verify'], cwd=root, env=env).strip())
     modules = ['tests.test_' + k + '_review' for k in ('character', 'edge', 'evidence', 'relation', 'verb')]
     run([python, '-m', 'unittest', *modules, 'tests.test_release_safety', 'tests.test_delivery_contract'],
         cwd=root, env=env)
@@ -235,7 +240,7 @@ def main():
         user.mkdir()
         run([python, '-m', 'pip', 'install', '--upgrade', 'pip==26.3'], cwd=user, env=environment)
         run([python, '-m', 'pip', 'install', '-r', ROOT / 'requirements-tested.txt'], cwd=user, env=environment)
-        check_sdist(source, work, python, environment)
+        check_sdist(source, work, python, environment, build_source)
         run([python, '-m', 'pip', 'install', '--no-deps', wheel], cwd=user, env=environment)
         run([python, '-m', 'steam_library_toolkit', 'node', '--install'], cwd=user, env=environment)
         print(run([python, '-c', SMOKE], cwd=user, env=environment).strip())

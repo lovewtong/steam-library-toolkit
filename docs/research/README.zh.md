@@ -4,6 +4,8 @@
 
 以下命令在源码目录运行，仅用于离线实验和结果复核。日常采集、浏览和校正都不需要执行。各轮样本与指标口径不同，实际启用范围以使用指南为准。
 
+运行 `python -m tools.run_tests research` 可执行离线研究回归。[贡献指南](../../CONTRIBUTING.md)说明了如何分组和核对完整性。研究测试和样本保留在源码包中，安装版 wheel 不包含这些文件。
+
 用 `python tools/benchmark_tag_holdout.py --summary` 可以离线比较前三位和前五位 Steam 标签。命令使用[单独抽取的 96 款公开游戏](../validation/CLASSIFICATION_P3_8_3_20261212.md)和两份 AI 参考标注。去掉 `--summary` 可查看混淆矩阵与逐类结果。
 
 用 `python tools/benchmark_fusion.py --summary` 比较旧版、新版和仅看描述的结果。[对照报告](../validation/CLASSIFICATION_P3_8_4_20261212.md)分开列出了原开发样本、新抽取的普通组和混合玩法组。

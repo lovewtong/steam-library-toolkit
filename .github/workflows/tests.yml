@@ -38,8 +38,11 @@ jobs:
       - run: python -m pip install -e . --no-deps
       - run: python -m pip install build==1.6.1
       - run: npm ci
-      - run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Product tests
+        run: python -m tools.run_tests product
       - run: npm test
       - run: python tools/check_secrets.py
       - run: python tools/check_docs.py
       - run: python tools/check_distribution.py
+      - name: Offline research tests
+        run: python -m tools.run_tests research
