@@ -52,6 +52,7 @@ Useful references / 常用文档：
 - [Local scope and candidate fusion / 局部语义范围与关系候选融合](validation/CLASSIFICATION_ID2_SCOPE_FUSION.md)
 - [Player actions and open-vocabulary predicates / 玩家动作和表外谓词定位](validation/CLASSIFICATION_ID2_ENDPOINTS.md)
 - [Chinese event graphs / 中文玩法事件图与角色核验](validation/CLASSIFICATION_ID2_EVENTS.md)
+- [Chinese player verbs / 独立定位中文玩家动作](validation/CLASSIFICATION_ID2_VERBS.md)
 - [Review priority / 多维玩法与有限复核时间的排序验证](validation/CLASSIFICATION_ID2_PRIORITY_20261217.md)
 - [RPG classification on unseen games / 新样本上的 RPG 误改与漏纠](validation/CLASSIFICATION_ID2_RPG_GUARD_20261219.md)
 - [Multi-candidate review / 第三候选的收益与 RPG 误改风险](validation/CLASSIFICATION_ID2_MULTI.md)

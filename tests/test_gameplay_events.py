@@ -56,6 +56,42 @@ class Events(unittest.TestCase):
         self.assertEqual(g['selected'], ['N'])
         self.assertEqual([e['status'] for e in g['edges']], ['block', 'uncertain'])
 
+    def test_means_and_modals_do_not_drop_another_actor(self):
+        for text, actor, verb in (('村民使用钥匙打开宝箱。', '村民', '使用'),
+                                  ('敌人就会收集木材来修建城墙。', '敌人', '收集'),
+                                  ('现在村民们使用钥匙打开宝箱。', '村民们', '使用'),
+                                  ('你击败敌人后， 守卫使用钥匙打开宝箱。', '守卫', '使用')):
+            with self.subTest(text=text):
+                g = ev.graph(text)
+                self.assertEqual(g['selected'], ['N'])
+                self.assertEqual([e['status'] for e in g['edges']], ['block'])
+                source = show(text, g['nodes'][g['edges'][0]['source']])
+                self.assertEqual((source['actor'], source['verb']), (actor, verb))
+        self.assertEqual(ev.graph('敌人按下开关后，使用钥匙打开宝箱。')['selected'], ['N'])
+
+    def test_non_player_result_blocks_only_its_outgoing_action(self):
+        for tail in ('敌人就会打开宝箱来获得奖励。', '敌人就会使用钥匙打开宝箱。'):
+            text = '你按下开关后，' + tail
+            with self.subTest(text=text):
+                g = ev.graph(text)
+                self.assertEqual(g['selected'], ['R', [1, 3], [11, 13]])
+                first, second = g['edges']
+                self.assertEqual((first['kind'], first['status']), ('R', 'allow'))
+                self.assertEqual((second['kind'], second['status']), ('G', 'block'))
+                self.assertEqual(first['target'], second['source'])
+                self.assertEqual(show(text, g['nodes'][first['target']])['actor'], '敌人')
+
+    def test_opponent_as_object_does_not_block_player_actions(self):
+        for text, kinds in (('你射击敌人来保护村民。', 'G'), ('玩家使用弓箭击败敌人。', 'G'),
+                            ('你击败敌人后，使用钥匙打开宝箱。', 'G'),
+                            ('你击败敌人就会收集木材来修建城墙。', 'RG'),
+                            ('你按下开关后，你就会打开宝箱来获得奖励。', 'RG')):
+            with self.subTest(text=text):
+                g = ev.graph(text)
+                self.assertEqual(g['selected'][0], kinds[0])
+                self.assertEqual([(e['kind'], e['status']) for e in g['edges']],
+                                 [(k, 'allow') for k in kinds])
+
     def test_mask_and_inconsistent_selection(self):
         for token in ('[title]', ' ', '[link]'):
             snippets = [dict(lang='zh', text=f'你用{token}打开宝箱，就能获得奖励。')]
@@ -116,6 +152,37 @@ class Benchmark(unittest.TestCase):
                 bench._validate(6, x, y, z)
         with self.assertRaises(ValueError):
             bench.samples(archive=list(range(1, 825)))
+
+    def test_explicit_null_archive_is_not_an_omitted_archive(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/'archive.json'
+            path.write_text('null', encoding='utf8')
+            args = [sys.executable, '-B', str(ROOT/'tools/benchmark_gameplay_events.py'), '--archive-ids', str(path)]
+            result = subprocess.run(args, cwd=d, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b'Expected a list of archive identifiers', result.stderr)
+            self.assertFalse(result.stdout)
+
+    def test_partial_readings_count_all_rows_and_unverified_predictions(self):
+        snippets = [dict(lang='zh', text=f'你收集木材来建造{word}。') for word in ('营地', '城墙', '哨塔', '木桥')]
+        panels = bench.human_panels.panels(snippets)
+
+        def answer(slot, blanks):
+            rows = [dict(index=j, value='') if i in blanks else
+                    dict(index=j, value='G', source=[1, 3], target=[6, 8])
+                    for j, i in enumerate(panels[slot]['order'])]
+            return dict(panels[slot]['deck'], rows=rows)
+
+        data = bench.compare(snippets, answer('A', {1, 3}), answer('B', {2, 3}))
+        self.assertEqual(data['pending']['single'], [1, 2])
+        self.assertEqual(data['pending']['missing'], [3])
+        self.assertEqual(data['panel']['question_marks'], 0)
+        result = data['evaluation']
+        self.assertEqual((result['total'], result['unresolved'], result['positives']), (4, 3, 1))
+        self.assertEqual(result['paired']['events']['games'], 1)
+        events = result['methods']['events']
+        self.assertEqual((events['predicted'], events['hits'], events['unverified']), (1, 1, 3))
+        self.assertIsNone(bench.compare(snippets, answer('A', {0, 1}), answer('B', {2, 3}))['evaluation'])
 
     def test_bound_answers_and_abstentions(self):
         snippets = [dict(lang='zh', text='你收集木材来建造营地。')]

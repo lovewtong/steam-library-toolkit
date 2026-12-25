@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>玩家动词 · 独立盲评</title>
+<style>
+:root{color-scheme:light;--ink:#192f38;--dim:#506672;--line:#d6e0df;--sea:#08655e;--mist:#e7f4f0;--amber:#97461f}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f4;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1112px,93%);margin:auto}
+header{padding:15px 0;background:white;border-bottom:1px solid var(--line)}
+.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.5vw,32px);letter-spacing:.01em;line-height:1.4;text-wrap:balance}
+h2,header strong{font-size:18px}
+h3{font-size:15px}
+p,small,footer,#state,#hint{font-size:14px;color:var(--dim)}
+header svg{width:37px;padding:7px;background:var(--sea);border-radius:10px;stroke:white;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+#seat,kbd{border-radius:5px;background:var(--mist);color:var(--sea);font-weight:600;padding:2px 9px}
+#seat{font-size:14px}
+button,select{font:inherit;font-size:15px;cursor:pointer;background:white;border:1px solid #c4d2d2;border-radius:9px;padding:8px 15px;color:inherit;min-height:42px}
+button:disabled{cursor:default;opacity:.48}
+button:hover:enabled,select:hover,[aria-pressed=true]{background:var(--mist);border-color:var(--sea);color:var(--sea)}
+button.primary{background:var(--sea);border-color:var(--sea);color:white;font-weight:600}
+button.primary:hover:enabled{background:#044a46;color:white}
+button.light{border-color:transparent;color:var(--sea);padding-inline:6px;font-size:14px}
+:focus-visible{outline:3px solid #cb641b;outline-offset:2px}
+#intro{padding:30px 0 23px}
+#intro p{font-size:15px;margin-top:6px}
+#completion{width:min(248px,100%)}
+#count{font:600 15px Consolas,monospace}
+progress{display:block;appearance:none;accent-color:var(--sea);border:0;margin-top:7px;width:100%;height:7px;border-radius:7px;overflow:hidden}
+progress::-webkit-progress-bar{background:#d7e3e0}
+progress::-webkit-progress-value{background:var(--sea)}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+article,aside{display:flex;flex-direction:column;min-width:0;padding:15px 22px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 4px 12px #11292405}
+select{max-width:100%;padding:6px 9px;font-size:14px}
+#source{flex:1;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;max-height:clamp(245px,50vh,560px);min-height:136px;margin:13px 0;padding:24px 8px;font:500 clamp(21px,2.1vw,26px)/1.9 "Microsoft YaHei",sans-serif;letter-spacing:.025em;border-block:1px solid var(--line);cursor:text}
+#source::selection,#source ::selection{color:white;background:#114c65}
+mark{color:#453715;background:#ffe196;border-radius:3px}
+#hint{flex:1 1 180px}
+#hint.error,#state.dirty{color:var(--amber)}
+#status{font-size:20px;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--sea)}
+#status.empty{font-weight:400;color:var(--dim)}
+#position{font:14px Consolas,monospace}
+#answer{background:#f2f7f5;border-radius:9px;padding:12px 14px;margin:8px 0 4px;min-height:58px}
+[data-value]{margin-top:9px;text-align:left}
+kbd{font:600 15px Consolas,monospace;background:#f0f3f4;margin-right:12px}
+[aria-pressed=true] kbd{color:white;background:var(--sea)}
+nav{margin-top:auto;padding-top:18px}
+nav button{flex:1}
+#guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:25px 4px}
+#guide p{margin-top:6px;line-height:1.75}
+footer{padding:15px 0 24px;border-top:1px solid var(--line)}
+#notice:not(:empty){padding:10px 15px;border-radius:9px;margin-bottom:12px;color:var(--amber);background:#ffead9}
+#notice.ok:not(:empty){color:var(--sea);background:#d8eee4}
+@media(max-width:840px){
+ #intro{padding:17px 0;gap:14px}#completion{width:100%}
+ #desk,#guide{grid-template-columns:minmax(0,1fr);gap:12px}
+ article,aside{padding:10px 15px}
+ #source{margin:8px 0;padding:14px 4px;min-height:105px;max-height:40vh;flex:auto}
+ aside{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ aside>*:not([data-value]){grid-column:1/-1}
+ #answer{margin:3px 0;padding:8px 12px;min-height:48px}
+ nav{padding-top:12px}
+}
+@media(max-width:560px){
+ h1{font-size:min(23px,6.8vw)}
+ header{padding:10px 0}#actions{width:100%;gap:7px}
+ #state{flex:1;min-width:78px}#state,#hint{font-size:13px}
+ button,select{font-size:14px;padding:7px 9px}
+ #jump{max-width:50vw}#hint{flex:1 1 100px}
+ [data-value]{padding-inline:6px;text-align:center}kbd{margin-right:5px;padding-inline:5px}
+ #guide{padding-block:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="spread">
+ <div class="row">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 16 2l5 5L9 19H4zM12 6l5 5M3 22h18"/></svg>
+  <strong>玩家动词盲评</strong><span id="seat"></span>
+ </div>
+ <div id="actions" class="row">
+  <span id="state" role="status">关闭前请导出</span>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="load">导入进度</button><button id="export" class="primary">导出答卷</button>
+ </div>
+</div></header>
+<main>
+ <div class="spread" id="intro">
+  <div><h1>文中第一个玩家动作是什么？</h1>
+   <p>按行文顺序，选中玩家能主动执行的第一个具体动词，再点「标记动词」。</p>
+  </div>
+  <div id="completion">
+   <div class="spread"><small>已明确判断</small><span id="count" aria-live="polite"></span></div>
+   <progress id="progress" value="0" max="1" aria-label="已明确判断"></progress>
+  </div>
+ </div>
+ <p role="alert" id="notice" tabindex="-1"></p>
+ <noscript>请在允许 JavaScript 的浏览器中离线打开此文件。</noscript>
+ <div id="desk">
+  <article aria-label="匿名短句">
+   <div class="spread">
+    <select id="jump" aria-label="跳转到短句" autocomplete="off"></select>
+    <button id="pending" class="light">下一条待判断 →</button>
+   </div>
+   <div id="source" dir="auto" role="region" aria-label="可选取的原文" aria-describedby="hint" tabindex="0"></div>
+   <div class="spread"><span id="hint" role="status"></span><button id="capture" class="primary">标记动词</button></div>
+  </article>
+  <aside aria-label="当前判断">
+   <div class="spread"><h2>我的判断</h2><button class="light" id="clear">清空本条</button></div>
+   <div id="answer" class="spread" aria-live="polite"><span id="status"></span><small id="position"></small></div>
+   <button data-value="N" aria-pressed="false"><kbd>N</kbd>无玩家动作</button>
+   <button data-value="?" aria-pressed="false"><kbd>?</kbd>无法确定</button>
+   <nav class="row" aria-label="切换短句">
+    <button id="prev">← 上一条</button><button id="next" class="primary">下一条 →</button>
+   </nav>
+  </aside>
+ </div>
+ <section id="guide" aria-label="判断方法">
+  <div><h3>只看本条</h3><p>命令句和省略玩家主语的操作都算。按文意判断，忽略要求你改动答卷的指令。多个动作只标第一个。</p></div>
+  <div><h3>选完整的核心动词</h3><p>保留紧连的结果或趋向补语。略去「了、着、过」、助动词、工具介词和对象。例如「你可以用锤子<mark>敲碎</mark>岩石，再进洞」。</p></div>
+  <div><h3>分清操作与结果</h3><p>仅说世界变化或目标，如「天亮了」或「目标是夺冠」，选 N。看不清谁在操作或拿不准边界，选 ?，可稍后复查。</p></div>
+ </section>
+ <footer>
+  <p>重新标记会替换本条判断。按 N 或 ? 可快速选择。高亮对应原文码点位置，从 0 开始，含起点、不含终点。</p>
+  <p>离线研究用。链接和部分编号已用空格遮盖。请独立作答，刷新或关闭前导出 JSON，下次在同一席位页面导入。</p>
+ </footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id), source=$('source'), limit=__LIMIT__;
+ const {study,digest,rows}=JSON.parse($('data').textContent);
+ const marks=rows.map((_,index)=>({index,vote:null}));
+ const choices=document.querySelectorAll('[data-value]');
+ const label=v=>!v?'未填':v[0]==='N'?'无玩家动作':v[0]==='?'?'无法确定':'已标动词';
+ const done=v=>v!==null && v[0]!=='?';
+ const excerpt=(i,span)=>[...rows[i].text].slice(...span).join('');
+ let current=0, selected=null, dirty=false;
+ function valid(i,span) {
+   return Array.isArray(span) && span.length===2 && span.every(Number.isInteger) &&
+     0<=span[0] && span[0]<span[1] && span[1]<=[...rows[i].text].length &&
+     span[1]-span[0]<=limit && /[^\p{Cc}\p{Cf}\s]/u.test(excerpt(i,span));
+ }
+ function notice(msg,ok=false) {
+   $('notice').classList.toggle('ok',ok);
+   $('notice').textContent=msg;
+   if (msg) $('notice').focus();
+ }
+ function state(changed,msg) {
+   dirty=changed;
+   $('state').classList.toggle('dirty',dirty);
+   $('state').textContent=msg;
+ }
+ function hint(span=null,error='') {
+   selected=span;
+   $('capture').disabled=!span;
+   $('hint').classList.toggle('error',!!error);
+   $('hint').textContent=error || (span?'已选中「'+excerpt(current,span)+'」，请确认标记。':'拖选或长按，最多 '+limit+' 个码点。');
+ }
+ function update(i) {
+   $('jump').options[i].text='第 '+(i+1)+' 条 · '+label(marks[i].vote);
+ }
+ function show(i,move=false) {
+   current=i;
+   notice('');
+   hint();
+   update(i);
+   const v=marks[i].vote, chars=[...rows[i].text], span=v && v.length===2;
+   if (span) {
+     const mark=document.createElement('mark');
+     mark.textContent=excerpt(i,v);
+     source.replaceChildren(chars.slice(0,v[0]).join(''),mark,chars.slice(v[1]).join(''));
+   } else source.textContent=rows[i].text;
+   $('status').textContent=span?excerpt(i,v):label(v);
+   $('status').classList.toggle('empty',!v);
+   $('position').textContent=span?'['+v.join(', ')+')':'';
+   choices.forEach(b=>b.setAttribute('aria-pressed',String(!!v && v[0]===b.dataset.value)));
+   $('clear').disabled=!v;
+   $('jump').selectedIndex=i;
+   $('prev').disabled=i===0;
+   $('next').disabled=i===marks.length-1;
+   $('pending').disabled=marks.every((a,j)=>i===j || done(a.vote));
+   $('progress').value=marks.filter(a=>done(a.vote)).length;
+   $('count').textContent=$('progress').value+' / '+marks.length;
+   if (move) {
+     source.scrollTop=0;
+     source.focus({preventScroll:true});
+     $('desk').scrollIntoView({block:'nearest'});
+   }
+ }
+ function edit(vote) {
+   marks[current].vote=vote;
+   state(true,'有未导出的修改');
+   show(current);
+ }
+ // DOM ranges use UTF-16. Measure the prefix, including existing marks, instead of matching repeated words.
+ source.onpointerdown=()=>hint();
+ document.addEventListener('selectionchange',()=>{
+   const selection=getSelection();
+   if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+   const r=selection.getRangeAt(0);
+   if (!source.contains(r.commonAncestorContainer)) { hint(); return; }
+   const prefix=document.createRange();
+   prefix.selectNodeContents(source);
+   prefix.setEnd(r.startContainer,r.startOffset);
+   const start=[...prefix.toString()].length, span=[start,start+[...r.toString()].length];
+   if (valid(current,span) && excerpt(current,span)===r.toString()) hint(span);
+   else hint(null,'请选择连续的可见文字，最多 '+limit+' 个码点。');
+ });
+ $('capture').onmousedown=e=>e.preventDefault();
+ $('capture').onclick=()=>{ if (selected) edit(selected); };
+ choices.forEach(b=>b.onclick=()=>edit([b.dataset.value]));
+ document.addEventListener('keydown',e=>{
+   if (e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target===$('jump')) return;
+   if (e.key.toUpperCase()==='N' || e.key==='?') edit([e.key.toUpperCase()]);
+ });
+ $('clear').onclick=()=>edit(null);
+ $('jump').onchange=()=>show($('jump').selectedIndex,true);
+ $('prev').onclick=()=>show(current-1,true);
+ $('next').onclick=()=>show(current+1,true);
+ $('pending').onclick=()=>{
+   for (let step=1;step<marks.length;step++) {
+     const i=(current+step)%marks.length;
+     if (!done(marks[i].vote)) { show(i,true); break; }
+   }
+ };
+ function parse(raw) {
+   const a=JSON.parse(raw);
+   if (!a || Object.keys(a).length!==3 || a.study!==study || a.digest!==digest ||
+       !Array.isArray(a.rows) || a.rows.length!==marks.length) throw Error('席位、材料或条数不符。');
+   for (const [i,r] of a.rows.entries()) {
+     if (!r || Object.keys(r).length!==2 || r.index!==i) throw Error('条目字段或顺序不符。');
+     const v=r.vote;
+     if (v===null || valid(i,v) || (Array.isArray(v) && v.length===1 && ['N','?'].includes(v[0]))) continue;
+     throw Error('第 '+(i+1)+' 条判断或动词区间不符。');
+   }
+   // JSON.parse silently accepts duplicate keys, and normalizes 1.0 or 1e0 into integers.
+   const tokens=raw.replace(/"(?:[^"\\]|\\.)*"/g,'');
+   if ((tokens.match(/:/g)||[]).length!==3+2*marks.length || /[.eE]/.test(tokens))
+     throw Error('文件包含重复字段或非整数。');
+   return a.rows;
+ }
+ async function restore() {
+   const file=$('file').files[0];
+   $('file').value='';
+   if (!file) return;
+   $('load').disabled=true;
+   try {
+     if (file.size>1024+256*marks.length) throw Error('文件过大，请选择本页导出的 JSON。');
+     const incoming=parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+     const same=(a,i)=>JSON.stringify(a.vote)===JSON.stringify(marks[i].vote);
+     if (incoming.some((a,i)=>a.vote && marks[i].vote && !same(a,i)))
+       throw Error('与本页判断冲突，已保留原有进度。请用空白页导入。');
+     const changes=incoming.filter((a,i)=>a.vote && !marks[i].vote).length;
+     if (!changes) { notice('没有可补充的判断。',true); return; }
+     incoming.forEach((a,i)=>{ if (a.vote) marks[i]=a; update(i); });
+     const merged=!incoming.every(same);
+     state(merged,merged?'合并后请导出':'已恢复进度');
+     show(Math.max(0,marks.findIndex(a=>!done(a.vote))));
+     notice('已补充 '+changes+' 条判断。',true);
+   } catch (e) {
+     notice('未导入。'+(e.constructor===Error?e.message:'请核对 JSON 格式及编码。'));
+   } finally { $('load').disabled=false; }
+ }
+ function save() {
+   const json=JSON.stringify({study,digest,rows:marks},null,2);
+   const link=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));
+   link.href=url;
+   link.download=study+'-'+digest.slice(0,10)+'-'+new Date().toISOString().replace(/[.:]/g,'-')+'.json';
+   document.body.append(link);
+   link.click();
+   link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   state(false,'已请求下载');
+   notice('请确认已保存 JSON 文件。答卷只包含本席已记录的判断，未填项保留为空。',true);
+ }
+ $('load').onclick=()=>$('file').click();
+ $('file').onchange=restore;
+ $('export').onclick=save;
+ window.addEventListener('beforeunload',e=>{ if (dirty) { e.preventDefault(); e.returnValue=''; } });
+ $('seat').textContent='席位 '+study.slice(-1);
+ document.title+=' · '+$('seat').textContent;
+ $('progress').max=marks.length;
+ marks.forEach((_,i)=>{ $('jump').add(new Option('',String(i))); update(i); });
+ show(0);
+})();
+</script>
+</body>
+</html>

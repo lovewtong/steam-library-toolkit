@@ -14,7 +14,7 @@ else:
 
 
 _PLAYER = re.compile(r'你们?|您|玩家们?')
-_OTHER = re.compile(r'敌人|敌军|敌方|对手|怪物|他们|她们|系统|队友|村民|商人|守卫|主角|他|她|NPC|电脑|游戏')
+_OTHER = re.compile(r'(?:敌人|敌军|敌方|对手|怪物|系统|队友|村民|商人|守卫|主角|他|她|NPC|电脑|游戏)们?', re.I)
 _PREFIX = re.compile(
     r'还可以|可以|能够|才能|就会|便会|就能|便能|即可|便可|将会|将能|就可以|就能够|'
     r'需要|必须|决定|记得|试着|尝试|亲手|亲自|成功|小心|选择性地|重新|不断|逐渐|'
@@ -107,10 +107,10 @@ def _event(text, a, b, *, result=False, affected=False):
                 node['actor'] = [a, a+pos]
                 a += pos
     while a < b:
-        player = _PLAYER.match(text, a, b)
-        if player and text[player.end():player.end()+1] != '的':
-            node['actor'] = list(player.span())
-            a = player.end()
+        actor = _PLAYER.match(text, a, b) or _OTHER.match(text, a, b)
+        if actor and text[actor.end():actor.end()+1] != '的':
+            node['actor'] = list(actor.span())
+            a = actor.end()
             continue
         prefix = _PREFIX.match(text, a, b)
         if prefix:
@@ -146,6 +146,20 @@ def _event(text, a, b, *, result=False, affected=False):
     return node
 
 
+def _leading_actor(s, a, b):
+    """Only skip leading modifiers. An opponent after an action may be its object."""
+    a, b = _trim(s, a, b)
+    while a < b:
+        actor = _PLAYER.match(s, a, b) or _OTHER.match(s, a, b)
+        if actor:
+            return actor
+        prefix = _PREFIX.match(s, a, b) or _FRONT.match(s, a, b)
+        if not prefix:
+            break
+        a = prefix.end()
+    return None
+
+
 def _pairs(s, lo, hi):
     """Emit typed pairs of local phrase intervals and the exact connective."""
     cuts = list(_SPLIT.finditer(s, lo, hi))
@@ -169,13 +183,21 @@ def _pairs(s, lo, hi):
         if _LINK.search(s, m.end(), end):
             continue
         start = max(lo, s.rfind('，', lo, m.start())+1, s.rfind(',', lo, m.start())+1)
-        if m.start() > start and not _PLAYER.match(s, start, m.start()):
+        actor = _leading_actor(s, start, m.start())
+        if actor:
+            start = actor.start()
+        else:
+            if '被' in s[start:m.start()]:
+                continue
+            if start > lo and not _LINK.search(s, start, m.start()):
+                prior = _leading_actor(s, lo, start)
+                if prior and prior.re is _OTHER:
+                    continue
             start = m.start()
         for target in _VERB.finditer(s, m.end()+2, end):
             if (re.search(r'会|导致|才能|就能|与|以及|和', s[m.end():target.start()]) or
                     target.end() < end and s[target.end()] in '的和或与' or
-                    s[target.start()-1] in '和或与的、及' or
-                    re.search(r'敌人|敌军|对手|怪物|系统|敌方|他们|被|NPC', s[lo:start])):
+                    s[target.start()-1] in '和或与的、及'):
                 continue
             yield 'G', (start, target.start()), (target.start(), end), m, False
             break
@@ -200,7 +222,14 @@ def _pairs(s, lo, hi):
         if following:
             b = following.start()
         if j and a < links[j-1].end() < end:
-            a = links[j-1].end()
+            # Keep a subject before the modal, but not an object of a prior
+            # action ("敌人就会…" vs "你击败敌人就会…").
+            previous = links[j-1]
+            actor = _leading_actor(s, a, previous.start())
+            if previous.lastgroup == 'effect' and actor and not s[actor.end():previous.start()].strip():
+                a = actor.start()
+            else:
+                a = previous.end()
         if (j+1 < len(links) and start < links[j+1].start() < b
                 and not (m.lastgroup == 'after' and links[j+1].lastgroup == 'effect')):
             b = links[j+1].start()
@@ -271,6 +300,8 @@ def graph(text):
         if key not in index:
             index[key] = len(nodes)
             nodes.append(node)
+        elif not nodes[index[key]]['actor']:
+            nodes[index[key]]['actor'] = node['actor']
         return index[key]
 
     for start, part in frames.lex._clause(text):
@@ -298,6 +329,11 @@ def graph(text):
     incoming = {}
     for edge in edges:
         incoming.setdefault(edge['target'], []).append(edge)
+        # A result can be caused by the player but performed by someone else.
+        # Resolve after interning, since a means edge can precede its parent.
+        actor = nodes[edge['source']]['actor']
+        if edge['status'] == 'allow' and actor and _OTHER.fullmatch(text[slice(*actor)]):
+            edge.update(status='block', reasons=['other_actor'])
     changed = True
     while changed:
         changed = False
