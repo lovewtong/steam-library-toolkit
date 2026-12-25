@@ -23,6 +23,12 @@ def reviewable(audit):
             and trusted_current_membership(audit))
 
 
+def _matches_signature(expected, supplied):
+    # JSON may supply any type or non-ASCII text, both rejected by compare_digest.
+    return (isinstance(supplied, str) and supplied.isascii()
+            and hmac.compare_digest(expected, supplied))
+
+
 class ClassificationEditor:
     def __init__(self, source, *, appinfo=None):
         self.target = library_target(source)
@@ -51,14 +57,14 @@ class ClassificationEditor:
         # Use the same OS locks as collect/enrich. A second browser tab or a
         # new collection can invalidate a preview but cannot overwrite its run.
         with collection_lock(self.target):
-            pointer = json.loads(manifest_path(self.target).read_bytes())
-            names = ["classified.json", "steam_library_classified.json", "classification_overrides.json"]
-            if "client.snapshot.json" in pointer["files"]:
-                names.append("client.snapshot.json")
-            _, data = read_generation(self.target, *names)
+            before = manifest_path(self.target).read_bytes()
+            _, data = read_generation(self.target, "classified.json", "steam_library_classified.json",
+                                      "classification_overrides.json", optional=("client.snapshot.json",),
+                                      expected_pointer=before)
             rows, audit = data["steam_library.json"], data["steam_library.audit.json"]
+            revision = self.revision(audit)
             if (not reviewable(audit) or not all(verified_membership_row(row, audit) for row in rows)
-                    or self.revision(audit) != request.get("revision")):
+                    or not _matches_signature(revision, request.get("revision"))):
                 raise ReviewConflict("运行已更换或成员未核验，请刷新后重试。")
             appid = request.get("appid")
             selected = select_for_classification(rows)
@@ -94,7 +100,7 @@ class ClassificationEditor:
                 rules.pop(appid)
             else:
                 rules[appid] = proposed
-            token = self.signature("preview", self.revision(audit), pointer, action, appid, previous, proposed)
+            token = self.signature("preview", revision, json.loads(before), action, appid, previous, proposed)
             scoped = dict((audit.get("browser_rules") or {}).get("apps", {}))
             prior_scoped = scoped.get(appid)
             next_scoped = proposed if action == "edit" else change.get("before_scoped")
@@ -109,7 +115,7 @@ class ClassificationEditor:
                 (new_table,), (new_five,) = classify_run([row], rules, audit)
                 return {"preview": token, "before": self.display(old_table, old_five),
                         "after": self.display(new_table, new_five), "rule": proposed}
-            if token != request.get("preview"):
+            if not _matches_signature(token, request.get("preview")):
                 raise ReviewConflict("请先预览当前校正。")
 
             parent = {"run_id": run_id, "producer": audit.get("producer"), "generated_at": audit.get("generated_at")}

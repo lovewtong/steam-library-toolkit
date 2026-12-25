@@ -3,7 +3,7 @@
  * 读取 steam_collections_result.json，合并进 LevelDB 中 Steam 使用的 key，
  * 启动 Steam 后应能看到新收藏。
  *
- * 依赖: npm install classic-level
+ * 依赖: npm ci --prefix legacy
  * 使用: node legacy/steam_sync_leveldb.js [--dry-run]
  */
 
@@ -146,7 +146,7 @@ async function main() {
     const pkg = require('classic-level');
     ClassicLevel = pkg.ClassicLevel || pkg;
   } catch (e) {
-    console.error('请先安装依赖: npm install classic-level');
+    console.error('请先安装依赖: npm ci --prefix legacy');
     process.exit(1);
   }
 

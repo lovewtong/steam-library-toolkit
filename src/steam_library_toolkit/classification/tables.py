@@ -1,9 +1,11 @@
 """Table classification and rendering, independent of command argument parsing."""
 import json
 import csv
-from pathlib import Path
 from collections import defaultdict
 from datetime import datetime, timezone
+from pathlib import Path
+
+from steam_library_toolkit.sources.reconcile import atomic_text
 from steam_library_toolkit.classification.rules import (
     GameplayText, ROGUE_TERMS, TURN_TERMS, gameplay_evidence, genre_category,
 )
@@ -175,7 +177,7 @@ def write_csv(classified: list[dict], path: Path) -> None:
                      json.dumps(r.get('developers'), ensure_ascii=False), json.dumps(r.get('publishers'), ensure_ascii=False),
                      r.get('first_seen_at'), r.get('first_seen_status', 'unknown'), r.get('first_seen_source'),
                      r.get('ownership', 'unknown'), r.get('membership_source')])
-    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+    with atomic_text(path, encoding="utf-8-sig", newline="") as stream:
         csv.writer(stream).writerows([spreadsheet_text(value) for value in row] for row in rows)
 
 
@@ -211,7 +213,8 @@ def write_md_table(classified: list[dict], path: Path, run_id=None) -> None:
                  *manufacturer_text, *observation, *membership]
         lines.append('| ' + ' | '.join(markdown_text(value) for value in cells) + ' |')
     lines.extend(["", f"共 {len(classified)} 条分类记录。", ""])
-    path.write_text("\n".join(lines), encoding="utf-8")
+    with atomic_text(path) as stream:
+        stream.write("\n".join(lines))
 
 
 def print_summary(classified: list[dict]) -> None:

@@ -34,8 +34,11 @@ def main():
     except (OSError, ValueError):
         parser.exit(1, '分类失败：请检查 AppID 校正规则文件\n')
 
-    write_csv(classified, Path(args.csv))
-    write_md_table(classified, Path(args.md))
+    try:
+        write_csv(classified, Path(args.csv))
+        write_md_table(classified, Path(args.md))
+    except (OSError, ValueError):
+        parser.exit(1, "表格导出失败：请检查输出目录和权限，CSV 和 Markdown 各自独立保存。\n")
 
     print(f"采集记录 {len(library)} 条，已分类 {len(classified)} 条；未选条目仍保留在原始 JSON 中")
     print(f"  CSV: {args.csv}")

@@ -9,6 +9,7 @@ import webbrowser
 import subprocess
 import sys
 import os
+from pathlib import Path
 from steam_library_toolkit.paths import ROOT, OUTPUT_FILE
 
 CLASSIFIED_FILE = "steam_library_classified.json"
@@ -64,8 +65,12 @@ def main():
     parser.add_argument("--no-browser", action="store_true", help="启动服务时不自动打开浏览器")
     parser.add_argument("--list", "-l", action="store_true", help="只列出筛选结果，不交互")
     parser.add_argument("--export-collections", action="store_true", help="导出「收藏清单」MD，便于在 Steam 里建同名收藏并对照添加")
+    parser.add_argument("--guide-output", type=Path, metavar="FILE",
+                        help="指定 --export-collections 的 Markdown 输出文件，默认 steam_collections_guide.md")
     args = parser.parse_args()
 
+    if args.guide_output is not None and not args.export_collections:
+        parser.error("--guide-output 需要 --export-collections")
     if args.appinfo is not None and args.export_collections:
         parser.error("--appinfo 仅用于网页复核，不能与 --export-collections 合用")
     if args.appinfo is not None and (not args.serve or not args.input or args.allow_candidates):
@@ -76,16 +81,46 @@ def main():
         parser.error("--also-input 需要 --serve")
     if not 0 <= args.port <= 65535:
         parser.error("--port 必须在 0..65535 范围内")
+    serve = args.serve and not args.export_collections
     try:
         from steam_library_toolkit.web.server import PickerLibrary
-        data = PickerLibrary(args.input, args.allow_candidates, appinfo=args.appinfo).read()
-        games = data["games"]
+        library = PickerLibrary(args.input, args.allow_candidates, edit=serve and args.edit_classification,
+                                appinfo=args.appinfo)
+        if serve:
+            library.read(summary_only=True)
+            extras = [PickerLibrary(path, args.allow_candidates, edit=args.edit_classification, appinfo=args.appinfo)
+                      for path in args.also_input]
+        else:
+            data = library.read()
     except (OSError, ValueError, KeyError, TypeError) as exc:
+        if str(exc) == 'INPUT_OUTPUT_CONFLICT':
+            parser.error("--appinfo 不能与可编辑库、运行指针、审计副本或锁文件重合")
+        if str(exc) == 'TAG_PREVIEW_REQUIRES_VERIFIED_RUN':
+            parser.error("--appinfo 需要用 --input 指定已核验且有完整分类的运行")
         if isinstance(exc, ValueError) and str(exc).startswith('CLASSIFICATION_INPUT_INVALID：'):
             parser.exit(1, f'无法读取游戏库：{exc}\n')
         parser.exit(1, "无法读取游戏库：请检查采集结果、运行校验和 --input；候选库需 --allow-candidates。\n")
+
+    if serve:
+        from steam_library_toolkit.web.server import create_server
+        if args.appinfo is not None and not Path(args.appinfo).is_file():
+            print("找不到 --appinfo 缓存文件，网页将显示标签不可用。请检查路径。", file=sys.stderr)
+        try:
+            with create_server(library, args.port, extra_libraries=extras) as server:
+                url = f"http://127.0.0.1:{server.server_port}/"
+                if not args.no_browser:
+                    webbrowser.open(url)
+                print("选游戏页面地址:", url, flush=True)
+                print("刷新页面会读取所选采集目标的最新运行；Ctrl+C 可停止服务。", flush=True)
+                server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        except OSError:
+            parser.exit(1, "网页服务启动失败：端口可能被占用，请使用 --port 指定其他端口。\n")
+        return
+
     filtered = filter_games(
-        games,
+        data["games"],
         primary=args.primary,
         sub=args.sub,
         vibe=args.vibe,
@@ -98,7 +133,7 @@ def main():
     if args.export_collections:
         from steam_library_toolkit.classification.text import markdown_text
         # 按 强度 / 核心玩法 / 细分 / 氛围 分组，生成 MD 清单
-        out_path = ROOT / "steam_collections_guide.md"
+        out_path = args.guide_output or ROOT / "steam_collections_guide.md"
         filters = {key: value for key, value in {
             'primary': args.primary, 'sub': args.sub, 'vibe': args.vibe,
             'intensity': args.intensity, 'name': args.name,
@@ -154,37 +189,16 @@ def main():
             lines.append("没有匹配的游戏；本清单没有待添加条目。")
         try:
             from steam_library_toolkit.storage.output_paths import validate_output_paths
-            sources = [args.input or OUTPUT_FILE]
+            sources = [args.input or OUTPUT_FILE, *args.also_input]
             if args.input is None:
                 sources.append(ROOT / CLASSIFIED_FILE)  # The legacy fallback is also an input.
             validate_output_paths([out_path], sources=sources)
-            out_path.write_text("\n".join(lines) + '\n', encoding="utf-8")
+            from steam_library_toolkit.sources.reconcile import atomic_text
+            with atomic_text(out_path) as stream:
+                stream.write("\n".join(lines) + '\n')
         except (OSError, ValueError):
             parser.exit(1, "收藏清单导出失败：请检查输出路径和写入权限，勿覆盖源运行。\n")
         print(f"已导出收藏清单：{out_path}")
-        return
-
-    if args.serve:
-        # 启动内置 HTTP 服务 + 打开浏览器
-        try:
-            from steam_library_toolkit.web.server import PickerLibrary, create_server
-            sources = [PickerLibrary(path, args.allow_candidates, edit=args.edit_classification, appinfo=args.appinfo)
-                       for path in [args.input, *args.also_input]]
-            with create_server(sources[0], args.port, extra_libraries=sources[1:]) as server:
-                url = f"http://127.0.0.1:{server.server_port}/"
-                if not args.no_browser:
-                    webbrowser.open(url)
-                print("选游戏页面地址:", url, flush=True)
-                print("刷新页面会读取所选采集目标的最新运行；Ctrl+C 可停止服务。", flush=True)
-                server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        except ValueError as exc:
-            if str(exc) == 'INPUT_OUTPUT_CONFLICT':
-                parser.error("--appinfo 不能与可编辑库、运行指针、审计副本或锁文件重合")
-            raise
-        except OSError:
-            parser.exit(1, "网页服务启动失败：端口可能被占用，请使用 --port 指定其他端口。\n")
         return
 
     if args.open is not None:

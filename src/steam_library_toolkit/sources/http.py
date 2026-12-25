@@ -1,5 +1,6 @@
 """Parent-enforced total HTTP deadline, cancellation and bounded response bodies."""
 import base64
+from contextlib import suppress
 import json
 import math
 import os
@@ -33,6 +34,23 @@ def wait_delay(delay, deadline, cancel_event=None):
     check_cancel(cancel_event)
 
 
+def _stop_worker(process):
+    # An inherited pipe may outlive the worker. Reap it without losing the
+    # original deadline, cancellation or interrupt if the drain also times out.
+    with suppress(OSError):
+        if process.poll() is None:
+            process.kill()
+    try:
+        process.communicate(timeout=2)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        with suppress(OSError, subprocess.TimeoutExpired):
+            process.wait(timeout=.2)
+        if os.name != 'nt':  # On Windows communicate's threads own the pipes.
+            for stream in (process.stdin, process.stdout):
+                with suppress(OSError, ValueError):
+                    stream.close()
+
+
 def request_once(url, *, params, timeout, deadline, cancel_event=None, max_bytes=8 * 1024 * 1024):
     check_cancel(cancel_event)
     if time.monotonic() >= deadline:
@@ -40,11 +58,12 @@ def request_once(url, *, params, timeout, deadline, cancel_event=None, max_bytes
     # Killable isolation also bounds DNS, TLS and slow-drip bodies, not just socket inactivity.
     environment = dict(os.environ)
     environment['PYTHONPATH'] = os.pathsep.join(filter(None, (str(PACKAGE_ROOT.parent), environment.get('PYTHONPATH'))))
+    payload = json.dumps({'url': url, 'params': params, 'timeout': timeout, 'max_bytes': max_bytes}).encode('utf-8')
+    completed = False
     process = subprocess.Popen([sys.executable, '-m', 'steam_library_toolkit.sources.http_worker'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         env=environment,
         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    payload = json.dumps({'url': url, 'params': params, 'timeout': timeout, 'max_bytes': max_bytes}).encode('utf-8')
     try:
         while True:
             check_cancel(cancel_event)
@@ -53,6 +72,7 @@ def request_once(url, *, params, timeout, deadline, cancel_event=None, max_bytes
                 raise requests.Timeout('HTTP_DEADLINE_EXCEEDED')
             try:
                 output, _ = process.communicate(input=payload, timeout=min(.1, remaining))
+                completed = True
                 break
             except subprocess.TimeoutExpired:
                 payload = None
@@ -76,9 +96,8 @@ def request_once(url, *, params, timeout, deadline, cancel_event=None, max_bytes
     except (ValueError, KeyError, TypeError):
         raise requests.ConnectionError('HTTP_WORKER_INVALID') from None
     finally:
-        if process.poll() is None:
-            process.kill()
-        process.communicate(timeout=2)
+        if not completed:
+            _stop_worker(process)
 
 
 def get_response(url, *, params, timeout, stats=None, gate=None, cancel_event=None,

@@ -1,0 +1,9 @@
+{
+  "name": "steam-library-legacy",
+  "private": true,
+  "description": "Retired import scripts only. Not part of the Steam client bridge.",
+  "dependencies": {
+    "classic-level": "^1.2.0",
+    "steam-categories": "^1.1.4"
+  }
+}
