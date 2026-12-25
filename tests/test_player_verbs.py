@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools import player_verbs as pv, benchmark_player_verbs as b, verb_review
 
@@ -23,6 +24,13 @@ def answer(panel, votes):
 
 
 class ChineseActions(unittest.TestCase):
+    def test_negation_characters_in_objects_and_locations(self):
+        for text, word in [('你与别人交换道具', '交换'), ('你与别的玩家交换道具', '交换'),
+                           ('你把不锈钢板放入背包', '放入'), ('你在不远处收集木材', '收集'),
+                           ('你向别处投掷石头', '投掷'), ('你在级别较高时打开大门', '打开')]:
+            with self.subTest(text=text):
+                self.assertEqual(text[slice(*pv.rules(text)[0]['span'])], word)
+
     def test_without_relations(self):
         for text, verb in [('你将陷阱拆下来。', '拆下来'), ('你从门口冲出去。', '冲出去'),
                            ('你可以搭一座桥。', '搭'), ('玩家把兽皮缝在斗篷里。', '缝'),
@@ -59,6 +67,30 @@ class ChineseActions(unittest.TestCase):
         self.assertEqual(result['picks']['pos'], [1, 2])
         self.assertEqual(result['picks']['with_pos'], [1, 4])
         self.assertNotIn('pos', pv.inspect(snippets('你捡起来。'))['rows'][0]['picks'])
+
+    def test_pos_fallback_respects_single_character_negation(self):
+        for text, spans in (('你不收集木材。', [[2, 4]]), ('你别打开门。', [[2, 4]]),
+                            ('你用钥匙别打开宝箱。', [[5, 7]]),
+                            ('你请别使用钥匙打开宝箱。', [[3, 5], [7, 9]])):
+            with self.subTest(text=text):
+                r = pv.inspect(snippets(text), {'pos': lambda t: spans})['rows'][0]
+                self.assertEqual(r['proposals'], [])
+                self.assertEqual(r['comparisons']['pos'], [])
+                self.assertEqual(r['picks']['with_pos'], ['N'])
+        for text in ('你分别收集木材和石料。', '你不断收集木材。'):
+            self.assertEqual(pv._segmented(text, [[3, 5]])[0]['span'], [3, 5])
+
+    def test_stop_characters_do_not_hide_lexical_verbs(self):
+        for text, span in (('你使用钥匙打开宝箱。', [1, 3]), ('你对抗敌人。', [1, 3]),
+                           ('你对付怪物。', [1, 3]), ('你不得不使用钥匙。', [4, 6])):
+            with self.subTest(text=text):
+                r = pv.inspect(snippets(text), {'pos': lambda t: [span]})['rows'][0]
+                self.assertEqual(r['proposals'][0]['origin'], 'lexicon')
+                for method in ('rules', 'pos', 'with_pos'):
+                    self.assertEqual(r['picks'][method], span)
+        for text in ('你使敌人眩晕。', '你对敌人微笑。'):
+            self.assertEqual(pv.rules(text), [])
+            self.assertEqual(pv._segmented(text, [[1, 2]]), [])
 
     def test_mask_before_optional_tagger_and_never_send_source(self):
         seen = []
@@ -140,6 +172,20 @@ class ChineseActionScores(unittest.TestCase):
         changed[5].append(changed[5][0])
         with self.assertRaises(ValueError):
             b._audit(changed)
+
+    def test_contrast_replay_checks_origin_and_later_candidates(self):
+        rows = b._load('contrast')['rows']
+        data = snippets(*(r[k] for r in rows for k in ('base', 'variant', 'negative')))
+        for change in ('origin', 'extra'):
+            report = pv.inspect(data)
+            candidates = report['rows'][0]['proposals']
+            if change == 'origin':
+                candidates[0]['origin'] = 'slot'
+            else:
+                candidates.append(dict(span=[6, 7], origin='single'))
+            with self.subTest(change=change), patch.object(pv, 'inspect', return_value=report):
+                with self.assertRaisesRegex(ValueError, 'Contrast replay changed'):
+                    b.contrast()
 
     def test_no_partial_credit_for_missing_answers(self):
         data = snippets('你收集木材。', '你收集石料。')

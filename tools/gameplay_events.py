@@ -16,7 +16,7 @@ else:
 _PLAYER = re.compile(r'你们?|您|玩家们?')
 _OTHER = re.compile(r'(?:敌人|敌军|敌方|对手|怪物|系统|队友|村民|商人|守卫|主角|他|她|NPC|电脑|游戏)们?', re.I)
 _PREFIX = re.compile(
-    r'还可以|可以|能够|才能|就会|便会|就能|便能|即可|便可|将会|将能|就可以|就能够|'
+    r'还可以|可以|能够|才能|就会|便会|都会|就能|便能|即可|便可|将会|将能|就可以|就能够|'
     r'需要|必须|决定|记得|试着|尝试|亲手|亲自|成功|小心|选择性地|重新|不断|逐渐|'
     r'碰巧|仔细|尽快|迅速|全力|透过|同时|立即|立刻|原地|自动|突然|开始|现在|每次|通过|只需|请|先|再|能|可|'
     r'得|要|也|还|就|便|又|才|刚|会|将(?![^，,]{1,12}[入至到])|一(?![个座只名支种条件枚次])|(?:猛|悄悄|自由|仔细|小心|快速|缓慢|明智|轻轻|用力)地')
@@ -150,7 +150,13 @@ def _leading_actor(s, a, b):
     """Only skip leading modifiers. An opponent after an action may be its object."""
     a, b = _trim(s, a, b)
     while a < b:
-        actor = _PLAYER.match(s, a, b) or _OTHER.match(s, a, b)
+        # In “你的敌人” the player is the possessor. Match only a noun
+        # immediately following the determiner, never a later verb's object.
+        player = _PLAYER.match(s, a, b)
+        noun = player.end()+1 if player and s.startswith('的', player.end(), b) else a
+        if s.startswith('所有', noun, b):
+            noun += 2
+        actor = _OTHER.match(s, noun, b) or player
         if actor:
             return actor
         prefix = _PREFIX.match(s, a, b) or _FRONT.match(s, a, b)
