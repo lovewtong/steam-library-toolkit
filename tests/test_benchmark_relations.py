@@ -2,7 +2,7 @@
 import json
 from unittest import TestCase, mock
 
-from tools import benchmark_relations as bench, relation_metrics as metrics
+from research.scripts import benchmark_relations as bench, relation_metrics as metrics
 
 
 class TestRelationBenchmark(TestCase):

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import reliability_inference as local
+from research.scripts import reliability_inference as local
 
 
 def example(**changes):

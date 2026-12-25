@@ -2,8 +2,8 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_multi as bench
-from tools import multi_model as multi
+from research.scripts import benchmark_multi as bench
+from research.scripts import multi_model as multi
 
 
 RANKS = {'lex': 'PASRTMND', 'fp': 'PASRTMND'}

@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import evidence_review, verb_review as vr
+from research.scripts import evidence_review, verb_review as vr
 
 
 def samples(n=8):

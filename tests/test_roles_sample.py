@@ -4,7 +4,7 @@ import json
 from unittest.mock import patch
 import unittest
 
-from tools import benchmark_roles as bench
+from research.scripts import benchmark_roles as bench
 
 
 class RolesSampleTests(unittest.TestCase):

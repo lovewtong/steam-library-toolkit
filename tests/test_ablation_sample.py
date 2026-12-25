@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import ablation_sample as sample
+from research.scripts import ablation_sample as sample
 
 
 def windows():

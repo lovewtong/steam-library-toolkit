@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_core_gameplay as study, fit_core_gameplay as fit, role_feedback
+from research.scripts import benchmark_core_gameplay as study, fit_core_gameplay as fit, role_feedback
 
 
 class CoreReplicationTests(unittest.TestCase):

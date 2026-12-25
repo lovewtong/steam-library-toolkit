@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools import agency_report, evidence_review
+from research.scripts import agency_report, evidence_review
 
 
 class AgencyReportTests(unittest.TestCase):

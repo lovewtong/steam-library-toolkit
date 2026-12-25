@@ -3,7 +3,7 @@ from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_review as bench
+from research.scripts import benchmark_review as bench
 
 
 review = bench.review

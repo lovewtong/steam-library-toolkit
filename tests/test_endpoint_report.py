@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools import endpoint_report, evidence_review
+from research.scripts import endpoint_report, evidence_review
 
 
 class EndpointReportTests(unittest.TestCase):

@@ -7,10 +7,10 @@
 ## 如何重跑
 
 ```powershell
-.\.venv\Scripts\python.exe -B tools/benchmark_tag_holdout.py --summary
+.\.venv\Scripts\python.exe -B research/scripts/benchmark_tag_holdout.py --summary
 ```
 
-[评估脚本](../../tools/benchmark_tag_holdout.py)从[冻结的公开样本](../../tests/fixtures/classification-tag-holdout.json)重算抽样顺序和预测，不读取个人库、Steam 缓存或网络。省略 `--summary` 可查看逐类精确率、召回率、混淆矩阵、建议等级与弃权情况。原始参考标注和说明正文没有打包。两个 `labels` 槽位保存各自首选，低信心统一记为 `null`。
+[评估脚本](../../research/scripts/benchmark_tag_holdout.py)从[冻结的公开样本](../../research/tests/fixtures/classification-tag-holdout.json)重算抽样顺序和预测，不读取个人库、Steam 缓存或网络。省略 `--summary` 可查看逐类精确率、召回率、混淆矩阵、建议等级与弃权情况。原始参考标注和说明正文没有打包。两个 `labels` 槽位保存各自首选，低信心统一记为 `null`。
 
 样本按 LF 换行的 SHA-256 为 `860af85f9f235d7754cc0edc7898b29dbcaa6811a15251b0427305cad16d351c`。回归测试还固定了[上一轮 32 款样本](CLASSIFICATION_P3_8_2_20261212.md)的摘要。更换样本应另存一组，保留原有结果供比较。
 

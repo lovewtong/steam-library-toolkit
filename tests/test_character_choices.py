@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import character_choices as choices
+from research.scripts import character_choices as choices
 
 
 def parse(s, lang='en', n=900):

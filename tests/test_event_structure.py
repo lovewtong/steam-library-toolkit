@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools import action_agency, event_structure as structure, player_verbs
+from research.scripts import action_agency, event_structure as structure, player_verbs
 
 
 def span(text, word):

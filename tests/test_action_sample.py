@@ -4,7 +4,7 @@ import json
 from unittest.mock import patch
 import unittest
 
-from tools import benchmark_actions as bench, compare_action_locales as locales
+from research.scripts import benchmark_actions as bench, compare_action_locales as locales
 
 
 class ActionSampleTests(unittest.TestCase):

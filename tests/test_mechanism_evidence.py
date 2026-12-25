@@ -1,7 +1,7 @@
 import unittest
 
-from tools import action_outcomes, mechanism_evidence as lexical
-from tools import mechanism_patterns, play_relations, relation_policy, relation_review
+from research.scripts import action_outcomes, mechanism_evidence as lexical
+from research.scripts import mechanism_patterns, play_relations, relation_policy, relation_review
 
 
 class DirectedEvidenceTests(unittest.TestCase):

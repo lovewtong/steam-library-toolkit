@@ -1,7 +1,7 @@
 """Synthetic masked prose. No model, game data or network required."""
 import unittest
 
-from tools.role_mechanics import CODES, extract
+from research.scripts.role_mechanics import CODES, extract
 
 
 PAIRS = (

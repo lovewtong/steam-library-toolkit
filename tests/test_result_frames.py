@@ -1,7 +1,7 @@
 """Synthetic regression examples for the offline result-only experiment."""
 import unittest
 
-from tools.result_frames import frames
+from research.scripts.result_frames import frames
 
 
 class ResultFramesTests(unittest.TestCase):

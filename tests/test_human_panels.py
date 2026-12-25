@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import evidence_review, human_panels as hp
+from research.scripts import evidence_review, human_panels as hp
 
 
 def samples(n=9):

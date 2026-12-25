@@ -8,20 +8,20 @@ from pathlib import Path
 import sys
 
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+    root = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(root / 'src'), str(root)]
 
 from steam_library_toolkit.classification import descriptions, tag_preview
 from steam_library_toolkit.classification.overrides import unique_object
 
+from tools.classification_metrics import _policy, preview_prediction
+from tools.evaluate_description_preview import _changes
+
 if __package__:
     from . import benchmark_fusion as fusion, evidence_weights as model
-    from .classification_metrics import _policy, preview_prediction
-    from .evaluate_description_preview import _changes
 else:
     import benchmark_fusion as fusion
     import evidence_weights as model
-    from classification_metrics import _policy, preview_prediction
-    from evaluate_description_preview import _changes
 
 
 FIXTURE = fusion.holdout.FIXTURES / 'classification-calibration.json'

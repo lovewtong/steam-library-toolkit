@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_action_endpoints as study
+from research.scripts import benchmark_action_endpoints as study
 
 
 class EndpointBenchmarkTests(unittest.TestCase):

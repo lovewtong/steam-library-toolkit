@@ -1,7 +1,7 @@
 """Check player tasks, evidence attribution, vetoes and separate secondary hints."""
 import unittest
 
-from tools import activity_evidence as cues, benchmark_activity as bench
+from research.scripts import activity_evidence as cues, benchmark_activity as bench
 
 
 A, P, S, RPG = cues.A, cues.P, cues.S, cues.RPG

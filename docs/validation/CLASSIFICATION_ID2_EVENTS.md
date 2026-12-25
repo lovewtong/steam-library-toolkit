@@ -9,8 +9,8 @@
 在源码仓库根目录运行，无需联网、登录或下载模型。HTML 路径须未被占用。
 
 ```console
-python tools/gameplay_events.py --input examples/id2-events.json --html events.html
-python tools/benchmark_gameplay_events.py
+python research/scripts/gameplay_events.py --input examples/id2-events.json --html events.html
+python research/scripts/benchmark_gameplay_events.py
 ```
 
 输入为非空 JSON 数组，每项只含 `lang` 和 `text`，本实验限 `zh`，最长 360 个 Unicode 码点。报告按新旧首选差异分组。展开后可以看到原句、每个动作、连接线索、判断理由和角色。方括号区间从 0 开始，含左不含右。未知字段留空。页面会保留文案，遮罩不能保证去除所有个人信息，请保存在私人目录。
@@ -18,8 +18,8 @@ python tools/benchmark_gameplay_events.py
 如要自己校正读法，先用仓库外的材料让两位读者分别选择原文、导出各自的 JSON，再打开算法报告。再次导入各自的答卷即可修改选段并另存。比较工具会校验材料、席位、顺序与选段，单份、存疑或不一致的判断列为待复核。它无法核实读者身份，也不会替你改游戏分类。
 
 ```console
-python tools/human_panels.py --input ../review/input.json --html-dir ../review/blind
-python tools/benchmark_gameplay_events.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
+python research/scripts/human_panels.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/benchmark_gameplay_events.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
 ```
 
 ## 关系怎么选

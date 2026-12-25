@@ -6,12 +6,12 @@
 
 ## 如何复查
 
-在源码目录运行。全程使用[冻结样本](../../tests/fixtures/classification-gameplay-roles.json)，无需联网、登录 Steam 或提供游戏库。
+在源码目录运行。全程使用[冻结样本](../../research/tests/fixtures/classification-gameplay-roles.json)，无需联网、登录 Steam 或提供游戏库。
 
 ```powershell
-python tools/benchmark_roles.py --summary
-python tools/benchmark_roles.py --explain 2073790
-python tools/benchmark_roles.py
+python research/scripts/benchmark_roles.py --summary
+python research/scripts/benchmark_roles.py --explain 2073790
+python research/scripts/benchmark_roles.py
 ```
 
 - `--summary` 按两组分别输出命中、得失、覆盖和未命中原因统计。
@@ -21,7 +21,7 @@ python tools/benchmark_roles.py
 
 ## 对照设计
 
-[评测程序](../../tools/benchmark_roles.py)沿用上一轮的描述和标签规则。只在 v2 有冲突、前五位标签至少涉及两类已识别玩法、描述允许建议或保持原类或无命中时尝试进一步判断。仍然尊重原有保护条件。
+[评测程序](../../research/scripts/benchmark_roles.py)沿用上一轮的描述和标签规则。只在 v2 有冲突、前五位标签至少涉及两类已识别玩法、描述允许建议或保持原类或无命中时尝试进一步判断。仍然尊重原有保护条件。
 
 | 策略 | 判断方式 |
 | --- | --- |
@@ -30,7 +30,7 @@ python tools/benchmark_roles.py
 | `guard` | 若上条结果被明示为辅助玩法，或与明示核心玩法冲突，退回 v2 |
 | `roles` | 主实验。在保护判断基础上，要求恰好一对目标标签类别，并有明确的主辅对照、推进目标、任务与叙事形式的区别，或影响剧情的选择与可选谜题的对照 |
 
-[关系提取](../../tools/gameplay_roles.py)识别核心、辅助、表现形式、任务和目标。核心与目标矛盾或同一主张同时被标为辅助时，不生成新的主次替代建议。存在保护条件时仍可退回 v2。一个字段内重复同一线索只记一次。程序只接收类别、标签、描述命中和规范化的关系记录，AppID 用于抽样、查找和对齐。两份主次参考只用于计分。
+[关系提取](../../research/scripts/gameplay_roles.py)识别核心、辅助、表现形式、任务和目标。核心与目标矛盾或同一主张同时被标为辅助时，不生成新的主次替代建议。存在保护条件时仍可退回 v2。一个字段内重复同一线索只记一次。程序只接收类别、标签、描述命中和规范化的关系记录，AppID 用于抽样、查找和对齐。两份主次参考只用于计分。
 
 [否定范围研究](https://aclanthology.org/S12-1035/)提示需要区分否定词与它影响的内容。这里只做分句、转折、局部否定和模式限定过滤，复杂并列、跨句指代与后置限定仍可能误判。参照 [CheckList](https://aclanthology.org/2020.acl-main.442/) 的行为测试思路，[最小对照测试](../../tests/test_gameplay_roles.py)覆盖主次互换、交换语序、重复、否定、分支模式及相互冲突的表述。中文只做了合成测试。
 

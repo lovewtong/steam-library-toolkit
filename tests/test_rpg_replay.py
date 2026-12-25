@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_rpg_pairs as b
+from research.scripts import benchmark_rpg_pairs as b
 
 
 sample = b.sample
@@ -135,7 +135,7 @@ class PairReplayTests(unittest.TestCase):
 
     def test_direct_cli_frozen_summary(self):
         root = Path(__file__).resolve().parents[1]
-        raw = subprocess.check_output([sys.executable, '-B', 'tools/benchmark_rpg_pairs.py',
+        raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/benchmark_rpg_pairs.py',
                                        '--as-frozen', '--summary'], cwd=root)
         result = json.loads(raw)
         self.assertEqual(result, b.benchmark(as_frozen=True, summary=True))

@@ -1,6 +1,6 @@
 import unittest
 
-from tools import loop_metrics
+from research.scripts import loop_metrics
 
 
 def _game(en, zh):

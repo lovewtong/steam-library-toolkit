@@ -169,7 +169,7 @@ Keep the English and Chinese README and usage guides in sync when changing comma
 
 Dependency auditing queries public advisory services. See [dependency maintenance](docs/guides/DEPENDENCIES.md) for Python auditing, SDK overrides and compatibility checks. The [December audit](docs/validation/COMPREHENSIVE_AUDIT_20261202.md) covers the fixes included in v1.3.1 and the remaining acceptance work.
 
-The eight root Python commands remain compatibility entries. Implementation lives in `src/steam_library_toolkit/`; its `resources/` contains the browser page, schemas, built-in rules and Node bridge. Examples are in `examples/`, developer scripts in `tools/`, and retired experiments in `legacy/`. See [repository layout](docs/ARCHITECTURE.md).
+The eight Python scripts at the root still work. The package lives in `src/steam_library_toolkit/`, including the browser page, schemas, built-in rules and Node bridge. See `examples/` for sample inputs, `tools/` for development checks and [research/](research/README.md) for offline experiments. Retired utilities live in `legacy/`. See the [repository layout](docs/ARCHITECTURE.md).
 
 ## License
 

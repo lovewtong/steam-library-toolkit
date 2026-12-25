@@ -1,7 +1,7 @@
 """Anonymous synthetic pairs only. No library, model, or network fixtures."""
 import unittest
 
-from tools.core_actions import CODES, actions, player_clauses
+from research.scripts.core_actions import CODES, actions, player_clauses
 
 
 class CoreActionsTests(unittest.TestCase):

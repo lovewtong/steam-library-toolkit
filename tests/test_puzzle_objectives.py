@@ -1,7 +1,7 @@
 """Synthetic bilingual objectives and their interaction with frozen policies."""
 import unittest
 
-from tools import puzzle_objectives as p
+from research.scripts import puzzle_objectives as p
 
 
 A, N, P = p.actions.A, p.N, p.P

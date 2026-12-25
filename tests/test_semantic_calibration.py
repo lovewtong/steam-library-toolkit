@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import human_panels, semantic_calibration as study
+from research.scripts import human_panels, semantic_calibration as study
 
 
 def sheet(slot, spans):
@@ -109,7 +109,7 @@ class CalibrationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / 'comparison.html'
-            command = [sys.executable, '-B', str(root / 'tools/semantic_calibration.py'),
+            command = [sys.executable, '-B', str(root / 'research/scripts/semantic_calibration.py'),
                        '--input', str(root / 'examples/id2-frames.json'), '--html', str(report)]
             first = subprocess.run(command, cwd=directory, capture_output=True, check=True)
             output = json.loads(first.stdout)

@@ -7,21 +7,21 @@
 以下脚本在源码仓库中运行。仓库保存数值、匿名线索、公开编号和评阅代码。除新文本试算外，无需模型文件、Steam 登录或网络。
 
 ```powershell
-python tools/benchmark_role_evidence.py --summary
-python tools/benchmark_role_evidence.py --json
-python tools/benchmark_role_evidence.py --review main --budget 20
-python tools/benchmark_role_evidence.py --review secondary --budget 20
-python tools/benchmark_role_evidence.py --review any_role --budget 20
-python tools/benchmark_role_evidence.py --explain APPID
-python tools/fit_role_model.py
-python tools/fit_role_model.py --cross-validate
-python tools/role_feedback_trial.py
+python research/scripts/benchmark_role_evidence.py --summary
+python research/scripts/benchmark_role_evidence.py --json
+python research/scripts/benchmark_role_evidence.py --review main --budget 20
+python research/scripts/benchmark_role_evidence.py --review secondary --budget 20
+python research/scripts/benchmark_role_evidence.py --review any_role --budget 20
+python research/scripts/benchmark_role_evidence.py --explain APPID
+python research/scripts/fit_role_model.py
+python research/scripts/fit_role_model.py --cross-validate
+python research/scripts/role_feedback_trial.py
 ```
 
 - 将 APPID 换成列表中的公开数字编号。解释和排序不读取评阅。所有队列都排除受保护、原类未知和关联游戏，每个未决样本也占一个预算名额。
 - `baseline`、`main`、`secondary`、`any_role` 在原类非 RPG 中分别按旧版 RPG 分数、新版主 RPG、次要 RPG 和任一 RPG 玩法的概率排序。`removal` 在原类 RPG 中寻找可能误标的游戏。`uncertain` 按三个互斥状态的最高概率从低到高排列全部可复核游戏。并列时按编号升序。
-- 有匿名复核表导出的第 1 版 JSON 时，用 `python tools/role_feedback.py --answers PATH` 对照自己的答案。全表每行都有匿名编号，未填可以留空。批次键绑定冻结的输入和顺序，仅用于防止串批。输出各策略与已答主类的命中数及分歧编号。没有上传、自动复训或应用入口。
-- 新游戏试算用 `python tools/role_inference.py --input examples/id2-role.json --models MODEL_DIR`。输入格式见[示例](../../examples/id2-role.json)。需要已校验的 [MiniLM 和 E5 本地模型与可选依赖](CLASSIFICATION_ID2_GAMEPLAY.md)。由调用方提供原类和真实保护状态。用去名去链接的英文、简中介绍各前 900 字符。类型或标签缺失可传空数组。缺少合格双语文案时停止，单语主类试算继续使用 [3.14](CLASSIFICATION_ID2_RELIABILITY.md)。只差大小写、下划线、空白或常规标点的双语副本会被拒绝。
+- 有匿名复核表导出的第 1 版 JSON 时，用 `python research/scripts/role_feedback.py --answers PATH` 对照自己的答案。全表每行都有匿名编号，未填可以留空。批次键绑定冻结的输入和顺序，仅用于防止串批。输出各策略与已答主类的命中数及分歧编号。没有上传、自动复训或应用入口。
+- 新游戏试算用 `python research/scripts/role_inference.py --input examples/id2-role.json --models MODEL_DIR`。输入格式见[示例](../../examples/id2-role.json)。需要已校验的 [MiniLM 和 E5 本地模型与可选依赖](CLASSIFICATION_ID2_GAMEPLAY.md)。由调用方提供原类和真实保护状态。用去名去链接的英文、简中介绍各前 900 字符。类型或标签缺失可传空数组。缺少合格双语文案时停止，单语主类试算继续使用 [3.14](CLASSIFICATION_ID2_RELIABILITY.md)。只差大小写、下划线、空白或常规标点的双语副本会被拒绝。
 - 代码 A、S、R、T、P、M、N、D 依次为动作冒险、射击、角色扮演、策略、休闲益智、模拟经营、其他、体育竞速。`-` 表示原类未知，`?` 表示评阅未决。试算保留保护项和未知原类，`suggestion` 始终为空。
 
 ## 主类和兼有玩法分别计分

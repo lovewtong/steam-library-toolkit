@@ -9,8 +9,8 @@
 在仓库根目录运行。第一条生成含原文的本地页面，路径必须尚未使用。第二条无需下载模型，可以复算冻结结果并执行原创对照题。
 
 ```console
-python tools/inspect_endpoints.py --input examples/id2-endpoints.json --html endpoints.html
-python tools/benchmark_action_endpoints.py
+python research/scripts/inspect_endpoints.py --input examples/id2-endpoints.json --html endpoints.html
+python research/scripts/benchmark_action_endpoints.py
 ```
 
 输入格式沿用[局部关系复核](CLASSIFICATION_ID2_SCOPE_FUSION.md)。每条只有 `lang` 和 `text`，语言为 en 或 zh，每条不超过 360 个 Unicode 码点。页面保留新旧首选、来源句式、两个位置、旧表匹配情况与限制理由。区间从 0 开始，包含左端点，排除右端点。
@@ -18,8 +18,8 @@ python tools/benchmark_action_endpoints.py
 要用自己的判断评测，先准备仓库外的材料和两份独立答卷。生成页面后，让两位读者先分别保存判断，再看算法解释。
 
 ```console
-python tools/human_panels.py --input ../review/input.json --html-dir ../review/blind
-python tools/benchmark_action_endpoints.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
+python research/scripts/human_panels.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/benchmark_action_endpoints.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
 ```
 
 可先只传一份答卷查看进度，无一致判断时不计分。材料、私人页面、备注和答卷留在本地。程序检查材料摘要、席位和顺序，无法证明两位读者的身份独立。
@@ -76,7 +76,7 @@ python tools/benchmark_action_endpoints.py --input ../review/input.json --a ../r
 [UDPipe 1 模型页](https://ufal.mff.cuni.cz/udpipe/1/models)将 UD 2.5 模型列为 CC BY-NC-SA。本次只做本机实验，仓库不包含权重。使用前请核查模型和语料的许可条件。实验的 [Python 接口](https://pypi.org/project/ufal.udpipe/) 为 `ufal.udpipe==1.4.0.1`。在单独环境中安装并准备[本次所用模型版本](https://github.com/jwijffels/udpipe.models.ud.2.5/tree/17d6bbfb7f138f9ba2cf04692f15d892becf0246/inst/udpipe-ud-2.5-191206)，模型目录中按输入语言放入 `chinese-gsdsimp-ud-2.5-191206.udpipe` 和 `english-ewt-ud-2.5-191206.udpipe`，运行以下命令。
 
 ```console
-python tools/dependency_probe.py --input examples/id2-endpoints.json --models ../models
+python research/scripts/dependency_probe.py --input examples/id2-endpoints.json --models ../models
 ```
 
 程序核对权重 SHA-256，使用原生码点位置检查词面，跳过不能与原文对齐的词。保留 3.26 已选结果。实时解析与冻结复算共用同一项检查。开放规则新增的关系需要两个互不重叠的动词区间，分别与行动、目的或结果所在的区间相交。单个动词即使跨过两端也不能同时支持两端。检查未通过时，程序尝试从连接词相关的句法中心动词选择候选。词性和句法依存本身不能证明玩家身份或因果关系。

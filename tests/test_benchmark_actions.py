@@ -3,7 +3,7 @@ from collections import Counter
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_actions as bench
+from research.scripts import benchmark_actions as bench
 
 
 def example(i=1, window=3000):

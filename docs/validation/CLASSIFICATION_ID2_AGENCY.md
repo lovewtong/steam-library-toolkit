@@ -9,8 +9,8 @@
 在仓库根目录运行，使用一个尚不存在的 HTML 路径。默认不加载分词模型。
 
 ```console
-python tools/action_agency.py --input examples/id2-agency.json --html agency.html
-python tools/benchmark_action_agency.py
+python research/scripts/action_agency.py --input examples/id2-agency.json --html agency.html
+python research/scripts/benchmark_action_agency.py
 ```
 
 [样例](../../examples/id2-agency.json)只需中文短句，格式沿用[上轮复核页](CLASSIFICATION_ID2_VERBS.md)。控制台输出位置、状态、来源、理由与分数。HTML 对照当前修订过的旧规则与本轮排序结果，可按多候选、排除、待核等条件筛选。缺少 CSS `:has()` 支持时可逐条浏览。页面含原文，即使部分标识已经遮罩也应保存在本地。
@@ -18,8 +18,8 @@ python tools/benchmark_action_agency.py
 要校正首选，请先把两份独立页面交给不同的读者。各自选择第一个明确、具体的玩家动作，保留紧连的补语。确认无动作或拿不准时分别标记。导出后可在原席位重新导入，修改并另存。两份答卷不能互换。
 
 ```console
-python tools/verb_review.py --input ../review/input.json --html-dir ../review/blind
-python tools/benchmark_action_agency.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
+python research/scripts/verb_review.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/benchmark_action_agency.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
 ```
 
 材料摘要、席位、条数与区间均须匹配。只有双人一致项参与计分，单份或全不一致时不打分。工具不能核实两名读者是否独立。校正只改变复核记录，不会写回分类、收藏或 Steam。多动作备选和主体抽查是本次实验的附加标注，现有双人页面只收首选。
@@ -86,12 +86,12 @@ python tools/benchmark_action_agency.py --input ../review/input.json --a ../revi
 
 ## 如何复算
 
-[基准程序](../../tools/benchmark_action_agency.py)核对摘要、父记录、历史排除、样本分组、候选区间与参考位置。公开数据包含游戏编号、长度、位置和判断，不含私人文案。公开可核对 1,691 / 1,871 个排除项。完整复核另需本地 824 个历史编号组成的 JSON 整数数组，不能用其他名单代替。
+[基准程序](../../research/scripts/benchmark_action_agency.py)核对摘要、父记录、历史排除、样本分组、候选区间与参考位置。公开数据包含游戏编号、长度、位置和判断，不含私人文案。公开可核对 1,691 / 1,871 个排除项。完整复核另需本地 824 个历史编号组成的 JSON 整数数组，不能用其他名单代替。
 
 ```console
-python tools/benchmark_action_agency.py --archive-ids ../review/timing-ids.json
-python tools/benchmark_action_agency.py --replay ../review/development.json
-python tools/benchmark_action_agency.py --replay ../review/replication.json --jieba
+python research/scripts/benchmark_action_agency.py --archive-ids ../review/timing-ids.json
+python research/scripts/benchmark_action_agency.py --replay ../review/development.json
+python research/scripts/benchmark_action_agency.py --replay ../review/replication.json --jieba
 ```
 
 首批重放需原序 180 条加 120 条合成对照，复验需原序 150 条。程序检查每条候选、主体、理由和最终选择。公开运行只重放合成句，真实文案只复算已存位置。首轮与复验各自的源码匹配项保留冻结当时的摘要，后续修改会显示差异。最终版本另核对 `replay_source_match`。所有路径均保持 `production_enabled=false`。

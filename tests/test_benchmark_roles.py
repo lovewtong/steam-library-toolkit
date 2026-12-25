@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_roles as bench
+from research.scripts import benchmark_roles as bench
 
 
 def windows():

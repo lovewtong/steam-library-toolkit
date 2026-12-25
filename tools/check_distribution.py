@@ -123,12 +123,16 @@ def run(command, **kwargs):
     return result.stdout
 
 
+def private_file(name):
+    return any(fnmatch.fnmatchcase(name.lower(), pattern) for pattern in PRIVATE_PATTERNS)
+
+
 def check_public_names(names):
     for name in names:
         parts = name.replace('\\', '/').lower().split('/')
         assert not any(part in ('node_modules', '.steam_cache', 'outputs', '.steam_node')
                        or part.endswith(('.runs', '.failed-runs')) for part in parts), f'Private directory in archive: {name}'
-        assert not any(fnmatch.fnmatchcase(parts[-1], pattern) for pattern in PRIVATE_PATTERNS), f'Private file in archive: {name}'
+        assert not private_file(parts[-1]), f'Private file in archive: {name}'
 
 
 def source_copy(target):
@@ -148,9 +152,10 @@ def source_copy(target):
     nested = target / 'legacy/node_modules/distribution-canary/index.js'
     nested.parent.mkdir(parents=True, exist_ok=True)
     nested.write_bytes(CANARY)
-    for directory in ('examples', 'tests/fixtures', 'src/steam_library_toolkit/resources/rules',
+    for directory in ('examples', 'tests/fixtures', 'research/tests/fixtures',
+                      'src/steam_library_toolkit/resources/rules',
                       'src/steam_library_toolkit/resources/schemas'):
-        for name in ('distribution-canary.local.json', 'config_local.json', 'distribution-canary.audit.json'):
+        for name in ('classification-canary.local.json', 'config_local.json', 'classification-canary.audit.json'):
             destination = target / directory / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(CANARY)
@@ -180,6 +185,16 @@ def check_sdist(source, work, python, environment, build_source):
     for module in (build_source / 'tests').glob('test_*.py'):
         if not (root / 'tests' / module.name).is_file():
             raise ValueError(f'Missing test module from sdist: {module.name}')
+    # Some frozen experiments pin both code and data, including optional runs
+    # that offline discovery alone cannot exercise.
+    for pattern in ('research/__init__.py', 'research/README.md', 'research/scripts/*.py',
+                    'research/scripts/*_review.html', 'research/tests/fixtures/classification-*.json'):
+        for original in build_source.glob(pattern):
+            if private_file(original.name):
+                continue
+            name = original.relative_to(build_source)
+            if (root / name).read_bytes() != original.read_bytes():
+                raise ValueError(f'Research file changed in sdist: {name}')
     env = {**environment, 'PYTHONPATH': os.pathsep.join([str(root), str(root / 'src')])}
     print(run([python, '-m', 'tools.run_tests', 'verify'], cwd=root, env=env).strip())
     modules = ['tests.test_' + k + '_review' for k in ('character', 'edge', 'evidence', 'relation', 'verb')]

@@ -7,7 +7,7 @@ import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_gameplay as bench, play_semantics as model
+from research.scripts import benchmark_gameplay as bench, play_semantics as model
 
 
 def evidence(votes, signs='', cues=()):

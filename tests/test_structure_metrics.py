@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from tools import structure_metrics as metrics
+from research.scripts import structure_metrics as metrics
 
 
 class StructureMetrics(unittest.TestCase):
@@ -84,7 +84,7 @@ class StructureMetrics(unittest.TestCase):
         fake = set(range(1, 2033-180-150+1))
         with patch.object(metrics.ba, '_history', return_value=fake), self.assertRaisesRegex(ValueError, 'archive'):
             metrics.samples([1])
-        data = (Path(__file__).parent/'fixtures/classification-structure331-frozen.json').read_bytes()
+        data = (Path(__file__).resolve().parents[1] / 'research/tests/fixtures/classification-structure331-frozen.json').read_bytes()
         with patch.object(Path, 'read_bytes', return_value=data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')):
             self.assertEqual(len(metrics.load('frozen')['rows']), 180)
         with patch.object(Path, 'read_bytes', return_value=data+b' '), self.assertRaises(ValueError):

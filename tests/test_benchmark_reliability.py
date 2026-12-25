@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_reliability as bench, diagnose_role_ranking as diagnostic
+from research.scripts import benchmark_reliability as bench, diagnose_role_ranking as diagnostic
 
 
 class ReliabilityStudy(unittest.TestCase):

@@ -3,7 +3,7 @@ import hashlib
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import role_feedback_trial as trial
+from research.scripts import role_feedback_trial as trial
 
 
 class FeedbackTrialTests(TestCase):

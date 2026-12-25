@@ -7,9 +7,9 @@
 从源码根目录执行。三个命令无需联网、无需登录、无需安装模型。
 
 ```powershell
-python tools/cross_language.py --input examples/id2-core.json
-python tools/benchmark_cross_language.py --explain 2774690
-python tools/benchmark_cross_language.py
+python research/scripts/cross_language.py --input examples/id2-core.json
+python research/scripts/benchmark_cross_language.py --explain 2774690
+python research/scripts/benchmark_cross_language.py
 ```
 
 第一条读取[双语示例](../../examples/id2-core.json)格式的非空数组。每项只能有 `en`、`zh` 两个文本字段。请先去掉游戏名和个人信息。每侧最多输入 50,000 字符，沿用既有的长度、有效文本和重复检查。读取下列字段即可追溯一条线索。

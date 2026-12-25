@@ -1,7 +1,7 @@
 """Original contrast sentences for local predicate and argument boundaries."""
 import unittest
 
-from tools.gameplay_frames import frames
+from research.scripts.gameplay_frames import frames
 
 
 def words(text, frame, *fields):

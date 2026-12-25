@@ -1,7 +1,7 @@
 """Small changes in wording, subject and purpose should have predictable effects."""
 import unittest
 
-from tools import benchmark_player_tasks as bench, player_tasks as tasks
+from research.scripts import benchmark_player_tasks as bench, player_tasks as tasks
 
 
 sample = bench.sample.prior

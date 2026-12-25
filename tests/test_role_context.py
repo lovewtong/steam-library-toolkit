@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from tools import audit_role_context as audit
+from research.scripts import audit_role_context as audit
 
 
 class ContextTests(unittest.TestCase):

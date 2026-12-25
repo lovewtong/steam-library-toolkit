@@ -7,32 +7,32 @@
 装好项目依赖后，在源码根目录运行。公开回放读取冻结分数，不需要 Steam 登录或模型文件。
 
 ```powershell
-python tools/benchmark_gameplay.py --summary
-python tools/benchmark_gameplay.py --validation --summary
-python tools/benchmark_gameplay.py --review all
-python tools/benchmark_gameplay.py --validation --review role
-python tools/benchmark_gameplay.py --explain 427100
-python tools/benchmark_gameplay.py --challenge
+python research/scripts/benchmark_gameplay.py --summary
+python research/scripts/benchmark_gameplay.py --validation --summary
+python research/scripts/benchmark_gameplay.py --review all
+python research/scripts/benchmark_gameplay.py --validation --review role
+python research/scripts/benchmark_gameplay.py --explain 427100
+python research/scripts/benchmark_gameplay.py --challenge
 ```
 
 - 默认使用首批。加 `--validation` 切换到独立追加批次。省略 `--summary` 可查看逐类结果、相对三票方案的得失及分开采用两种语言评阅的结果。
 - `--review` 支持 `hold`（第一版保留）、`contrast`（模型对照有异议）、`role`（原类非 RPG 且至少两票为 RPG）、`change`（第二版相对三票发生变化）、`unconfirmed`（模拟换到有动作检测的类别，却未匹配到该类直接行为）和 `all`（并集）。说明与队列均不打开评阅文件。队列排除保护项、原类未知项和关联样本。
-- 试算新文案用 `python tools/benchmark_gameplay.py --models MODEL_DIR --input examples/id2-bilingual.json`。沿用上轮本机模型包中的 `mini`、`e5` 两个目录。模型和训练头不随源码发布。只接受去名、去链接的双语介绍、原类与布尔保护标记。重复字段会被拒绝。`suggestion` 始终为空。
+- 试算新文案用 `python research/scripts/benchmark_gameplay.py --models MODEL_DIR --input examples/id2-bilingual.json`。沿用上轮本机模型包中的 `mini`、`e5` 两个目录。模型和训练头不随源码发布。只接受去名、去链接的双语介绍、原类与布尔保护标记。重复字段会被拒绝。`suggestion` 始终为空。
 
 ## 方法
 
 - [CheckList，ACL 2020](https://aclanthology.org/2020.acl-main.442/) 提供行为测试思路。[Contrast Sets，Findings of EMNLP 2020](https://aclanthology.org/2020.findings-emnlp.117/) 启发了同题材换玩法的成对测试。向量相似度参考 [Sentence-BERT，EMNLP-IJCNLP 2019](https://aclanthology.org/D19-1410/)。以下词表、提示句、阈值和规则为本项目实验设计。
 - 沿用冻结的多语 MiniLM 和 E5 及 983 条英语训练得到的分类头。两个编码器分别读中英文，四个首选至少三个相同才模拟调整，否则保留原类。并列票不计入任何类别。加入证据前后使用同一文案和向量。
-- [动作线索](../../tools/play_evidence.py) 检查 13 种行为，包括亲自击球、赛车、管理队伍、招募、预算、近战、移动闯关、瞄准、开火、弹幕操作、角色构筑、任务决策和成长。否定、可选活动、敌人施事等用分句规则过滤。成长不等于构筑。额外记录明确的射击风格表述。规则会漏掉同一句中被其他成分遮挡的动作，也可能误读施事。
-- [玩法对照](../../tools/play_contrasts.py) 固定 17 组英文句对。比较体育与经营、动作与射击，以及 RPG 分别与动作、射击、策略的差异。每个编码器对同一组句对计算单位向量之差再求平均。文案向量与这个平均差向量点乘，等于文案与两侧提示句的平均余弦相似度之差。每个视图只在差值绝对值大于 0.005 时表态，至少三个视图同向才支持该侧。阈值是启发式设定，不能解释为概率。
-- [第一版](../../tools/play_semantics.py) 同时保留原表格、上轮三票、仅用保留规则、仅用玩法对照、联合规则五个结果。保留规则会阻止某些缺少动作证据的投票调整。对照规则只比较和拟选类有关、合计至少有两票的候选对，另一侧还须有投票、原类或动作支持。联合规则要求唯一的替代类有动作证据、原拟选类没有冲突动作，并保留 RPG 票数限制。
-- [第二版](../../tools/play_review.py) 根据首批失败案例设计。已达三票时，只有第一版提出保留、有票支持原类、存在对应对照且对照未支持新类或原类有明确操作时，才保留原类。没有多数票时，仅在唯一替代类得到至少两票、玩法对照与行为线索支持且原类没有行为支持时调整。射击风格可在这个环节辅助判断。所有策略均尊重已知保护项与原类未知项。
+- [动作线索](../../research/scripts/play_evidence.py) 检查 13 种行为，包括亲自击球、赛车、管理队伍、招募、预算、近战、移动闯关、瞄准、开火、弹幕操作、角色构筑、任务决策和成长。否定、可选活动、敌人施事等用分句规则过滤。成长不等于构筑。额外记录明确的射击风格表述。规则会漏掉同一句中被其他成分遮挡的动作，也可能误读施事。
+- [玩法对照](../../research/scripts/play_contrasts.py) 固定 17 组英文句对。比较体育与经营、动作与射击，以及 RPG 分别与动作、射击、策略的差异。每个编码器对同一组句对计算单位向量之差再求平均。文案向量与这个平均差向量点乘，等于文案与两侧提示句的平均余弦相似度之差。每个视图只在差值绝对值大于 0.005 时表态，至少三个视图同向才支持该侧。阈值是启发式设定，不能解释为概率。
+- [第一版](../../research/scripts/play_semantics.py) 同时保留原表格、上轮三票、仅用保留规则、仅用玩法对照、联合规则五个结果。保留规则会阻止某些缺少动作证据的投票调整。对照规则只比较和拟选类有关、合计至少有两票的候选对，另一侧还须有投票、原类或动作支持。联合规则要求唯一的替代类有动作证据、原拟选类没有冲突动作，并保留 RPG 票数限制。
+- [第二版](../../research/scripts/play_review.py) 根据首批失败案例设计。已达三票时，只有第一版提出保留、有票支持原类、存在对应对照且对照未支持新类或原类有明确操作时，才保留原类。没有多数票时，仅在唯一替代类得到至少两票、玩法对照与行为线索支持且原类没有行为支持时调整。射击风格可在这个环节辅助判断。所有策略均尊重已知保护项与原类未知项。
 
 ## 评估边界
 
 从已核验的 [Steam Insights 历史公开索引](https://github.com/NewbieIndieGameDev/steam-insights/tree/4530e75befa1a01da33d77ffaab3d4e76fdaa766) 选择支持简体中文与英语的游戏，按历史标签分层、适用时优先相关标签丰富的样本，同层按固定散列排序。首批排除 22,139 个历史 ID，追加批次同时排除首批全部 108 个 ID。历史标签仅供抽样，分类器不读取抽样组、历史标签、标题或评阅。原表格使用当前公开类型和内置规则。
 
-当前英文、中文商店页面分开核对身份与语言。去除标题和链接后，优先短介绍，截取前 900 字符。英文至少 16 个字母，中文至少 30 个汉字。英文系列或近重复连通组、中文归一化完全重复按上轮逻辑排除。遗漏不补样。索引不代表当前商店全体，系列和重复检测可能漏检。清单与评分文件固定在 `tests/fixtures/classification-gameplay-*.json`，不包含原始商店介绍。
+当前英文、中文商店页面分开核对身份与语言。去除标题和链接后，优先短介绍，截取前 900 字符。英文至少 16 个字母，中文至少 30 个汉字。英文系列或近重复连通组、中文归一化完全重复按上轮逻辑排除。遗漏不补样。索引不代表当前商店全体，系列和重复检测可能漏检。清单与评分文件固定在 `research/tests/fixtures/classification-gameplay-*.json`，不包含原始商店介绍。
 
 每批先锁定预测，再由两个独立 AI 评阅者分别阅读乱序的英文、中文材料，不看对方结果和模型预测。两次共同明确主类才判对错，其他单列。两次评阅可能共享偏差，不能分离语言和评阅者差异。首批用于检验第一版，第二版在首批上仅能回看，以追加批次作为新样本检验。宏 F1 仅对组内有明确参照的类别等权。各组抽样倾向不同，不合并计算整库准确率。
 

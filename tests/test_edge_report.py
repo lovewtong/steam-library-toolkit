@@ -3,7 +3,7 @@ from copy import deepcopy
 from html import escape
 import unittest
 
-from tools import edge_report, evidence_review
+from research.scripts import edge_report, evidence_review
 
 
 SAMPLE = dict(lang='zh', text='🧭拉开木门，拉开闸门，再跳下。')

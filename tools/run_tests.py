@@ -57,6 +57,8 @@ def verify(groups):
 
 
 def check_imports(group, other):
+    if group == 'product' and 'research' in sys.modules:
+        raise ValueError('Product tests imported offline research code')
     leaked = [name for name in other if name in sys.modules or f'tests.{name}' in sys.modules]
     if leaked:
         raise ValueError(f'{group} imported tests from the other group: {leaked}')

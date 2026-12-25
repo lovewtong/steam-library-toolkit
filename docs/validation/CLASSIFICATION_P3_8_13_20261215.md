@@ -11,11 +11,11 @@
 在源码目录运行。所有命令都读固定样本，无需联网、登录 Steam 或准备个人库。
 
 ```powershell
-python tools/benchmark_rpg_pairs.py --summary
-python tools/benchmark_rpg_pairs.py --review
-python tools/benchmark_rpg_pairs.py --explain 4089110
-python tools/benchmark_rpg_pairs.py --as-frozen --summary
-python tools/benchmark_rpg_pairs.py
+python research/scripts/benchmark_rpg_pairs.py --summary
+python research/scripts/benchmark_rpg_pairs.py --review
+python research/scripts/benchmark_rpg_pairs.py --explain 4089110
+python research/scripts/benchmark_rpg_pairs.py --as-frozen --summary
+python research/scripts/benchmark_rpg_pairs.py
 python -m unittest discover -s tests -p "test_rpg*.py"
 ```
 
@@ -23,7 +23,7 @@ python -m unittest discover -s tests -p "test_rpg*.py"
 
 ## 样本怎么选
 
-- 在美国区公开商店搜索支持英文的已发行游戏，按发行时间倒序。每次搜索指定标签 4231 和另一个标签。[抽样代码](../../tools/rpg_sample.py)列出 12 组查询、起始位置和页数。窗口编号等于从 1 开始的查询序号乘以 1000 再加本页起始位置。
+- 在美国区公开商店搜索支持英文的已发行游戏，按发行时间倒序。每次搜索指定标签 4231 和另一个标签。[抽样代码](../../research/scripts/rpg_sample.py)列出 12 组查询、起始位置和页数。窗口编号等于从 1 开始的查询序号乘以 1000 再加本页起始位置。
 - 25 个窗口记录 2,383 条单一 AppID 结果，去重后有 1,781 款。先按查询顺序保留首次出现的标签，再排除截至 P3-8.12 已出现的 11,415 个 ID，包括搜到但没有入选或无法评分的游戏。还剩 996 款。
 - 要求前五个标签互不重复且包含 4231，按原有标签映射得到的类别集合必须恰好是动作/冒险与 RPG，或射击与 RPG。两组各有 144、62 款。组内按 `SHA256("slt-p3-8.13-v1:" + 十进制 AppID)` 升序各取 20 款。缺页保留原因，不补位。
 - 40 款均取到英文和简体中文页面，英文详情页的前五个标签与入选时逐项同序。通过既有中文字段可用性检查的分别为 10 款和 4 款。页面可访问不代表有可用的中文证据。
@@ -32,7 +32,7 @@ python -m unittest discover -s tests -p "test_rpg*.py"
 
 ## 规则能看到什么
 
-[判断代码](../../tools/rpg_pairs.py)只使用商店类型、标签、描述命中、玩法角色、双语操作、解谜目标和活动证据。AppID、游戏名、查询、样本组和评阅结果不参与判断。
+[判断代码](../../research/scripts/rpg_pairs.py)只使用商店类型、标签、描述命中、玩法角色、双语操作、解谜目标和活动证据。AppID、游戏名、查询、样本组和评阅结果不参与判断。
 
 - `cautious` 和 `activity` 分别保留 P3-8.11、P3-8.12 的判断。本轮对照均以 `activity` 为基准。
 - `first` 选择第一个能映射到玩法的标签。`frame` 在描述只指向组内一种明确类型时选择它，否则保留原判。两者仅用于比较。
@@ -99,8 +99,8 @@ SHA-256 按 UTF-8 字节计算，换行统一为 LF。[回放测试](../../tests
 
 | 文件或命令 | SHA-256 |
 | --- | --- |
-| [抽样窗口与特征](../../tests/fixtures/classification-rpg-pairs.json) | `94e6a7d19ba70c72c4af7d556a4d73965971cc49085bbd7ac500ca8286b6276e` |
-| [单次评阅](../../tests/fixtures/classification-rpg-pairs-review.json) | `50f0dc7ea4eaa3376b1fb87f6722e6d3926cdecd285123dfb913677f85de7992` |
-| [本轮评测](../../tools/benchmark_rpg_pairs.py)默认输出 | `c1315923a110d7fd478197a1b8d65a666f3a8d30fcd8cfbb73f5a6c6466342d1` |
+| [抽样窗口与特征](../../research/tests/fixtures/classification-rpg-pairs.json) | `94e6a7d19ba70c72c4af7d556a4d73965971cc49085bbd7ac500ca8286b6276e` |
+| [单次评阅](../../research/tests/fixtures/classification-rpg-pairs-review.json) | `50f0dc7ea4eaa3376b1fb87f6722e6d3926cdecd285123dfb913677f85de7992` |
+| [本轮评测](../../research/scripts/benchmark_rpg_pairs.py)默认输出 | `c1315923a110d7fd478197a1b8d65a666f3a8d30fcd8cfbb73f5a6c6466342d1` |
 | 本轮评测 `--as-frozen` | `e8d8fcf677aead0154fa08feb57282b724251026522f06f77aa54d89a4066e81` |
-| [上轮评测](../../tools/benchmark_activity.py)默认输出 | `3b801b789ad00d5cc05b0a2ee7e76654d4ba232ce178cd71991c87c5ef6820bf` |
+| [上轮评测](../../research/scripts/benchmark_activity.py)默认输出 | `3b801b789ad00d5cc05b0a2ee7e76654d4ba232ce178cd71991c87c5ef6820bf` |

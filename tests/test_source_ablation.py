@@ -3,7 +3,7 @@ from copy import deepcopy
 from math import log
 import unittest
 
-from tools import source_ablation as ab
+from research.scripts import source_ablation as ab
 
 
 def example(scores=None):

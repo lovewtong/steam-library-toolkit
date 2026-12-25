@@ -2,7 +2,7 @@
 from math import log
 from unittest import TestCase
 
-from tools.role_metrics import binary, targets
+from research.scripts.role_metrics import binary, targets
 
 
 class RoleTargetTests(TestCase):

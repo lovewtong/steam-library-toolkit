@@ -1,7 +1,7 @@
 """The search term, a repeated label or an upgrade alone cannot settle an RPG pair."""
 import unittest
 
-from tools import benchmark_rpg_pairs as b, rpg_sample as sample
+from research.scripts import benchmark_rpg_pairs as b, rpg_sample as sample
 
 
 A, S, RPG = b.model.A, b.model.S, b.model.RPG

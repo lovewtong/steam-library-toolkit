@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_gameplay_loops as replay, declaration_scope as scope
-from tools import fit_gameplay_loops as fit, gameplay_loops as model, loop_metrics
+from research.scripts import benchmark_gameplay_loops as replay, declaration_scope as scope
+from research.scripts import fit_gameplay_loops as fit, gameplay_loops as model, loop_metrics
 
 
 PAIR = dict(en='This is a turn-based strategy RPG with heroes. Choose your class. Build a deck.',

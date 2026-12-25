@@ -2,8 +2,8 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_rpg_guard as bench
-from tools import rpg_guard as guard, rpg_control as control, rpg_guard_model as model
+from research.scripts import benchmark_rpg_guard as bench
+from research.scripts import rpg_guard as guard, rpg_control as control, rpg_guard_model as model
 
 
 def cues(text):

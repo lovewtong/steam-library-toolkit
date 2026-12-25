@@ -11,12 +11,12 @@
 在源码目录运行以下命令，无需账号、网络或个人库。
 
 ```powershell
-python tools/benchmark_fusion.py --summary
-python tools/benchmark_tag_holdout.py --summary
+python research/scripts/benchmark_fusion.py --summary
+python research/scripts/benchmark_tag_holdout.py --summary
 python tools/benchmark_store_tags.py
 ```
 
-[第一条命令](../../tools/benchmark_fusion.py)分组比较两版和仅看描述的结果。去掉 `--summary` 可查看混淆矩阵和各类召回率。后两条命令固定使用旧版，复现[标签位置对照](CLASSIFICATION_P3_8_3_20261212.md)和[首批商店样本](CLASSIFICATION_P3_8_2_20261212.md)。完整复核导出按保存版本和当时的缓存年龄重放。重放会拒绝未知或混用的版本、类型非法的排名和标签编号，以及与保存的 `tag_ids` 重算不一致的匹配。这项检查只能验证内部一致性，不能证明原始缓存观察的真实性。缺少原表标签的早期文件仍须从原运行补齐证据才能做完整评测。
+[第一条命令](../../research/scripts/benchmark_fusion.py)分组比较两版和仅看描述的结果。去掉 `--summary` 可查看混淆矩阵和各类召回率。后两条命令固定使用旧版，复现[标签位置对照](CLASSIFICATION_P3_8_3_20261212.md)和[首批商店样本](CLASSIFICATION_P3_8_2_20261212.md)。完整复核导出按保存版本和当时的缓存年龄重放。重放会拒绝未知或混用的版本、类型非法的排名和标签编号，以及与保存的 `tag_ids` 重算不一致的匹配。这项检查只能验证内部一致性，不能证明原始缓存观察的真实性。缺少原表标签的早期文件仍须从原运行补齐证据才能做完整评测。
 
 ## 为什么有些标签可以共存
 
@@ -29,11 +29,11 @@ python tools/benchmark_store_tags.py
 
 ## 样本怎样确定
 
-1. [旧样本](../../tests/fixtures/classification-tag-holdout.json)和隐藏名称及人工校正后的本地压力样本参与了规则设计，结果只作开发回归。抽新样本前排除上一轮全部 399 个候选编号和首批 32 个公开编号。
+1. [旧样本](../../research/tests/fixtures/classification-tag-holdout.json)和隐藏名称及人工校正后的本地压力样本参与了规则设计，结果只作开发回归。抽新样本前排除上一轮全部 399 个候选编号和首批 32 个公开编号。
 2. 在[Steam 英文搜索](https://store.steampowered.com/search/?sort_by=Reviews_DESC&category1=998&supportedlang=english&hidecomingsoon=1&l=english&cc=us)中从 900、2600、4200、5700、8500、11900、15600、23000 开始各取最多 100 行，保留单个数字 AppID 和前五个搜索标签，去重排除后共 797 个。每窗按 `SHA256("slt-p3-8.4-v1:" + 十进制 AppID)` 升序取 8 款作普通组。其余候选中前五位能匹配至少两类玩法的按同一规则取最多 64 款，实际 60 款。混合组刻意放大冲突，两组分别报告。
 3. 在未登录状态下核对英文美国区详情页的规范地址、标签记录 AppID 和前五位可见标签。预测只使用详情页的商店类型、数字标签和描述词命中，不传入标题、AppID、人工校正或参考标注。[3430](https://store.steampowered.com/app/3430/) 和 [604450](https://store.steampowered.com/app/604450/) 标签不足五个，保留缺失且未补抽。采样后单独核对了 [3384610](https://store.steampowered.com/app/3384610/) 的 Software Training 类型，补入公开数据格式检查，未调整分类逻辑。
 4. 先固定候选规则，再把打乱次序、遮盖完整标题和链接的英文说明交给两个隔离的 AI 会话。每条最多 1300 字符，121 条使用长说明，1 条使用简介。标注者看不到编号、单独的标题字段、类型、标签、算法输出或对方答案。一方低置信度或双方分歧均不评分，低置信度在公开文件中记为 `null`。游戏特征仍可能暴露身份。两方可能有相似偏差，且文本与算法共享信息，未经过独立人类玩家验收。
-5. [公开重放文件](../../tests/fixtures/classification-fusion.json)只保留抽样所需的编号、位置、数字标签、类型、命中短语和参考类别。按 LF 计算 SHA-256 为 `5edede0bdc3b2e9e342cbc3adfe6d327875d0c0c0865b1cda91e4bbe9400b3ad`。冻结时 `tag_preview.py` 的 SHA-256 为 `589a6077e6fe6d29b3bdd54ce8d3922cc49aaf2cabd228c2d414beb5edeaf105`。可离线复现抽样和计分。原网页、标注过程及本机交叉核对无法仅凭此文件复原。
+5. [公开重放文件](../../research/tests/fixtures/classification-fusion.json)只保留抽样所需的编号、位置、数字标签、类型、命中短语和参考类别。按 LF 计算 SHA-256 为 `5edede0bdc3b2e9e342cbc3adfe6d327875d0c0c0865b1cda91e4bbe9400b3ad`。冻结时 `tag_preview.py` 的 SHA-256 为 `589a6077e6fe6d29b3bdd54ce8d3922cc49aaf2cabd228c2d414beb5edeaf105`。可离线复现抽样和计分。原网页、标注过程及本机交叉核对无法仅凭此文件复原。
 
 ## 结果
 

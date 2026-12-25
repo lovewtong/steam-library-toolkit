@@ -3,7 +3,7 @@ from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_general as bench, general_model as model
+from research.scripts import benchmark_general as bench, general_model as model
 
 
 def signals(winner):

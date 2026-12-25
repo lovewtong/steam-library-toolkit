@@ -3,8 +3,8 @@ import math
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_source_role as study, fit_source_role as training, role_feedback
-from tools import diagnose_role_support as sensitivity
+from research.scripts import benchmark_source_role as study, fit_source_role as training, role_feedback
+from research.scripts import diagnose_role_support as sensitivity
 
 
 class SourceRoleTests(unittest.TestCase):

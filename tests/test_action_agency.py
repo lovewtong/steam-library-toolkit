@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import mock_open, patch
 
-from tools import action_agency as agency
+from research.scripts import action_agency as agency
 
 
 class ActionAgencyTests(unittest.TestCase):

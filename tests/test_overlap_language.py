@@ -1,7 +1,7 @@
 """Description screening is a separate audit path, never a hard language claim."""
 import unittest
 
-from tools import overlap_language as language
+from research.scripts import overlap_language as language
 
 
 class LanguageScreenTests(unittest.TestCase):

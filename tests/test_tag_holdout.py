@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_tag_holdout as holdout
+from research.scripts import benchmark_tag_holdout as holdout
 
 
 class TagHoldoutTests(unittest.TestCase):
@@ -71,7 +71,7 @@ class TagHoldoutTests(unittest.TestCase):
 
     def test_selection_precedes_availability_and_ignores_input_order(self):
         data = json.loads(holdout.FIXTURE.read_bytes())
-        prior = json.loads((holdout.FIXTURES / 'classification-store-tags.json').read_bytes())
+        prior = json.loads((holdout.SHARED_FIXTURES / 'classification-store-tags.json').read_bytes())
         selected = holdout.draw({k: ids[::-1] for k, ids in data['windows'].items()}, {r['appid'] for r in prior})
         self.assertEqual(selected, [(r['window'], r['appid']) for r in data['rows']])
         self.assertEqual(len(set(i for _, i in selected)), 96)

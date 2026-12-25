@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_overlap as b, overlap_language
+from research.scripts import benchmark_overlap as b, overlap_language
 
 
 class OverlapHoldoutTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class OverlapHoldoutTests(unittest.TestCase):
         for args, expected in [([], b.benchmark()), (['--summary'], b.benchmark(summary=True)),
                                (['--locales'], b.benchmark(locales=True)),
                                (['--explain', '3044100'], b.benchmark(appid=3044100))]:
-            raw = subprocess.check_output([sys.executable, '-B', 'tools/benchmark_overlap.py', *args], cwd=root)
+            raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/benchmark_overlap.py', *args], cwd=root)
             self.assertEqual(json.loads(raw), expected)
-        raw = subprocess.check_output([sys.executable, '-B', 'tools/overlap_language.py'], cwd=root)
+        raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/overlap_language.py'], cwd=root)
         self.assertEqual(json.loads(raw), overlap_language.report())

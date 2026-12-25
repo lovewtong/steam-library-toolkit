@@ -1,7 +1,7 @@
 """Synthetic action and counterexample pairs, independent of any game library."""
 from unittest import TestCase
 
-from tools.play_evidence import CUES, cues
+from research.scripts.play_evidence import CUES, cues
 
 
 class PlayEvidenceTests(TestCase):

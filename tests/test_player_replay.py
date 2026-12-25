@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_player_tasks as b, benchmark_rpg_pairs as old
+from research.scripts import benchmark_player_tasks as b, benchmark_rpg_pairs as old
 
 
 s = b.sample
@@ -147,7 +147,7 @@ class PlayerReplayTests(unittest.TestCase):
                          dict(b.explain(row), appid=1))
 
     def test_cli_summary(self):
-        raw = subprocess.check_output([sys.executable, '-B', 'tools/benchmark_player_tasks.py', '--summary'],
+        raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/benchmark_player_tasks.py', '--summary'],
                                       cwd=Path(__file__).resolve().parents[1])
         summary = json.loads(raw)
         self.assertEqual(summary, b.benchmark(summary=True))

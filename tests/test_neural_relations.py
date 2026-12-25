@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from tools import neural_relations as nr
+from research.scripts import neural_relations as nr
 
 
 PAIR = dict(en='Build a deck and play cards. ' * 34, zh='建造防御塔并保护村庄。' * 90)

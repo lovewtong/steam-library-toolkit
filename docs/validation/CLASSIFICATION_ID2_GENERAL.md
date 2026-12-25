@@ -7,23 +7,23 @@
 在安装了项目依赖的源码目录运行，无需模型权重或 Steam 登录。预先计算的分数用于重放实验。所有路径均只读。
 
 ```sh
-python tools/benchmark_general.py --summary
-python tools/benchmark_general.py --review reverse
-python tools/benchmark_general.py --explain 324740
-python tools/benchmark_general.py --stress
+python research/scripts/benchmark_general.py --summary
+python research/scripts/benchmark_general.py --review reverse
+python research/scripts/benchmark_general.py --explain 324740
+python research/scripts/benchmark_general.py --stress
 ```
 
-- [复算工具](../../tools/benchmark_general.py)不带参数时同时输出两份单独评阅、共同主类、各类别、预测集合和反向混淆矩阵。主类两次相同且明确才计对错，另两位 Y/N/? 记录 RPG 是否有主要或次要依据，不替代主类。
+- [复算工具](../../research/scripts/benchmark_general.py)不带参数时同时输出两份单独评阅、共同主类、各类别、预测集合和反向混淆矩阵。主类两次相同且明确才计对错，另两位 Y/N/? 记录 RPG 是否有主要或次要依据，不替代主类。
 - `--review all` 按 AppID 列出与表格有分歧的可改项目。`reverse` 仅列原类明确且非 RPG、至少一条模型路径首选 RPG 的项目，按加权模型的 RPG 权重降序。这两条命令与 `--explain` 都不读取本批评阅。展示多条候选不等于多位独立评审。
 - `--stress` 读取参考答案，对同一批可改且有共同主类的游戏分别假设表格原类是动作和射击。它在核对实际反向样本数后追加，仅用于压力测试。两次结果使用相同的文案和答案，不能相加。
-- 仓库包含[开发折外分数](../../tests/fixtures/classification-general-development.json)、[校准分数](../../tests/fixtures/classification-general-calibration.json)、[公开样本特征](../../tests/fixtures/classification-general-holdout.json)及[独立评阅](../../tests/fixtures/classification-general-assessment.json)。每份文件固定摘要，答案绑定公开特征和顺序。可复算分数尺度、集合、表格和所有决策。原始文案、训练矩阵、匿名对照表和模型文件仅留本地。仓库不能独立重训或复原商店页面。
+- 仓库包含[开发折外分数](../../research/tests/fixtures/classification-general-development.json)、[校准分数](../../research/tests/fixtures/classification-general-calibration.json)、[公开样本特征](../../research/tests/fixtures/classification-general-holdout.json)及[独立评阅](../../research/tests/fixtures/classification-general-assessment.json)。每份文件固定摘要，答案绑定公开特征和顺序。可复算分数尺度、集合、表格和所有决策。原始文案、训练矩阵、匿名对照表和模型文件仅留本地。仓库不能独立重训或复原商店页面。
 
 ## 训练和隔离
 
 1. 从旧的 824 条公开训练记录开始，含 788 条去关联记录与 36 条弱标签。重建 TF-IDF 和 MiniLM 两个岭回归头，与旧权重最大差均为 0。加入[上轮](CLASSIFICATION_ID2_RISK.md) 30 条共同明确的储备，重新检查关联，共 854 条。按 A 动作、S 射击、R 角色扮演、T 策略、P 益智休闲、M 模拟经营、N 独立其他、D 体育竞速分布为 199、113、48、69、228、65、110、22。旧数据包含模型评阅和弱标签。
 2. 特征使用英文简介，遮去名称及链接，短介优先，重复段落只用一次，最多 900 字符和 256 个分词单元。沿用冻结的 all-MiniLM-L6-v2 编码器，未更新 Transformer 参数。对每个头单独拟合无截距的岭回归，正则系数为 1，标签为八维独热向量。加权版本按训练折内的类别频率分配权重 `clip(sqrt(n / (8 * n_class)), 0.5, 2)`。将特征和目标逐行乘以权重的平方根再求解。两个头按类别取分数均值。
 3. 将开发集按固定 AppID 散列排序轮流分成五折。每次重建训练折的词表、IDF 和分类头。由折外加权均分拟合逆温度 11.46715。另取旧评测中 163 条有答案、去关联且未参加训练的公开记录做集合校准。A/R/S 占 155 条，T 有 5 条，P/M/D 各 1 条，N 为 0。校准集明显偏斜，没有逐类或新分布覆盖保证。
-4. [模型决策](../../tools/general_model.py)比较两种集合。简单法按 1 减概率选类，累计法按严格排在该类之前的概率质量选类。名义目标 90%，两者均取旧校准分数第 148 小值，分别为 0.90597、0.83707。并列一起保留，不做随机截断。累计法采用确定性规则，未实现论文中的随机化 APS。参见 [Romano 等，NeurIPS 2020](https://proceedings.neurips.cc/paper_files/paper/2020/hash/244edd7e85dc81602b7615cd705545f5-Abstract.html)。
+4. [模型决策](../../research/scripts/general_model.py)比较两种集合。简单法按 1 减概率选类，累计法按严格排在该类之前的概率质量选类。名义目标 90%，两者均取旧校准分数第 148 小值，分别为 0.90597、0.83707。并列一起保留，不做随机截断。累计法采用确定性规则，未实现论文中的随机化 APS。参见 [Romano 等，NeurIPS 2020](https://proceedings.neurips.cc/paper_files/paper/2020/hash/244edd7e85dc81602b7615cd705545f5-Abstract.html)。
 5. `cost` 沿用上轮误改代价 3、错改错 0.25、改动 0.05。只有收益严格为正才模拟换类。`simple` 和 `cumulative` 额外要求集合只有首选。`nli_agreement` 额外要求 NLI 同意该首选，独立于两种集合。并列、原类未知、命中内置修正或已知名称保护时保留原类。所有 `suggestion` 为空。
 
 ## 新样本和范围

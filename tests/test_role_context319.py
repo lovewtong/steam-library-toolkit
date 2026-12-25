@@ -1,7 +1,7 @@
 """Counterfactual wording pairs. Only synthetic text enters this test."""
 import unittest
 
-from tools import audit_role_context, role_context
+from research.scripts import audit_role_context, role_context
 
 
 class RoleContextTests(unittest.TestCase):

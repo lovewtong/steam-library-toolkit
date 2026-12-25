@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import evidence_review as review
+from research.scripts import evidence_review as review
 
 
 def sample():

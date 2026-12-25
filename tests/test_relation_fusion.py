@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import human_panels, relation_fusion as fusion
+from research.scripts import human_panels, relation_fusion as fusion
 
 
 class FusionTests(unittest.TestCase):
@@ -94,7 +94,7 @@ class FusionTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as path:
             report = Path(path) / 'desk.html'
-            cmd = [sys.executable, '-B', str(root / 'tools/relation_fusion.py'), '--input',
+            cmd = [sys.executable, '-B', str(root / 'research/scripts/relation_fusion.py'), '--input',
                    str(root / 'examples/id2-fusion.json'), '--html', str(report)]
             p = subprocess.run(cmd, cwd=path, capture_output=True, check=True)
             self.assertEqual(len(json.loads(p.stdout)['rows']), 10)

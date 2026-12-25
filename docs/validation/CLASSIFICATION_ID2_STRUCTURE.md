@@ -11,9 +11,9 @@
 在仓库根目录运行，选择尚不存在的 HTML 文件。内置样例和公开复算无需登录、网络或模型权重。
 
 ```console
-python tools/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html
-python tools/benchmark_event_structure.py
-python tools/agency_calibration.py
+python research/scripts/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html
+python research/scripts/benchmark_event_structure.py
+python research/scripts/agency_calibration.py
 ```
 
 - [样例](../../examples/id2-structure.json)由中文短句组成。HTML 可以筛选多动作、委托、自动结果、首选变化和待核项。页面含原句，请只保存在本地。
@@ -27,8 +27,8 @@ python tools/agency_calibration.py
 先让两名读者分别在 A、B 页面选择第一个具体的玩家动作，保留紧连的补语。没有或存疑时使用对应选项。导出的答卷可在原席位重新导入、改选并另存。最后再查看模型依据。
 
 ```console
-python tools/verb_review.py --input ../review/input.json --html-dir ../review/blind
-python tools/benchmark_event_structure.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --syntax
+python research/scripts/verb_review.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/benchmark_event_structure.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --syntax
 ```
 
 摘要、席位和区间需要匹配。单份答卷或没有一致项时不计算准确率。工具不能验证读者身份或独立性。校正只影响复核指标。页面只采集首选，主体和关系需要另行标注。

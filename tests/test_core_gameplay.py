@@ -3,9 +3,9 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_core as core
-from tools import core_gameplay as gameplay
-from tools.gameplay_signals import signals
+from research.scripts import benchmark_core as core
+from research.scripts import core_gameplay as gameplay
+from research.scripts.gameplay_signals import signals
 
 
 def example(i=1, short='a puzzle game', long='', tags=None):

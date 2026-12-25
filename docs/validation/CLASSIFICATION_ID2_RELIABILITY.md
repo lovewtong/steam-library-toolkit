@@ -7,15 +7,15 @@
 在仓库根目录运行以下命令。评分、复训和排序使用随源码保存的数值，可以断网执行，无需 Steam、模型包或机器学习依赖。
 
 ```powershell
-python tools/benchmark_reliability.py --summary
-python tools/benchmark_reliability.py --json
-python tools/benchmark_reliability.py --review errors --budget 10
-python tools/benchmark_reliability.py --review role --budget 30
-python tools/benchmark_reliability.py --review role_loss
-python tools/benchmark_reliability.py --review changes
-python tools/benchmark_reliability.py --explain APPID
-python tools/fit_reliability.py
-python tools/fit_reliability.py --cross-validate
+python research/scripts/benchmark_reliability.py --summary
+python research/scripts/benchmark_reliability.py --json
+python research/scripts/benchmark_reliability.py --review errors --budget 10
+python research/scripts/benchmark_reliability.py --review role --budget 30
+python research/scripts/benchmark_reliability.py --review role_loss
+python research/scripts/benchmark_reliability.py --review changes
+python research/scripts/benchmark_reliability.py --explain APPID
+python research/scripts/fit_reliability.py
+python research/scripts/fit_reliability.py --cross-validate
 ```
 
 将 APPID 换成复核列表中的数字。解释和队列均不读取本轮评阅文件。四个视图依次按原类出错风险、漏标 RPG 可能性、原有 RPG 可能误标、新旧策略分歧筛选或排序。原类风险为 1 减原类概率，漏标按 RPG 概率排序，同分按编号升序。未决项也占复核名额。`role_loss` 关注原表已标 RPG 的游戏，`lost_rpg` 单独统计把正确 RPG 改错的次数。
@@ -25,7 +25,7 @@ python tools/fit_reliability.py --cross-validate
 使用[匿名输入示例](../../examples/id2-reliability.json)，仅有类型和标签时可将两个文本字段都留空并省略 `--models`。有文本时沿用 [3.11 本地模型](CLASSIFICATION_ID2_GAMEPLAY.md)，需要 NumPy、ONNX Runtime 和 tokenizers。程序只读本地文件，逐条按输入顺序返回 JSON。
 
 ```powershell
-python tools/reliability_inference.py --input examples/id2-reliability.json --models MODEL_DIR
+python research/scripts/reliability_inference.py --input examples/id2-reliability.json --models MODEL_DIR
 ```
 
 - 原类代码为 A 动作冒险、S 射击、R 角色扮演、T 策略、P 休闲益智、M 模拟经营、N 其他。D 是体育竞速，`-` 是未知原类。传入真实的 `protected` 布尔值。匿名输入不含身份，工具本身无法检查游戏是否有人工覆盖。
@@ -117,7 +117,7 @@ python tools/reliability_inference.py --input examples/id2-reliability.json --mo
 | 50 | 38（9） | 41（8） | 0（9） | 0（8） |
 
 - 模拟删去 RPG 类型后重新算原类，36 款变为可改非 RPG。这 36 款中有 9 款明确 RPG。置信筛选找回 2 款、误报 1 款。融合找回 4 款、误报 0 款。再屏蔽同一位置上全部已映射的 RPG 标签（含整个复合标签，后续标签不升位），融合找回 0 款，误报 0 款。这组模拟不计入自然召回。
-- 看到本批没有确认漏标后，另做 `python tools/diagnose_role_ranking.py`。依次留出一批旧游戏，用其余四批重训。五批原类非 RPG 且可改的明确样本有 75、57、29、48、113 款。融合下的 6 款漏标分别排第 1、2 名，第 1 名，第 1 名，第四批没有，第五批第 2、8 名。它们全部低于改判要求。同样本重训找回 1 款，误报 1 款。历史诊断排除了未决项，不能把各批排名合并成一张榜，也不能与 3.13 含未决项的队列直接相比。
+- 看到本批没有确认漏标后，另做 `python research/scripts/diagnose_role_ranking.py`。依次留出一批旧游戏，用其余四批重训。五批原类非 RPG 且可改的明确样本有 75、57、29、48、113 款。融合下的 6 款漏标分别排第 1、2 名，第 1 名，第 1 名，第四批没有，第五批第 2、8 名。它们全部低于改判要求。同样本重训找回 1 款，误报 1 款。历史诊断排除了未决项，不能把各批排名合并成一张榜，也不能与 3.13 含未决项的队列直接相比。
 
 ## 离线成本与采用范围
 

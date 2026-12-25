@@ -1,7 +1,7 @@
 
 import unittest
 
-from tools import play_relations as facts, relation_policy as policy
+from research.scripts import play_relations as facts, relation_policy as policy
 
 
 class TestRelations(unittest.TestCase):

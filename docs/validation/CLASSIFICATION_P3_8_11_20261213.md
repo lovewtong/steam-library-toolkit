@@ -9,21 +9,21 @@
 在源码目录下运行，不需要网络、Steam 登录或个人库。
 
 ```powershell
-python tools/benchmark_overlap.py --summary
-python tools/benchmark_overlap.py --explain 3044100
-python tools/benchmark_overlap.py --locales
-python tools/benchmark_overlap.py
-python tools/overlap_language.py
+python research/scripts/benchmark_overlap.py --summary
+python research/scripts/benchmark_overlap.py --explain 3044100
+python research/scripts/benchmark_overlap.py --locales
+python research/scripts/benchmark_overlap.py
+python research/scripts/overlap_language.py
 python -m unittest discover -s tests -p "*overlap*.py"
 ```
 
-[评测脚本](../../tools/benchmark_overlap.py)的 `examples` 给出发生改类或有次类候选的记录。`--explain` 不显示参考主次类，可以查看每组标签的原始位置、支持的玩法、计票和保留原因。`--locales` 在两种语言都有参考的相同游戏上核对主类。各组单独计分。
+[评测脚本](../../research/scripts/benchmark_overlap.py)的 `examples` 给出发生改类或有次类候选的记录。`--explain` 不显示参考主次类，可以查看每组标签的原始位置、支持的玩法、计票和保留原因。`--locales` 在两种语言都有参考的相同游戏上核对主类。各组单独计分。
 
 ## 哪些标签算一份证据
 
 标签有上下位关系，同一特征也可能出现在多个标签里。Zhou 等人在 [Hierarchy-Aware Global Model for Hierarchical Text Classification](https://aclanthology.org/2020.acl-main.104/) 中研究了如何利用标签结构。本轮仅借鉴显式表示标签关系的思路。分组来自本项目的人工规则，未训练论文中的模型。
 
-[判断代码](../../tools/tag_overlap.py)的输入只有类型、前五个标签、从介绍提取的证据和目标记录，不传游戏名称、AppID、抽样组、人工校正或评阅结果。
+[判断代码](../../research/scripts/tag_overlap.py)的输入只有类型、前五个标签、从介绍提取的证据和目标记录，不传游戏名称、AppID、抽样组、人工校正或评阅结果。
 
 1. `full`、`objective`、`majority`、`combined` 沿用[上一轮](CLASSIFICATION_P3_8_10_20261213.md)的计分对照。依次为原双语方案、具体目标、标签多数票和目标加多数票。没有明确证据才尝试标签回退。新评测另外对照 `objective`，防止把恢复原来的目标判断算作新算法的收益。
 2. `collapsed` 把 Puzzle Platformer（5537）拆为解谜、平台操作，把 Action RPG（4231）拆为角色扮演、动作战斗。复合标签只提供可能的玩法，不算独立证明。FPS、第三人称射击、Shooter 等在射击组只投一票。每类每个玩法组最多计一次，须超过全部玩法组的一半才改变建议。
@@ -34,9 +34,9 @@ python -m unittest discover -s tests -p "*overlap*.py"
 
 ## 选取与标注
 
-[历史排除清单](../../tools/overlap_history.py)包括前期搜索中的 6,053 个 AppID、上一轮完整搜索窗口新增的 2,308 个 ID，以及八份早期评测中额外的 305 个 ID。共 8,666 个。八份评测的 415 个不同 ID 已覆盖基准提交的 410 项内置校正。只有历史成员资格参与排除，预测和重放不读取以后可能改变的校正值。
+[历史排除清单](../../research/scripts/overlap_history.py)包括前期搜索中的 6,053 个 AppID、上一轮完整搜索窗口新增的 2,308 个 ID，以及八份早期评测中额外的 305 个 ID。共 8,666 个。八份评测的 415 个不同 ID 已覆盖基准提交的 410 项内置校正。只有历史成员资格参与排除，预测和重放不读取以后可能改变的校正值。
 
-[抽样脚本](../../tools/overlap_sample.py)使用美区公开商店，英文界面，筛选支持英语的已发行游戏，按 `Released_DESC` 排序。每个标签组合最多取三页，每页 100 项。窗口号为查询序号乘 1,000 加偏移量 0、100 或 200。先排除历史记录和重复 AppID，再根据第一次出现的前五标签判断资格。各组按 `SHA256("slt-p3-8.11-v1:" + 十进制 AppID)` 升序取前 24 款，不补抽。
+[抽样脚本](../../research/scripts/overlap_sample.py)使用美区公开商店，英文界面，筛选支持英语的已发行游戏，按 `Released_DESC` 排序。每个标签组合最多取三页，每页 100 项。窗口号为查询序号乘 1,000 加偏移量 0、100 或 200。先排除历史记录和重复 AppID，再根据第一次出现的前五标签判断资格。各组按 `SHA256("slt-p3-8.11-v1:" + 十进制 AppID)` 升序取前 24 款，不补抽。
 
 | 组别 | 查询顺序与标签对 | 前五标签要求 | 合格 | 抽取 |
 | --- | --- | --- | ---: | ---: |
@@ -98,7 +98,7 @@ python -m unittest discover -s tests -p "*overlap*.py"
 
 ## 语言复核
 
-[语言筛查](../../tools/overlap_language.py)只保存词数、常见英语词命中数和不同命中词数量。少于 30 个词标为 `short`。其余需要至少 3 个不同常见词且占比不低于 6%，否则标为 `review`。这是筛查线索，不会移除评测记录，也不会改变分类。可以用 `--text-file` 检查本地 UTF-8 说明文件。
+[语言筛查](../../research/scripts/overlap_language.py)只保存词数、常见英语词命中数和不同命中词数量。少于 30 个词标为 `short`。其余需要至少 3 个不同常见词且占比不低于 6%，否则标为 `review`。这是筛查线索，不会移除评测记录，也不会改变分类。可以用 `--text-file` 检查本地 UTF-8 说明文件。
 
 - 旧样本 4971930 的捷克语说明有 194 个词、11 次命中，被标为待复核。此次 72 份长介绍有 71 份通过，3580440 仅有 22 个词。独立复看盲化片段，72 份均以英语为主。只有一个已知反例，尚未建立通用语言检测能力。
 - 简体中文对照中有 22 款通过字段筛选，18 款能在两种语言下共同评分，1413660 的主类参考存在分歧。下表每格依次为英文、中文参考下的命中数，固定预测及 AppID。次类仅按英文评阅结果统计。
@@ -125,7 +125,7 @@ python -m unittest discover -s tests -p "*overlap*.py"
 - 新版目标识别对否定语气、非玩家行为和选项归属增加限制。在 191 款旧游戏的原始材料上重新提取，4 款减少了线索，主类均未变化。复杂省略和多主语句仍有歧义。旧版动作识别是另一条路径，仍可能将他人寻找隐藏物品当成玩家动作。
 - 调用详情页前先固定首版主类规则，采集期间依据合成反例加固目标保护、主语和否定语气。后续补充了对照分数和主次颠倒计数。使用初版和复审版重放三批共 263 份可用记录，主类和次类建议均一致。三个集合中，保守方案都没有相对 `objective` 实际改类，只有合成测试触发了改类分支。
 - 抽中的 72 款详情页前五标签与首次搜索记录逐位吻合。对 16 款有方案差异或次类候选的游戏重新请求中英文详情页，抽取的关键字段与首次一致。
-- 仓库只保存[主样本](../../tests/fixtures/classification-overlap.json)、[中文主类参考](../../tests/fixtures/classification-overlap-locales.json)及[语言筛查计数](../../tests/fixtures/classification-overlap-language.json)。回放可验证数据关联、判断和计分，无法复原动态页面和原始盲评过程。AI 评阅和算法都使用商店材料，有共同偏差，不能代替人工实玩或全库准确率验收。
+- 仓库只保存[主样本](../../research/tests/fixtures/classification-overlap.json)、[中文主类参考](../../research/tests/fixtures/classification-overlap-locales.json)及[语言筛查计数](../../research/tests/fixtures/classification-overlap-language.json)。回放可验证数据关联、判断和计分，无法复原动态页面和原始盲评过程。AI 评阅和算法都使用商店材料，有共同偏差，不能代替人工实玩或全库准确率验收。
 
 | 文件 | SHA-256（LF 换行） |
 | --- | --- |

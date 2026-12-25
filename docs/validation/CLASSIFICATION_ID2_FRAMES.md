@@ -9,8 +9,8 @@
 按[使用说明](../../USAGE.zh.md)安装项目并激活虚拟环境。从仓库根目录运行，使用新的输出文件名。第一条命令生成合成示例对照页，第二条复算冻结文案与合成对照题的指标。
 
 ```powershell
-python tools/semantic_calibration.py --input examples/id2-frames.json --html example-report.html
-python tools/benchmark_frames.py --json
+python research/scripts/semantic_calibration.py --input examples/id2-frames.json --html example-report.html
+python research/scripts/benchmark_frames.py --json
 ```
 
 真实输入采用[上一轮的匿名格式](CLASSIFICATION_ID2_EVIDENCE.md)，每一项只有 `lang` 和 `text`，语言为 `zh` 或 `en`，最多 360 个 Unicode 码点。输入前先移除账号、链接等私人信息。报告包含可读原句，请不要公开。程序仅遮蔽部分常见编号与链接。
@@ -18,9 +18,9 @@ python tools/benchmark_frames.py --json
 把命令中的 `sentences.json` 换成自己的材料。
 
 ```powershell
-python tools/human_panels.py --input sentences.json --html-dir review
-python tools/human_panels.py --input sentences.json --a A.json --b B.json
-python tools/semantic_calibration.py --input sentences.json --a A.json --b B.json --html comparison.html
+python research/scripts/human_panels.py --input sentences.json --html-dir review
+python research/scripts/human_panels.py --input sentences.json --a A.json --b B.json
+python research/scripts/semantic_calibration.py --input sentences.json --a A.json --b B.json --html comparison.html
 ```
 
 1. 第一条命令新建目录。将其中的 `A.html`、`B.html` 分别交给两名读者，彼此不看对方答卷或算法输出。两页内容相同，各自重新排序。看过参考判断的句子应单独记录或跳过。只有一位读者时可以保留个人纠错。

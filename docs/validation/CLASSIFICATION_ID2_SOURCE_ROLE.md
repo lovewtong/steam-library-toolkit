@@ -7,18 +7,18 @@
 在源码目录运行。固定样本重放和权重重训使用仓库内的数值、标签与公开游戏编号，不需要 Steam 登录或模型下载。
 
 ```powershell
-python tools/benchmark_source_role.py --summary
-python tools/benchmark_source_role.py --json
-python tools/benchmark_source_role.py --review reverse --budget 20
-python tools/benchmark_source_role.py --explain APPID
-python tools/fit_source_role.py --previous
-python tools/fit_source_role.py
-python tools/diagnose_role_support.py
+python research/scripts/benchmark_source_role.py --summary
+python research/scripts/benchmark_source_role.py --json
+python research/scripts/benchmark_source_role.py --review reverse --budget 20
+python research/scripts/benchmark_source_role.py --explain APPID
+python research/scripts/fit_source_role.py --previous
+python research/scripts/fit_source_role.py
+python research/scripts/diagnose_role_support.py
 ```
 
 - 用队列里的数字替换 APPID。排序包含原 RPG、跳过关联、保护和原类未知的条目。同分按编号升序。每款游戏只占一个名额。排序和解释不读取本轮评阅答案。解释也可查看排除项，先检查 `eligible`。
-- 本轮匿名评阅页面导出的文件可用 `python tools/role_feedback.py --study 317 --answers PATH` 对照。主类对照沿用模拟资料缺失训练的八类结果，玩法对照使用有无分数和 `reverse`。不一致项只列出复核原因，未自动纳入训练。省略批次仍用 3.15。
-- 新游戏用 `python tools/source_role.py --input examples/id2-role.json --models MODEL_DIR`。按[双语示例](../../examples/id2-role.json)提供去名去链接的英文、中文、原类、保护状态、商店类型与标签编号，模型见[离线说明](CLASSIFICATION_ID2_GAMEPLAY.md)。未知原类和受保护项的 `eligible` 为假。所有方案的 `suggestion` 都为空。不改库、不写收藏。
+- 本轮匿名评阅页面导出的文件可用 `python research/scripts/role_feedback.py --study 317 --answers PATH` 对照。主类对照沿用模拟资料缺失训练的八类结果，玩法对照使用有无分数和 `reverse`。不一致项只列出复核原因，未自动纳入训练。省略批次仍用 3.15。
+- 新游戏用 `python research/scripts/source_role.py --input examples/id2-role.json --models MODEL_DIR`。按[双语示例](../../examples/id2-role.json)提供去名去链接的英文、中文、原类、保护状态、商店类型与标签编号，模型见[离线说明](CLASSIFICATION_ID2_GAMEPLAY.md)。未知原类和受保护项的 `eligible` 为假。所有方案的 `suggestion` 都为空。不改库、不写收藏。
 
 ## 为什么测两个顺序
 

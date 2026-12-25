@@ -4,7 +4,7 @@ from importlib.util import find_spec
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_learning as bench, gameplay_learning as learn, learning_review as review
+from research.scripts import benchmark_learning as bench, gameplay_learning as learn, learning_review as review
 
 
 class LearningTests(unittest.TestCase):

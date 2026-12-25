@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_role_evidence as study, role_feedback, role_metrics
+from research.scripts import benchmark_role_evidence as study, role_feedback, role_metrics
 
 
 class RoleStudyTests(unittest.TestCase):

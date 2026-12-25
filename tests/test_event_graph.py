@@ -1,8 +1,8 @@
 """Synthetic Chinese sentences, hand-marked offsets, no external data or models."""
 import unittest
 
-from tools import action_chains as chains, edge_experiment as experiment, edge_methods as methods
-from tools import event_graph as graph, predicate_pairs as pairs
+from research.scripts import action_chains as chains, edge_experiment as experiment, edge_methods as methods
+from research.scripts import event_graph as graph, predicate_pairs as pairs
 
 
 def span(text, word):

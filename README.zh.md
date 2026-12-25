@@ -169,7 +169,7 @@ git diff --check
 
 依赖审计会访问公开的漏洞数据库。Python 审计、SDK 依赖覆盖的原因和兼容检查见[依赖维护](docs/guides/DEPENDENCIES.md)。[十二月审核](docs/validation/COMPREHENSIVE_AUDIT_20261202.md)记录了 v1.3.1 包含的修复和待验收事项。
 
-根目录的八个 Python 命令保留为兼容入口。实现位于 `src/steam_library_toolkit/`，其中 `resources/` 保存页面、Schema、内置规则和 Node 桥接；示例在 `examples/`，开发脚本在 `tools/`，旧实验工具在 `legacy/`。详见[仓库结构](docs/ARCHITECTURE.md)。
+根目录的八个 Python 脚本仍可直接运行。源码在 `src/steam_library_toolkit/`，包括浏览器页面、Schema、内置规则和 Node 桥接。示例在 `examples/`，开发检查工具在 `tools/`，离线实验在 [research/](research/README.md)，已停用的工具保留在 `legacy/`。详见[仓库结构](docs/ARCHITECTURE.md)。
 
 ## 许可证
 

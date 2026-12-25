@@ -6,25 +6,22 @@ from math import comb
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / 'tests' / 'fixtures'
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / 'research' / 'tests' / 'fixtures'
+SHARED_FIXTURES = ROOT / 'tests' / 'fixtures'
 FIXTURE = FIXTURES / 'classification-tag-holdout.json'
 # Only store genres observed in the frozen fixtures. Keep free text out of the public data.
 GENRES = {'Action', 'Adventure', 'Casual', 'Design & Illustration', 'Early Access', 'Free To Play', 'Indie',
           'Massively Multiplayer', 'RPG', 'Racing', 'Simulation', 'Software Training', 'Sports', 'Strategy'}
 if not __package__:
-    sys.path.insert(0, str(ROOT / 'src'))
+    sys.path[:0] = [str(ROOT / 'src'), str(ROOT)]
 
 from steam_library_toolkit.classification import descriptions, tag_preview
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY, unique_object
 from steam_library_toolkit.classification.rules import genre_category
 
-if __package__:
-    from .classification_metrics import build_metrics, preview_prediction
-    from .evaluate_description_preview import _changes
-else:
-    from classification_metrics import build_metrics, preview_prediction
-    from evaluate_description_preview import _changes
+from tools.classification_metrics import build_metrics, preview_prediction
+from tools.evaluate_description_preview import _changes
 
 
 def _check(condition):
@@ -144,7 +141,7 @@ def load_fixture():
     raw = FIXTURE.read_bytes().replace(b'\r\n', b'\n')
     fixture = json.loads(raw, object_pairs_hook=unique_object)
     _check(set(fixture) == {'windows', 'rows'} and set(fixture['windows']) == {'0', '1500', '6500', '18500'})
-    prior = json.loads((FIXTURES / 'classification-store-tags.json').read_bytes())
+    prior = json.loads((SHARED_FIXTURES / 'classification-store-tags.json').read_bytes())
     prior_ids = {row['appid'] for row in prior}
     expected = draw(fixture['windows'], prior_ids)
     rows = fixture['rows']

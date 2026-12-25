@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools import evidence_review, fusion_report
+from research.scripts import evidence_review, fusion_report
 
 
 class FusionReportTests(unittest.TestCase):

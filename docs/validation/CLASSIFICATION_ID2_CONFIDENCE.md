@@ -7,19 +7,19 @@
 安装项目的常规依赖，从仓库根目录运行。标准重放不需要 Steam 登录、模型文件或额外机器学习依赖。
 
 ```powershell
-python tools/benchmark_confidence.py --summary
-python tools/benchmark_confidence.py --review change
-python tools/benchmark_confidence.py --review role
-python tools/benchmark_confidence.py --review role_loss
-python tools/benchmark_confidence.py --explain APPID
-python tools/benchmark_confidence.py --refit
-python tools/benchmark_confidence.py --challenge
-python tools/benchmark_confidence.py --entailment
+python research/scripts/benchmark_confidence.py --summary
+python research/scripts/benchmark_confidence.py --review change
+python research/scripts/benchmark_confidence.py --review role
+python research/scripts/benchmark_confidence.py --review role_loss
+python research/scripts/benchmark_confidence.py --explain APPID
+python research/scripts/benchmark_confidence.py --refit
+python research/scripts/benchmark_confidence.py --challenge
+python research/scripts/benchmark_confidence.py --entailment
 ```
 
 - 不带参数会显示逐层得失、按语言单独评分、票数不足组、置信度分箱、风险曲线、候选集、不同误改代价与模拟隐藏 RPG 类型的诊断。各记录按 AppID 对齐。重复、缺失、来源不匹配或哈希错误会拒绝重放。
 - 复核视图还有 `all`（并集）、`abstain`（证据不足）、`evidence`（存在证据冲突）。`change` 列出相对 3.11 离线基线的变化。`role` 只看原类非 RPG 的疑似漏标，`role_loss` 只看 3.11 基线或新策略想移出 RPG 的记录。各视图有重叠。保护项、原类未知与关联项不进入队列。解释和复核均不打开任何评阅文件。
-- 新介绍试算用 `python tools/benchmark_confidence.py --input examples/id2-bilingual.json --models MODEL_DIR`。沿用 [3.11 双语模型包](CLASSIFICATION_ID2_GAMEPLAY.md) 中的 MiniLM 和 E5、983 款训练头和原来的校验要求，可选加 `--nli NLI_DIR` 进行英语证据检查。输入只含原类、布尔保护标记及去名去链接的英中文本。需要本机的 NumPy、ONNX Runtime 和 tokenizers。模型和原始文案不随仓库分发。新输入的结果取决于文案质量。
+- 新介绍试算用 `python research/scripts/benchmark_confidence.py --input examples/id2-bilingual.json --models MODEL_DIR`。沿用 [3.11 双语模型包](CLASSIFICATION_ID2_GAMEPLAY.md) 中的 MiniLM 和 E5、983 款训练头和原来的校验要求，可选加 `--nli NLI_DIR` 进行英语证据检查。输入只含原类、布尔保护标记及去名去链接的英中文本。需要本机的 NumPy、ONNX Runtime 和 tokenizers。模型和原始文案不随仓库分发。新输入的结果取决于文案质量。
 - A 动作冒险，S 射击，R 角色扮演，T 策略，P 休闲益智，M 模拟经营，N 其他，D 体育竞速。原类未知记作 `-`，评阅未决记作 `?`。首选与候选集仅供诊断。所有策略保留受保护项和空原类，`suggestion` 始终为空，程序没有 Steam 写回路径。
 
 ## 如何估计判断的可靠程度
@@ -27,13 +27,13 @@ python tools/benchmark_confidence.py --entailment
 原模型的八个输出是线性分数。四个视图共享文本或编码器，不能把四票当成四次独立确认。保留每类的三个量，分别为四视图平均分 s、没有并列的首选所占比例 v、是否与现有表格一致的指示量 t。一个 AppID 只算一个训练单位。
 
 1. 在 3.10 的 96 款和 3.11 的 72、34 款上拟合。只用更早的 983 款训练头。3.12 的新头已经见过这些数据，未参与。拟合集与 983、旧校准 163、后续 60 及本轮样本按 ID 隔离。历史评阅此前用于开发，不再当作新样本。
-2. `raw` 对原始 s 做 softmax，仅作未经校准的参照。`temperature` 使用 softmax(a s)，a 为 15.833879。它改变概率尺度，保持排序。`joint` 使用 softmax(a s + b v + c t)，参数约 15.491251、0.021948、1.514670。b 很小，不能据此把投票当成独立置信度。以平均多类对数损失加 0.00005 倍系数平方和为目标，用牛顿迭代求解。[校准代码](../../tools/gameplay_calibration.py)提供独立复算。温度缩放参考 [Guo 等，ICML 2017](https://proceedings.mlr.press/v70/guo17a.html)，联合拟合是本项目设计。
+2. `raw` 对原始 s 做 softmax，仅作未经校准的参照。`temperature` 使用 softmax(a s)，a 为 15.833879。它改变概率尺度，保持排序。`joint` 使用 softmax(a s + b v + c t)，参数约 15.491251、0.021948、1.514670。b 很小，不能据此把投票当成独立置信度。以平均多类对数损失加 0.00005 倍系数平方和为目标，用牛顿迭代求解。[校准代码](../../research/scripts/gameplay_calibration.py)提供独立复算。温度缩放参考 [Guo 等，ICML 2017](https://proceedings.mlr.press/v70/guo17a.html)，联合拟合是本项目设计。
 3. 使用 3.12 的 60 款明确参照单独设定候选集阈值。对正确类别取 1 − p，从小到大选第 55 项。保留满足 1 − p ≤ 0.939760077358 的全部类别。分位数向上取整到小数点后 12 位，边界包含相等。使用简单分割共形候选集，区别于累积概率法，候选集方法的相关研究见 [Romano 等，NeurIPS 2020](https://proceedings.neurips.cc/paper_files/paper/2020/hash/244edd7e85dc81602b7615cd705545f5-Abstract.html)。目标覆盖 90%。刻意改变抽样比例和只选明确参照会影响可交换性，不能保证新样本、各类别或个人库达到 90%。202 款含 1 款保护项，60 款含 1 款未知原类，都用于概率评估，均不允许模拟换类。
-4. [评估代码](../../tools/confidence_metrics.py)同时报告自然对数损失（真实类概率下限 1e-15）、多类 Brier（各类平方误差求和后逐款平均）、十个等宽箱的最高概率校准误差 ECE。三项越小越好。ECE 受分箱及样本规模影响，应同时看每箱样本数。参考 [Vaicenavicius 等，AISTATS 2019](https://proceedings.mlr.press/v89/vaicenavicius19a.html) 和 [Ovadia 等，NeurIPS 2019](https://proceedings.neurips.cc/paper/2019/hash/8558cb408c1d76621371888657d2eb1d-Abstract.html)。
+4. [评估代码](../../research/scripts/confidence_metrics.py)同时报告自然对数损失（真实类概率下限 1e-15）、多类 Brier（各类平方误差求和后逐款平均）、十个等宽箱的最高概率校准误差 ECE。三项越小越好。ECE 受分箱及样本规模影响，应同时看每箱样本数。参考 [Vaicenavicius 等，AISTATS 2019](https://proceedings.mlr.press/v89/vaicenavicius19a.html) 和 [Ovadia 等，NeurIPS 2019](https://proceedings.neurips.cc/paper/2019/hash/8558cb408c1d76621371888657d2eb1d-Abstract.html)。
 
 ## 模拟换类与弃权
 
-[选择性判断](../../tools/selective_gameplay.py)按顺序计算以下策略，供在同一批游戏上比较。
+[选择性判断](../../research/scripts/selective_gameplay.py)按顺序计算以下策略，供在同一批游戏上比较。
 
 | 名称 | 含义 |
 | --- | --- |
@@ -45,7 +45,7 @@ python tools/benchmark_confidence.py --entailment
 
 同分不改。已知保护或未知原类记为 locked。首选就是原类且达到门槛记为 keep。达到改判条件记为 simulate，其他均为 abstain 并保留原类。只把正确改判的收益设为 1，误伤原有正确结果的代价设为 2，错到错代价暂按零处理，另外完整计数。比较 1、2、4、8 四个代价的敏感性。门槛和代价是实验设定，不能代替维护者的实际偏好。
 
-支持至少来自两种语言和两种编码器。仅两票时需要相符行为并排除原类的相反支持。[双语玩法线索](../../tools/activity_signals.py)包括竞速目标、亲自运动、经营操作、角色决策、普通升级与战术指挥。经营线索可否决竞速，单纯升级不足以提议 RPG，原类为策略且有指挥线索时不转 RPG，原类为 RPG 且有明确角色线索时不换类。明确的否定、非玩家和可选行为在分句中抑制匹配。表达省略、冷门玩法、复杂转折和跨句关系可能漏掉，人为设计的词组也可能误判。
+支持至少来自两种语言和两种编码器。仅两票时需要相符行为并排除原类的相反支持。[双语玩法线索](../../research/scripts/activity_signals.py)包括竞速目标、亲自运动、经营操作、角色决策、普通升级与战术指挥。经营线索可否决竞速，单纯升级不足以提议 RPG，原类为策略且有指挥线索时不转 RPG，原类为 RPG 且有明确角色线索时不换类。明确的否定、非玩家和可选行为在分句中抑制匹配。表达省略、冷门玩法、复杂转折和跨句关系可能漏掉，人为设计的词组也可能误判。
 
 区分两种风险。预测风险曲线在有明确参照的样本上按最高概率筛选，统计已判断项中有多少错误。实际模拟换类的覆盖分母为原类可改且参照明确的样本，风险分子包括误改和错到错，分母为已换类的明确项。零分母留空，附 95% Wilson 区间。未决参照只计变更。分组定向抽样与 AI 评阅误差不在这个区间内。风险与覆盖的比较参考 [Geifman 与 El-Yaniv，NeurIPS 2017](https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html)。
 
@@ -63,7 +63,7 @@ python tools/benchmark_confidence.py --entailment
 
 24 组同背景换玩法的独立 AI 合成题，每组两条中英介绍，去掉原类后比较。旧三票在 48 条中对 16，错 5，另 27 没有达三票。联合首选对 24 条，全对 3 组，候选集覆盖 38 条。没有原类时，输入与校准样本分布差别更大。新增的直接线索与目标类别对应仅 2 条，这个计数只覆盖 D、M、R、T 的专门线索，不能当成所有行为抽取的准确率。样本未参与训练。
 
-在已看到合成题汇总、尚未开始本批公开游戏评阅时，另行固定[英语推断](../../tools/gameplay_entailment.py)作为补充对照。使用之前核验的 [nli-MiniLM2-L6-H768 固定版本](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/tree/b95119ce93d3e065de6214e38cd4a97b0f2f2c6d)。每款英文介绍与八个玩法假设分别组成输入，最多 256 个 token，必要时只截短介绍。每对文本的蕴涵分数为该模型三种关系的 softmax 输出。八个假设不是互斥的，分数不能解释为八分类概率。换类时取候选与原类的蕴涵分数之差。veto 在差值不超过 −0.20 时阻止改判，confirm 仅在差值至少 0.20 时放行。两者均不能提出新类。此项结果与主实验单列。
+在已看到合成题汇总、尚未开始本批公开游戏评阅时，另行固定[英语推断](../../research/scripts/gameplay_entailment.py)作为补充对照。使用之前核验的 [nli-MiniLM2-L6-H768 固定版本](https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/tree/b95119ce93d3e065de6214e38cd4a97b0f2f2c6d)。每款英文介绍与八个玩法假设分别组成输入，最多 256 个 token，必要时只截短介绍。每对文本的蕴涵分数为该模型三种关系的 softmax 输出。八个假设不是互斥的，分数不能解释为八分类概率。换类时取候选与原类的蕴涵分数之差。veto 在差值不超过 −0.20 时阻止改判，confirm 仅在差值至少 0.20 时放行。两者均不能提出新类。此项结果与主实验单列。
 
 可复核范围包括 1,535 个仓内历史 ID 和本轮 208 条抽样去向。其余历史排除及源文案查重需使用本地记录。本轮排除 24 款中文过短、4 款英语页内容不符、1 款英语页身份不符，179 款中再排除 10 款关联样本，最终有 169 款。其中 1 款原类未知、1 款有保护，167 款允许模拟改判。两种语言分别独立评阅，中文按固定编号拆成两份，由两位评阅者分别处理，每款均只有一份中文和一份英文判断。
 
