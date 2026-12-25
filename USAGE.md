@@ -245,6 +245,8 @@ Run `python tools/gameplay_events.py --input examples/id2-events.json --html eve
 
 Use `python tools/player_verbs.py --input examples/id2-verbs.json` to locate the first playable action even when no goal or effect is stated. The [Chinese verb study](docs/validation/CLASSIFICATION_ID2_VERBS.md) includes a private two-reader workflow and optional offline segmentation comparisons.
 
+Run `python tools/action_agency.py --input examples/id2-agency.json --html agency.html` to compare playable actions, actors and rejection reasons. [Action attribution](docs/validation/CLASSIFICATION_ID2_AGENCY.md) covers the offline benchmark and private review.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

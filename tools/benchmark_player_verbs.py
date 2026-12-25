@@ -166,7 +166,7 @@ def summarize(rows, methods):
     return output
 
 
-def paired(rows, method='rules', baseline='dictionary', draws=5000):
+def paired(rows, method='rules', baseline='dictionary', draws=5000, *, seed=329):
     if type(draws) is not int or draws <= 0 or len({r['id'] for r in rows}) != len(rows):
         raise ValueError('Require positive draws and one observation per game')
     data = []
@@ -184,9 +184,9 @@ def paired(rows, method='rules', baseline='dictionary', draws=5000):
         a, b, c, d = map(sum, zip(*group))
         return (c/d if d else 0.) - (a/b if b else 0.)
 
-    result = dict(seed=329, draws=draws, games=len(data), baseline=baseline, method=method, delta=None, ci95=None)
+    result = dict(seed=seed, draws=draws, games=len(data), baseline=baseline, method=method, delta=None, ci95=None)
     if any(r['truth'] not in (None, ['N']) for r in rows):
-        rng = Random(329)
+        rng = Random(seed)
         dist = sorted(delta(rng.choices(data, k=len(data))) for _ in range(draws))
         result.update(delta=delta(data), ci95=[dist[(draws-1)//40], dist[(39*draws-1)//40]])
     return result
@@ -209,7 +209,8 @@ def contrast():
     picks = []
     for i, (item, snippet, r) in enumerate(zip(_load('frozen')['rows'][180:], snippets, reports, strict=True)):
         p = _audit(item)
-        if (item[:3] != [i, -1, len(snippet['text'])] or
+        candidates = [[v['span'], v['origin']] for v in r['proposals']]
+        if (item[:3] != [i, -1, len(snippet['text'])] or item[5] != candidates or
                 any(p[k] != r['picks'][k] for k in ('rules', 'dictionary'))):
             raise ValueError('Contrast replay changed')
         picks.append(p)

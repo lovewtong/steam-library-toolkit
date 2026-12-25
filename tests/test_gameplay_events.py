@@ -60,6 +60,8 @@ class Events(unittest.TestCase):
         for text, actor, verb in (('村民使用钥匙打开宝箱。', '村民', '使用'),
                                   ('敌人就会收集木材来修建城墙。', '敌人', '收集'),
                                   ('现在村民们使用钥匙打开宝箱。', '村民们', '使用'),
+                                  ('所有敌人都会使用钥匙打开宝箱。', '敌人', '使用'),
+                                  ('你的敌人使用钥匙打开宝箱。', '敌人', '使用'),
                                   ('你击败敌人后， 守卫使用钥匙打开宝箱。', '守卫', '使用')):
             with self.subTest(text=text):
                 g = ev.graph(text)
@@ -67,7 +69,11 @@ class Events(unittest.TestCase):
                 self.assertEqual([e['status'] for e in g['edges']], ['block'])
                 source = show(text, g['nodes'][g['edges'][0]['source']])
                 self.assertEqual((source['actor'], source['verb']), (actor, verb))
-        self.assertEqual(ev.graph('敌人按下开关后，使用钥匙打开宝箱。')['selected'], ['N'])
+        for actor in ('敌人', '你的敌人', '玩家的所有敌人'):
+            with self.subTest(actor=actor):
+                self.assertEqual(ev.graph(actor+'按下开关后，使用钥匙打开宝箱。')['selected'], ['N'])
+        self.assertEqual(ev.graph('你的敌人按下开关后，你使用钥匙打开宝箱。')['selected'],
+                         ['G', [11, 13], [15, 17]])
 
     def test_non_player_result_blocks_only_its_outgoing_action(self):
         for tail in ('敌人就会打开宝箱来获得奖励。', '敌人就会使用钥匙打开宝箱。'):
