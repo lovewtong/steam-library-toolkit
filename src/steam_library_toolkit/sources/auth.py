@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from contextlib import suppress
 import ctypes
 import json
 import math
@@ -49,10 +50,14 @@ def token_claims(token):
         raise ValueError("Steam 凭据格式无效，请重新 --login") from None
 
 
+def valid_steam_id64(value):
+    return isinstance(value, str) and len(value) == 17 and value.isascii() and value.isdigit()
+
+
 def validate_token(token, account=None):
     data = token_claims(token)
     identity = data.get("sub")
-    if not isinstance(identity, str) or not identity.isascii() or not identity.isdigit() or len(identity) != 17:
+    if not valid_steam_id64(identity):
         raise ValueError("Steam 凭据账号无效")
     if account and identity != account:
         raise AccountMismatchError("认证账号与指定 Steam ID 不一致")
@@ -199,20 +204,25 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
     on_progress("Steam 客户端：本地凭据已读取，准备连接（尚未完成服务器认证）" if local_session
                 else "Steam 客户端：准备启动认证与采集")
     events = queue.Queue()
+    reader_started = threading.Event()
     process = subprocess.Popen(
         [node, str(helper)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         text=True, encoding="utf-8", env={**node_environment(), "DEBUG": "", "NODE_DEBUG": ""},
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )
     def read_events():
+        reader_started.set()
         try:
-            for line in process.stdout:
-                events.put(line)
+            with process.stdout:
+                for line in process.stdout:
+                    events.put(line)
+        except (OSError, ValueError):
+            events.put("")  # Report invalid helper output without logging pipe contents.
         finally:
             events.put(None)
     reader = threading.Thread(target=read_events, daemon=True)
-    reader.start()
     try:
+        reader.start()
         proxy = None if urllib.request.proxy_bypass("api.steampowered.com") else urllib.request.getproxies().get("https")
         on_progress("Steam 网络：使用已配置的 HTTP(S) 代理" if proxy else "Steam 网络：直连（未检测到适用的 HTTP(S) 代理）")
         process.stdin.write(json.dumps({"refresh_token": token, "steam_id": account, "login": login,
@@ -270,7 +280,10 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
                     raise AccountMismatchError("ACCOUNT_MISMATCH：缺少已验证账号")
                 if "access_token" in event:
                     raise AuthError("HELPER_PROTOCOL_INVALID", "helper 不应返回访问令牌")
-                process.wait(timeout=5)
+                try:
+                    process.wait(timeout=min(5, max(0, deadline - time.monotonic())))
+                except subprocess.TimeoutExpired:
+                    raise AuthError("HELPER_EXIT_TIMEOUT", "客户端 helper 返回结果后未按时退出，已丢弃本次结果") from None
                 if process.returncode:
                     raise AuthError("HELPER_EXIT_FAILED", "客户端 helper 未正常退出")
                 return event
@@ -278,10 +291,18 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
             raise AuthError("HELPER_START_FAILED", "客户端 helper 提前退出；请确认 Node.js 22，源码目录执行 npm ci，安装包执行 steam-library node --install")
         raise AuthError("CLIENT_TIMEOUT", f"客户端采集超时；最后阶段：{STAGES[stage]}。请检查 Steam 网络连接")
     finally:
-        if not process.stdin.closed:
-            process.stdin.close()
-        if process.poll() is None:
-            process.kill()
-        process.wait()
-        reader.join(timeout=2)
-        process.stdout.close()
+        # Keep the original diagnostic or interrupt even if exit races with kill.
+        with suppress(OSError):
+            if process.poll() is None:
+                process.kill()
+        with suppress(OSError, subprocess.TimeoutExpired):
+            process.wait(timeout=2)
+        with suppress(OSError, ValueError):
+            if not process.stdin.closed:
+                process.stdin.close()
+        if reader.ident is not None:
+            reader.join(timeout=2)
+        # Only the reader may close a pipe while it is blocked in a buffered read.
+        if not reader_started.is_set():
+            with suppress(OSError, ValueError):
+                process.stdout.close()

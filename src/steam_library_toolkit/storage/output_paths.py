@@ -64,8 +64,11 @@ def validate_output_paths(outputs, *, sources=(), allowed_pointers=(), protected
         if (target.is_dir() or target.is_relative_to(RESOURCES.resolve())
                 or any(p.name.startswith('.') and p.name.casefold().endswith(('.runs', '.failed-runs'))
                        for p in (target, *target.parents))
+                # Lock paths must remain stable files, even before their first acquisition.
+                or any(p.name.casefold().endswith('.collect.lock') for p in (target, *target.parents))
                 or any(target.is_relative_to(root) for root in run_roots)
-                or any(_same_file(target, path) for path in reserved)
+                # Creating an export directory must not occupy a future input or sidecar.
+                or any(target.is_relative_to(path) or _same_file(target, path) for path in reserved)
                 or (target.name.casefold().endswith('.current.json') and target not in pointers)):
             conflict()
         for other in targets[:index]:

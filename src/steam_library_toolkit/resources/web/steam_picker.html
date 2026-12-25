@@ -396,7 +396,18 @@
         <button type="button" data-undo="${game.appid}">撤回上次校正</button>` : '';
     }
 
+    let nameTimer = null;
+    function cancelNameFilter() {
+      if (nameTimer !== null) clearTimeout(nameTimer);
+      nameTimer = null;
+    }
+    function scheduleNameFilter(event) {
+      cancelNameFilter();
+      labelFilters();
+      if (!event?.isComposing) nameTimer = setTimeout(filter, 150);
+    }
     function filter() {
+      cancelNameFilter();
       labelFilters();
       const primary = primaryEl.value.trim();
       const sub = subEl.value.trim();
@@ -439,10 +450,9 @@
       }).join("") || '<p class="count">没有符合条件的游戏，请调整筛选条件。</p>';
     }
 
+    const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
     function escapeHtml(s) {
-      const div = document.createElement("div");
-      div.textContent = s;
-      return div.innerHTML;
+      return String(s ?? '').replace(/[&<>"']/g, ch => entities[ch]);
     }
 
     function renderMembership(game) {
@@ -487,7 +497,12 @@
     subEl.addEventListener("change", filter);
     vibeEl.addEventListener("change", filter);
     intensityEl.addEventListener("change", filter);
-    nameEl.addEventListener("input", filter);
+    nameEl.addEventListener('compositionstart', cancelNameFilter);
+    nameEl.addEventListener('compositionend', scheduleNameFilter);
+    nameEl.addEventListener('input', scheduleNameFilter);
+    nameEl.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing && nameTimer !== null) filter();
+    });
     developersEl.addEventListener('change', filter);
     publishersEl.addEventListener('change', filter);
     firstSeenYearEl.addEventListener('change', filter);
@@ -568,11 +583,10 @@
     function showReceipt(request, saved, current) {
       const action = request.action === 'undo' ? '撤回' : '校正';
       const lines = [`已保存${action}结果 · AppID ${request.appid} · 运行 ${saved.run_id}`];
-      for (const warning of new Set(Array.isArray(saved.warnings) ? saved.warnings : [])) {
-        lines.push(warning === 'COMPAT_EXPORT_FAILED'
-          ? '兼容副本写入失败，完整结果已保存在运行目录（COMPAT_EXPORT_FAILED）。'
-          : '保存告警：' + warning);
-      }
+      const warnings = Array.isArray(saved.warnings) ? saved.warnings : [];
+      lines.push(...new Set(warnings.map(warning => /^COMPAT_EXPORT_FAILED(?:[：:]|$)/.test(warning)
+        ? '兼容副本写入失败，完整结果已保存在运行目录（COMPAT_EXPORT_FAILED）。'
+        : '保存告警：' + warning)));
       if (!current) {
         lines.push('重新读取游戏库失败，请刷新页面核对已保存的运行，勿重复提交。');
       } else if (current.run_id !== saved.run_id) {
@@ -636,6 +650,7 @@
         filter();
         return run;
       } catch {
+        cancelNameFilter();
         data = [];
         activeRun = {status: '读取失败'};
         renderChoices();
@@ -648,7 +663,7 @@
         return null;
       }
     }
-    fetch('/api/libraries', {cache: 'no-store'}).then(r => r.json()).then(result => {
+    fetch('/api/libraries?active=' + encodeURIComponent(libraryId), {cache: 'no-store'}).then(r => r.json()).then(result => {
       if (Array.isArray(result)) {
         choices = result;
         renderChoices();

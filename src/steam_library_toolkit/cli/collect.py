@@ -17,7 +17,7 @@ import socket
 
 from steam_library_toolkit.sources.reconcile import (AccountMismatchError, SourceResult, app_type,
                            read_snapshot, reconcile, utc_now, validate_records)
-from steam_library_toolkit.sources.auth import AuthError, collect_client
+from steam_library_toolkit.sources.auth import AuthError, collect_client, valid_steam_id64
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_family_source, family_evidence_valid
 from steam_library_toolkit.sources.http import get_response
 from steam_library_toolkit.sources.metadata import apply_observation, coverage
@@ -113,7 +113,7 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
                                     steam_path=config.get("steam_path"), machine=machine,
                                     use_api=use_api, expanded=include_non_inventory, use_family=include_family)
             identity = native.get("steam_id")
-            if not isinstance(identity, str) or len(identity) != 17 or not identity.isdigit():
+            if not valid_steam_id64(identity):
                 raise AccountMismatchError("ACCOUNT_MISMATCH：helper 返回无效账号")
             if account and identity != account:
                 raise AccountMismatchError("ACCOUNT_MISMATCH：认证账号与采集账号不一致")
@@ -296,8 +296,8 @@ def main():
         return
     if not 0 <= args.max_unexplained_removal_ratio <= 1:
         parser.error("缩减比例必须在 0..1 之间")
-    if args.account and (not args.account.isdigit() or len(args.account) != 17):
-        parser.error("--account 必须为 17 位 SteamID64")
+    if args.account is not None and not valid_steam_id64(args.account):
+        parser.error("--account 必须为 17 位 SteamID64（仅限数字 0-9）")
     use_api = args.source != "client" and not args.no_api
     use_client = args.source != "api" and not args.no_client and not args.owned_only
     # Explicit offline file mode never reads credentials or starts the helper.

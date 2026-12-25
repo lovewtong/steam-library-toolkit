@@ -1,16 +1,19 @@
 include package.json package-lock.json
 include docs/guides/CLASSIFICATION_RULES.md
-include README.zh.md USAGE.md USAGE.zh.md requirements.txt requirements-tested.txt
+include README.zh.md README_EN.md USAGE.md USAGE.zh.md requirements.txt requirements-tested.txt
 include requirements-audit.txt
 include _compat.py steam_collect.py steam_enrich.py steam_reclassify.py steam_review_classification.py
 include steam_sync_collections.py steam_picker.py classify_games.py classify_steam_games.py run_steam_picker.bat
-include RELEASE_NOTES.md .gitignore
+include RELEASE_NOTES.md CONTRIBUTING.md SECURITY.md .gitignore R2_PERFORMANCE_RESULTS.json
 recursive-include examples *.json
 recursive-include docs *.md
 recursive-include releases *.json
 recursive-include tools *.py
+include tools/*_review.html
 recursive-include tests *.py *.cjs *.json
-recursive-include legacy *.js
+include legacy/README.md legacy/package.json legacy/package-lock.json
+include legacy/classify_steam.js legacy/import_script.js legacy/steam_sync_leveldb.js
+prune legacy/node_modules
 recursive-include .github *.yml
 recursive-include src/steam_library_toolkit/resources *.html *.json *.cjs
 # Git ignore rules do not apply to source distributions.

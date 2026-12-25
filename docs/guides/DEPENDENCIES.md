@@ -1,8 +1,10 @@
 # Dependency maintenance
 
 Use `npm ci` for the checked-in lockfile, `npm test` for the offline contracts,
-and `npm run audit:dependencies` for the current npm advisory database. The
-dependency workflow checks Node and resolved Python requirements on every pull
+and `npm run audit:dependencies` for the current npm advisory database.
+The audit checks both the supported bridge lockfile and the separate retired
+scripts in [legacy](../../legacy/README.md). Root `npm ci` and wheel installations
+only install the bridge dependencies. The dependency workflow checks Node and resolved Python requirements on every pull
 request, on main, on release branches and version tags, and weekly. Ordinary
 feature branches use the pull request checks to avoid reserving two hosted
 runners for the same change. Moderate and higher npm findings, any Python findings, or

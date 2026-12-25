@@ -62,12 +62,7 @@ def manifest_path(output):
     return Path(output).with_suffix(".current.json")
 
 
-def resolve_artifact(output, artifact="steam_library.json"):
-    output = Path(output)
-    pointer = output if output.name.endswith(".current.json") else manifest_path(output)
-    if not pointer.exists():
-        return output
-    data = json.loads(pointer.read_text(encoding="utf-8"))
+def _generation_directory(pointer, data):
     if (not isinstance(data, dict) or data.get("schema_version") != 1 or data.get("status") != "complete"
             or not isinstance(data.get("path"), str) or not isinstance(data.get("run_id"), str)
             or not isinstance(data.get("files"), dict) or not data["files"]):
@@ -75,17 +70,37 @@ def resolve_artifact(output, artifact="steam_library.json"):
     directory = (pointer.parent / data["path"]).resolve()
     if not directory.is_relative_to(pointer.parent.resolve()):
         raise ValueError("GENERATION_INVALID：运行目录越界")
-    target = directory / artifact
     if directory.name != data.get("run_id"):
         raise ValueError("GENERATION_INVALID：目录与运行编号不一致")
-    for name, expected in data["files"].items():
-        file = (directory / name).resolve()
-        if file.parent != directory or hashlib.sha256(file.read_bytes()).hexdigest() != expected:
-            raise ValueError("GENERATION_INVALID：运行产物校验失败")
-    digest = data["files"].get(artifact)
-    if not digest or hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+    return directory
+
+
+def _verified_bytes(directory, name, expected):
+    if not isinstance(name, str) or not name or Path(name).name != name:
+        raise ValueError("GENERATION_INVALID：运行产物名称无效")
+    file = (directory / name).resolve()
+    if file.parent != directory:
+        raise ValueError("GENERATION_INVALID：运行产物越界")
+    raw = file.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("GENERATION_INVALID：运行产物校验失败")
+    return raw
+
+
+def resolve_artifact(output, artifact="steam_library.json"):
+    output = Path(output)
+    pointer = output if output.name.endswith(".current.json") else manifest_path(output)
+    if not pointer.exists():
+        return output
+    data = json.loads(pointer.read_text(encoding="utf-8"))
+    directory = _generation_directory(pointer, data)
+    if artifact not in data["files"]:
         raise ValueError("GENERATION_INVALID：产物缺失或校验失败")
-    return target
+    for name, expected in data["files"].items():
+        if name != artifact:
+            _verified_bytes(directory, name, expected)
+    _verified_bytes(directory, artifact, data["files"][artifact])
+    return directory / artifact
 
 
 def read_generation(output, *artifacts, optional=(), expected_pointer=None):
@@ -96,16 +111,19 @@ def read_generation(output, *artifacts, optional=(), expected_pointer=None):
     if expected_pointer is not None and before != expected_pointer:
         raise ValueError('GENERATION_MISMATCH：当前运行发生变化，请重试')
     manifest = json.loads(before)
-    directory = resolve_artifact(pointer).parent
+    directory = _generation_directory(pointer, manifest)
     payloads = {}
     present = (name for name in optional if name in manifest['files'])
-    for name in dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts, *present)):
-        if (not isinstance(name, str) or Path(name).name != name
-                or name not in manifest.get('files', {})):
-            raise ValueError('GENERATION_INVALID：读取产物未绑定到运行清单')
-        raw = (directory / name).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != manifest['files'][name]:
-            raise ValueError('GENERATION_MISMATCH：读取期间产物发生变化')
+    requested = dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts, *present))
+    if not requested.keys() <= manifest['files'].keys():
+        raise ValueError('GENERATION_INVALID：读取产物未绑定到运行清单')
+    # Verify the entire generation, including files we won't parse. Decode
+    # the very bytes we hashed, never a second read of a verified path.
+    for name, expected in manifest['files'].items():
+        if name not in requested:
+            _verified_bytes(directory, name, expected)
+    for name in requested:
+        raw = _verified_bytes(directory, name, manifest['files'][name])
         if name == 'classification_overrides.json':
             from steam_library_toolkit.classification.overrides import unique_object
             payloads[name] = json.loads(raw, object_pairs_hook=unique_object)

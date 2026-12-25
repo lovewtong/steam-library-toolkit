@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import venv
 import zipfile
 
@@ -143,6 +144,10 @@ def source_copy(target):
             destination = target / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
+    # Direct builds may have the separately installed legacy tree on disk.
+    nested = target / 'legacy/node_modules/distribution-canary/index.js'
+    nested.parent.mkdir(parents=True, exist_ok=True)
+    nested.write_bytes(CANARY)
     for directory in ('examples', 'tests/fixtures', 'src/steam_library_toolkit/resources/rules',
                       'src/steam_library_toolkit/resources/schemas'):
         for name in ('distribution-canary.local.json', 'config_local.json', 'distribution-canary.audit.json'):
@@ -158,6 +163,35 @@ def package_bytes(path):
         assert not any(CANARY in archive.read(name) for name in names if not name.endswith('/')), 'Private canary content in wheel'
         assert all(name.startswith(('steam_library_toolkit/', 'steam_library_toolkit-')) for name in names), names
         return {name: archive.read(name) for name in names if name.startswith('steam_library_toolkit/')}
+
+
+def check_sdist(source, work, python, environment):
+    """Run template consumers on the files actually shipped to source users."""
+    target = work / 'unpacked'
+    with tarfile.open(source) as archive:
+        if any(not (m.isdir() or m.isfile()) for m in archive.getmembers()):
+            raise ValueError('Unexpected special file in sdist')
+        archive.extractall(target, filter='data')
+    root, = target.iterdir()
+    for name in ('CONTRIBUTING.md', 'SECURITY.md', 'legacy/package.json', 'legacy/package-lock.json'):
+        if not (root / name).is_file():
+            raise ValueError(f'Missing from sdist: {name}')
+    env = {**environment, 'PYTHONPATH': os.pathsep.join([str(root), str(root / 'src')])}
+    modules = ['tests.test_' + k + '_review' for k in ('character', 'edge', 'evidence', 'relation', 'verb')]
+    run([python, '-m', 'unittest', *modules, 'tests.test_release_safety', 'tests.test_delivery_contract'],
+        cwd=root, env=env)
+    print('Unpacked sdist: review, account guard and export checks passed.', run([python, 'tools/check_docs.py'], cwd=root, env=env).strip())
+
+
+def check_node_payload(payload):
+    prefix = 'steam_library_toolkit/resources/node_bridge/'
+    manifest = json.loads(payload[prefix + 'package.json'])
+    packages = json.loads(payload[prefix + 'package-lock.json'])['packages']
+    if manifest['dependencies'] != packages['']['dependencies'] or 'scripts' in manifest:
+        raise ValueError('Installed Node manifest and lock disagree')
+    for name in ('classic-level', 'steam-categories', 'leveldown'):
+        if name in manifest['dependencies'] or any(p.endswith('node_modules/' + name) for p in packages):
+            raise ValueError(f'Legacy Node dependency in wheel: {name}')
 
 
 def main():
@@ -184,6 +218,7 @@ def main():
                     'resources/node_bridge/package.json',
                     'resources/node_bridge/package-lock.json', 'sources/http_worker.py', 'resources/build-info.json']
         assert all('steam_library_toolkit/' + name in payload for name in required)
+        check_node_payload(payload)
         with tarfile.open(source) as archive:
             names = archive.getnames()
             check_public_names(names)
@@ -200,13 +235,28 @@ def main():
         user.mkdir()
         run([python, '-m', 'pip', 'install', '--upgrade', 'pip==26.3'], cwd=user, env=environment)
         run([python, '-m', 'pip', 'install', '-r', ROOT / 'requirements-tested.txt'], cwd=user, env=environment)
+        check_sdist(source, work, python, environment)
         run([python, '-m', 'pip', 'install', '--no-deps', wheel], cwd=user, env=environment)
         run([python, '-m', 'steam_library_toolkit', 'node', '--install'], cwd=user, env=environment)
         print(run([python, '-c', SMOKE], cwd=user, env=environment).strip())
-        for command in ['collect', 'enrich', 'reclassify', 'review', 'plan', 'picker', 'classify', 'classify-five', 'node']:
+        expected = tomllib.loads((build_source / 'pyproject.toml').read_text(encoding='utf-8'))['project']
+        version = run([python, '-c', "from importlib.metadata import version; print(version('steam-library-toolkit'))"],
+                      cwd=user, env=environment).strip()
+        if version != expected['version']:
+            raise ValueError('Wrong installed version')
+        commands = json.loads(run([python, '-c',
+            'from steam_library_toolkit.cli.dispatch import COMMANDS; import json; print(json.dumps(COMMANDS))'],
+            cwd=user, env=environment))
+        for command, module in commands.items():
+            entry = 'steam-library-' + command
+            if expected['scripts'].get(entry) != 'steam_library_toolkit.cli.' + module + ':main':
+                raise ValueError('Missing or incorrect standalone command: ' + entry)
+            binary = python.with_name(entry + ('.exe' if os.name == 'nt' else ''))
+            run([binary, '--help'], cwd=user, env=environment)
             run([python, '-m', 'steam_library_toolkit', command, '--help'], cwd=user, env=environment)
-        binary = target / ('Scripts/steam-library.exe' if os.name == 'nt' else 'bin/steam-library')
-        run([binary, 'collect', '--help'], cwd=user, env=environment)
+        binary = python.with_name('steam-library.exe' if os.name == 'nt' else 'steam-library')
+        run([binary, 'history', '--help'], cwd=user, env=environment)
+        print(f'Installed version {version}: {len(commands)} dispatch and standalone commands passed.')
         selected = work / 'selected'
         selected.mkdir()
         explicit = {**environment, 'STEAM_LIBRARY_HOME': str(selected)}

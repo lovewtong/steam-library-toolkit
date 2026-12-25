@@ -26,7 +26,7 @@ function createPage() {
     },
   };
   function Option(label, value) { this.label = label; this.value = value; }
-  const context = vm.createContext({document, Option, fetch: () => new Promise(() => {})});
+  const context = vm.createContext({document, Option, setTimeout, clearTimeout, fetch: () => new Promise(() => {})});
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
   return {context, elements, el: document.getElementById};
 }
@@ -536,3 +536,69 @@ for (const readback of [null, 'rOTHER', 'rNEW']) {
     assert.equal(receipt.textContent, '');
   });
 }
+
+test('save receipt recognizes published warnings, deduplicates and preserves unrelated codes', () => {
+  const {context, el} = createPage();
+  const warning = 'COMPAT_EXPORT_FAILED：兼容副本写入失败，完整结果已保存在运行目录';
+  const saved = {run_id: 'next', warnings: [warning, warning, 'COMPAT_EXPORT_FAILED', 'COMPAT_EXPORT_FAILED_OTHER']};
+  context.showReceipt({action: 'edit', appid: '1'}, saved, saved);
+  const receipt = el('reviewReceipt');
+  assert.equal(receipt.className, 'warning');
+  assert.equal(receipt.textContent.split('兼容副本写入失败').length, 2);
+  assert.match(receipt.textContent, /运行目录（COMPAT_EXPORT_FAILED）。/);
+  assert.match(receipt.textContent, /保存告警：COMPAT_EXPORT_FAILED_OTHER/);
+  assert.ok(!receipt.textContent.includes(warning));
+});
+
+test('HTML text escaping handles punctuation, Unicode and nulls without creating DOM elements', () => {
+  const {context} = createPage();
+  context.document.createElement = () => assert.fail('per-field DOM allocation');
+  assert.equal(context.escapeHtml('中文 & <x "y" \'z\'>'), '中文 &amp; &lt;x &quot;y&quot; &#39;z&#39;&gt;');
+  assert.equal(context.escapeHtml('&lt;'), '&amp;lt;');
+  assert.equal(context.escapeHtml(null), '');
+  assert.equal(context.escapeHtml(0), '0');
+});
+
+test('name filtering coalesces typing and respects IME, Enter, immediate filters and failed reloads', async () => {
+  const {context, el} = createPage();
+  const pending = new Map();
+  let timer = 0;
+  context.setTimeout = (callback, delay) => {
+    assert.ok(delay > 0 && delay <= 300);
+    pending.set(++timer, callback);
+    return timer;
+  };
+  context.clearTimeout = id => pending.delete(id);
+  vm.runInContext("data = [{appid:'1', name:'Alpha'}, {appid:'2', name:'Alpine'}, {appid:'3', name:'中文'}]", context);
+  context.filter();
+  const input = el('name');
+  for (const value of ['A', 'Al', 'Alp', 'Alph']) {
+    input.value = value;
+    input.events.input();
+  }
+  assert.equal(pending.size, 1);
+  assert.equal(el('count').textContent, '3 款');
+  pending.values().next().value();
+  assert.equal(el('count').textContent, '1 款');
+  assert.match(el('list').innerHTML, /Alpha/);
+  input.value = 'Al';
+  input.events.input();
+  input.events.compositionstart();
+  input.events.input({isComposing: true});
+  assert.equal(pending.size, 0);
+  input.value = '中文';
+  input.events.compositionend();
+  input.events.keydown({key: 'Enter'});
+  assert.equal(pending.size, 0);
+  assert.match(el('list').innerHTML, /中文/);
+  input.value = 'Al';
+  input.events.input();
+  el('primary').events.change();
+  assert.equal(el('count').textContent, '2 款');
+  assert.equal(pending.size, 0);
+  input.events.input();
+  context.fetch = async () => ({ok: false});
+  await context.loadLibrary();
+  assert.equal(pending.size, 0);
+  assert.match(el('list').textContent, /请检查采集结果/);
+});

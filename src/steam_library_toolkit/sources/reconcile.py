@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
@@ -252,19 +253,26 @@ def reconcile(results, expected_account=None, *, allow_candidate_membership=Fals
     return output, audit
 
 
-def atomic_json(path, data):
+@contextmanager
+def atomic_text(path, *, encoding="utf-8", newline=None):
+    """Publish a single complete text file via a sibling temporary file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
     try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            json.dump(data, stream, ensure_ascii=False, indent=2)
+        with os.fdopen(handle, "w", encoding=encoding, newline=newline) as stream:
+            yield stream
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def atomic_json(path, data):
+    with atomic_text(path) as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
 
 
 def select_for_classification(records, include_demo=False, include_non_game=False, include_unknown=False):

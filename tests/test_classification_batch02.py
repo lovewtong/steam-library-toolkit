@@ -17,6 +17,12 @@ from support import ACCOUNT, run_bundle
 from tools.review_classification_sample import evaluate, FIXTURES, ROOT
 
 
+# The historical sample predates the picker label correction. On Your Tail
+# still has conflicting RPG genre evidence before applying the AppID review.
+ADVENTURE_IDS = {365160, 428660, 1234430, 1432100, 1623940, 1921980, 2132560}
+ALIGNED_WITH_TABLE = ADVENTURE_IDS - {2132560}
+
+
 class ClassificationBatch02Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -37,12 +43,25 @@ class ClassificationBatch02Tests(unittest.TestCase):
         report = evaluate(self.fixture)
         self.assertEqual(report['matched'], 155)
         self.assertEqual(report['evidence_status'], {'refreshed': 155})
+        self.assertEqual({s['appid'] for s in self.samples if s['baseline']['primary'] == '冒险'},
+                         ADVENTURE_IDS)
         for sample in self.samples:
             with self.subTest(appid=sample['appid']):
                 before = classify_one(sample, self.previous)
+                baseline = sample['baseline']
+                if sample['appid'] in ADVENTURE_IDS:
+                    baseline = {**baseline, 'primary': '动作/冒险'}
                 self.assertEqual({'main_category': classify_library([sample], self.previous)[0]['main_category'],
-                                  **{k: before['analysis'][k] for k in ('primary', 'sub')}}, sample['baseline'])
-                fields = classify_one(sample, self.rules)['classification_evidence']['fields']
+                                  **{k: before['analysis'][k] for k in ('primary', 'sub')}}, baseline)
+                after = classify_one(sample, self.rules)
+                fields = after['classification_evidence']['fields']
+                if sample['appid'] in ADVENTURE_IDS:
+                    # Between Horizons and On Your Tail were reviewed as puzzle games.
+                    reset = sample['appid'] in {1921980, 2132560}
+                    for field, fallback in (('vibe', '待核对'), ('intensity', '未知')):
+                        self.assertEqual(fields[field]['source'], 'reset' if reset else 'known_name')
+                        self.assertEqual(fields[field]['state'], 'unknown' if reset else 'inferred')
+                        self.assertEqual(after['analysis'][field], fallback if reset else before['analysis'][field])
                 rule = self.rules[str(sample['appid'])]
                 expected_fields = {'main_category', 'reason', 'reference'}
                 if sample['appid'] != 34330 and sample['appid'] not in main_only:
@@ -95,7 +114,16 @@ class ClassificationBatch02Tests(unittest.TestCase):
             with patch('steam_library_toolkit.classification.overrides.load_overrides', return_value=self.previous):
                 publish_run(source, rows, audit)
             old_review = build_review(source)[0]
-            self.assertEqual({i['appid'] for i in old_review['items'] if i['priority'] == 1}, set(ids))
+            self.assertEqual({i['appid'] for i in old_review['items'] if i['priority'] == 1},
+                             set(ids) - ALIGNED_WITH_TABLE)
+            self.assertEqual({i['appid'] for i in old_review['items'] if i['priority'] == 2},
+                             ALIGNED_WITH_TABLE)
+            for item in old_review['items']:
+                if item['appid'] in ADVENTURE_IDS:
+                    reasons = ['name_heuristic', 'primary_unreviewed']
+                    if item['appid'] == 2132560:
+                        reasons.insert(0, 'primary_disagreement')
+                    self.assertEqual(item['reasons'], reasons, item['appid'])
             original_files = {p: p.read_bytes() for p in Path(directory).rglob('*') if p.is_file()}
             with patch('steam_library_toolkit.classification.overrides.load_overrides', return_value=self.rules):
                 reclassify(source, target)

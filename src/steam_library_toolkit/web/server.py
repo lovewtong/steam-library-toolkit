@@ -93,7 +93,8 @@ class PickerLibrary:
         self.appinfo = appinfo
         self.editor = ClassificationEditor(self.source, appinfo=appinfo) if edit else None
 
-    def read(self):
+    def read(self, *, summary_only=False):
+        """Validate on every read. Startup and library choices need no display previews."""
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)
         if pointer.exists():
             _, payloads = read_generation(pointer, 'steam_library_classified.json',
@@ -107,11 +108,6 @@ class PickerLibrary:
                     or any(g["run_id"] != audit.get("run_id") for g in games)):
                 raise ValueError("GENERATION_MISMATCH")
             account = audit.get("steam_id")
-            from steam_library_toolkit.sources.metadata import inherit_field_evidence
-            effective = inherit_field_evidence(rows, audit.get("metadata"))
-            indexed = {str(row["appid"]): row for row in rows}
-            for game in games:
-                game.update(play_facets(indexed[game["appid"]], effective.get(game["appid"])))
             run = {"run_id": audit["run_id"], "generated_at": audit.get("generated_at"),
                    "status": audit.get("status"), "membership": audit.get("membership"),
                    "account": "***" + account[-4:] if isinstance(account, str) else None,
@@ -122,6 +118,16 @@ class PickerLibrary:
                 raise ValueError('TAG_PREVIEW_REQUIRES_VERIFIED_RUN')
             if can_review:
                 rules = validated_rules(payloads['classification_overrides.json'])
+                if summary_only:
+                    validate_review_inputs(rows, audit, payloads['classified.json'], games, rules, run['run_id'])
+            if summary_only:
+                return {"run": run}
+            from steam_library_toolkit.sources.metadata import inherit_field_evidence
+            effective = inherit_field_evidence(rows, audit.get("metadata"))
+            indexed = {str(row["appid"]): row for row in rows}
+            for game in games:
+                game.update(play_facets(indexed[game["appid"]], effective.get(game["appid"])))
+            if can_review:
                 _attach_suggestions(run, games, rows, audit, payloads['classified.json'], rules, self.appinfo)
             if self.editor and can_review:
                 for game in games:
@@ -147,7 +153,7 @@ class PickerLibrary:
             for game in games:
                 game.update(play_facets(indexed[game["appid"]]))
             run = {"run_id": None, "status": "legacy_unverified", "count": len(games)}
-        return {"games": games, "run": run}
+        return {"run": run} if summary_only else {"games": games, "run": run}
 
 
 def create_server(library, port=8765, *, extra_libraries=()):
@@ -193,9 +199,14 @@ def create_server(library, port=8765, *, extra_libraries=()):
             if route == "/api/libraries":
                 choices = []
                 if len(libraries) > 1:
+                    # The page obtains the active run and its games together via /api/library.
+                    active = parse_qs(urlsplit(self.path).query).get("active")
                     for index, item in libraries.items():
+                        if active == [index]:
+                            choices.append({"id": index, "name": item.source.name})
+                            continue
                         try:
-                            run = item.read()["run"]
+                            run = item.read(summary_only=True)["run"]
                             choices.append({"id": index, "name": item.source.name, "account": run.get("account"),
                                             "run_id": run.get("run_id"), "status": run["status"]})
                         except (OSError, ValueError, KeyError, TypeError):

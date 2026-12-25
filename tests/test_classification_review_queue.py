@@ -163,11 +163,13 @@ class ClassificationReviewQueueTests(unittest.TestCase):
 
     def test_pointer_switch_during_read_and_before_export_rejected(self):
         before = self.pointer.read_bytes()
-        def switch_during_read(pointer):
-            result = resolve_artifact(pointer)
-            self.pointer.write_bytes(before + b' ')
+        read_bytes = Path.read_bytes
+        def switch_during_read(path):
+            result = read_bytes(path)
+            if path == self.directory / 'steam_library.json':
+                self.pointer.write_bytes(before + b' ')
             return result
-        with patch('steam_library_toolkit.storage.runs.resolve_artifact', side_effect=switch_during_read):
+        with patch.object(Path, 'read_bytes', switch_during_read):
             with self.assertRaisesRegex(ValueError, 'GENERATION_MISMATCH'):
                 review.build_review(self.source)
         with self.assertRaisesRegex(ValueError, 'GENERATION_MISMATCH'):
