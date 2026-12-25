@@ -247,6 +247,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 用 `python tools/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html` 检查执行者、对象、委托与触发关系。[玩法事件实验](docs/validation/CLASSIFICATION_ID2_STRUCTURE.md)说明了如何独立校正首选以及哪些结果仍待核实。
 
+[玩法关系漏提实验](docs/validation/CLASSIFICATION_ID2_EDGE_RECALL.md)支持两人从原文独立标注动作对。运行 `python tools/benchmark_event_graph.py` 可复算三批结果。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell
