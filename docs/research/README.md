@@ -4,6 +4,11 @@
 
 Run these optional experiments from a source checkout. Collecting, browsing and editing a library does not require them. Each study has its own sample and scoring rules. See the usage guide for features available in the product.
 
+Run `python -m tools.run_tests research` for the offline regression suite. The
+[contributing guide](../../CONTRIBUTING.md) explains where to put new tests and
+how to check coverage against full discovery. Research tests and fixtures ship
+in the source archive. They are excluded from the installed wheel.
+
 To compare the first three and first five Steam tag positions on a separate [96-game public sample](../validation/CLASSIFICATION_P3_8_3_20261212.md), run `python tools/benchmark_tag_holdout.py --summary`. The command uses frozen inputs. Drop `--summary` for confusion matrices and class-level results. The reference labels come from two AI reviews.
 
 Run `python tools/benchmark_fusion.py --summary` to compare v1, v2 and descriptions alone. The [paired evaluation](../validation/CLASSIFICATION_P3_8_4_20261212.md) reports the original development set, a new general sample and a mixed-genre sample separately.

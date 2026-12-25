@@ -103,17 +103,30 @@ class HTTPDeadlineTests(unittest.TestCase):
             publish_run(source, *run_bundle('source'))
             publish_run(output, *run_bundle('previous'))
             pointer = manifest_path(output).read_bytes()
+            cancelled = threading.Event()
+            interrupted_at = None
+
             def fetch(appid, cache_dir, refresh, stats, *, cancel_event, observation):
+                nonlocal interrupted_at
                 if appid == 1:
                     if not self.received.wait(5):
                         raise AssertionError('request did not start')
+                    # Input validation and worker startup precede the interrupt.
+                    interrupted_at = time.monotonic()
                     raise KeyboardInterrupt()
-                return get_response(self.url, params={}, timeout=1, cancel_event=cancel_event)
-            started = time.monotonic()
+                try:
+                    return get_response(self.url, params={}, timeout=1, cancel_event=cancel_event)
+                except RequestCancelled:
+                    cancelled.set()
+                    raise
+
             with patch('steam_library_toolkit.cli.enrich.cached_store_details', side_effect=fetch):
                 with self.assertRaises(KeyboardInterrupt):
                     enrich(source, output, workers=2)
-            self.assertLess(time.monotonic() - started, 3)
+                returned_at = time.monotonic()
+            self.assertIsNotNone(interrupted_at)
+            self.assertTrue(cancelled.is_set(), 'in-flight request was not cancelled')
+            self.assertLess(returned_at - interrupted_at, 3)
             self.assertEqual(manifest_path(output).read_bytes(), pointer)
 
 

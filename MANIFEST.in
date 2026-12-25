@@ -10,6 +10,7 @@ recursive-include docs *.md
 recursive-include releases *.json
 recursive-include tools *.py
 include tools/*_review.html
+include tests/research_modules.txt
 recursive-include tests *.py *.cjs *.json
 include legacy/README.md legacy/package.json legacy/package-lock.json
 include legacy/classify_steam.js legacy/import_script.js legacy/steam_sync_leveldb.js
