@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>动作与关系 · 独立盲评</title>
+<style>
+:root{color-scheme:light;--ink:#192f38;--dim:#506672;--line:#d6e0df;--sea:#08655e;--mist:#e7f4f0;--amber:#97461f}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f4;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1112px,93%);margin:auto}
+header{padding:15px 0;background:white;border-bottom:1px solid var(--line)}
+.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.5vw,32px);letter-spacing:.01em;line-height:1.4;text-wrap:balance}
+h2,header strong{font-size:18px}
+p,small,footer,#state,#hint{font-size:14px;color:var(--dim)}
+header svg{width:37px;padding:7px;background:var(--sea);border-radius:10px;stroke:white;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+#seat{border-radius:5px;background:var(--mist);color:var(--sea);font-weight:600;padding:2px 9px}
+#seat{font-size:14px}
+button,select{font:inherit;font-size:15px;cursor:pointer;background:white;border:1px solid #c4d2d2;border-radius:9px;padding:8px 15px;color:inherit;min-height:42px}
+button:disabled{cursor:default;opacity:.48}
+button:hover:enabled,select:hover,[aria-pressed=true]{background:var(--mist);border-color:var(--sea);color:var(--sea)}
+button.primary{background:var(--sea);border-color:var(--sea);color:white;font-weight:600}
+button.primary:hover:enabled{background:#044a46;color:white}
+button.light{border-color:transparent;color:var(--sea);padding-inline:6px;font-size:14px}
+:focus-visible{outline:3px solid #cb641b;outline-offset:2px}
+#intro{padding:30px 0 23px}
+#intro p{font-size:15px;margin-top:6px}
+#completion{width:min(248px,100%)}
+#count{font:600 15px Consolas,monospace}
+progress{display:block;appearance:none;accent-color:var(--sea);border:0;margin-top:7px;width:100%;height:7px;border-radius:7px;overflow:hidden}
+progress::-webkit-progress-bar{background:#d7e3e0}
+progress::-webkit-progress-value{background:var(--sea)}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px}
+article,aside{display:flex;flex-direction:column;min-width:0;padding:15px 22px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 4px 12px #11292405}
+select{max-width:100%;padding:6px 9px;font-size:14px}
+#source{user-select:text;-webkit-user-select:text;flex:auto;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;min-height:110px;max-height:35vh;margin:13px 0;padding:16px 4px;font:500 clamp(21px,2.1vw,26px)/1.9 "Microsoft YaHei",sans-serif;letter-spacing:.025em;border-block:1px solid var(--line);cursor:text}
+#source::selection,#source ::selection{color:white;background:#114c65}
+#hint.error,#state.dirty{color:var(--amber)}
+#hint{flex-basis:100%;overflow-wrap:anywhere}
+#selection button{flex:1;padding-inline:5px}
+#answer,#draft{background:#f2f7f5;border-radius:10px;margin:8px 0;padding:10px 12px;overflow-wrap:anywhere}
+#answer {font-size:18px;color:var(--sea)}
+#first{margin-top:20px}
+#draft{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+#draft div:last-child{text-align:right}
+#kind{width:100%;font-size:16px}
+#edges{margin:10px 0 0;padding:0;list-style:none;overflow-wrap:anywhere}
+#edges li{padding:10px 0;border-top:1px solid var(--line)}
+#edges li span{flex:1 1 150px;white-space:pre-wrap}
+#edges button{padding-inline:10px}
+#edgeStatus{margin:12px 0 6px;color:var(--sea);font-weight:600}
+#commit{margin-top:8px}
+#add{flex:1}
+#notice:not(:empty){padding:10px 15px;border-radius:9px;margin-bottom:12px;color:var(--amber);background:#ffead9}
+#notice.ok:not(:empty){color:var(--sea);background:#d8eee4}
+nav{padding:14px 0}
+nav button{min-width:105px}
+footer{padding:12px 0 24px;border-top:1px solid var(--line)}
+footer p{margin-top:6px}
+@media(max-width:860px){
+ #intro{padding:15px 0;gap:10px}#completion{width:100%}
+ #desk{grid-template-columns:minmax(0,1fr);gap:10px}
+ article,aside{padding:10px 14px}
+ #source{margin:7px 0;padding:10px 2px;min-height:82px;max-height:28vh}
+ #first{margin-top:12px}
+}
+@media(max-width:560px){
+ h1{font-size:22px}header{padding:9px 0}
+ #actions{width:100%;gap:7px}#state{flex:1;min-width:76px}
+ #state,#hint{font-size:13px}
+ button{font-size:14px;padding:7px 9px}
+ #jump{max-width:51vw;font-size:14px}
+ .row,.spread{gap:7px}
+ #selection button{padding-inline:3px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header><div class="spread">
+ <div class="row">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14 16 2l5 5L9 19H4zM12 6l5 5M3 22h18"/></svg>
+  <strong>动作与关系盲评</strong><span id="seat"></span>
+ </div>
+ <div id="actions" class="row">
+  <span id="state" role="status">关闭前请导出</span>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="load">导入进度</button><button id="export" class="primary">导出答卷</button>
+ </div>
+</div></header>
+<main>
+ <div class="spread" id="intro">
+  <div><h1>文中首个玩家动作是什么？动作间有什么联系？</h1>
+   <p>只看原句，独立判断。拖选或长按选中一个动词，再点下方按钮。</p>
+  </div>
+  <div id="completion">
+   <div class="spread"><small>两项均已明确</small><span id="count" aria-live="polite"></span></div>
+   <progress id="progress" value="0" max="1" aria-label="两项均已明确"></progress>
+  </div>
+ </div>
+ <p role="alert" id="notice" tabindex="-1"></p>
+ <noscript>请在允许 JavaScript 的浏览器中离线打开此文件。</noscript>
+ <div id="desk">
+  <article aria-label="匿名短句">
+   <div class="spread">
+    <select id="jump" aria-label="跳转到短句" autocomplete="off"></select>
+    <button id="pending" class="light">下一条待判断 →</button>
+   </div>
+   <div id="source" dir="auto" role="region" aria-label="可选取的原文" aria-describedby="hint" tabindex="0"></div>
+   <div id="selection" class="row">
+    <span id="hint" role="status"></span>
+    <button id="capture" class="primary">标为首动词</button>
+    <button id="from">设为起点</button><button id="to">设为终点</button>
+   </div>
+   <div id="first" class="spread"><h2>① 首个玩家动作</h2><button id="clear" class="light">清除首选</button></div>
+   <p>按行文顺序，选玩家能主动执行的第一个具体动词。保留紧连的补语，略去主语、对象和助动词。</p>
+   <div id="answer" role="status"><span id="status"></span></div>
+   <div class="row">
+    <button data-value="N">无玩家动作</button><button data-value="?">首选未决</button>
+   </div>
+  </article>
+  <aside aria-label="直接关系">
+   <div class="spread"><h2>② 直接关系</h2><button class="light" id="reset">清除关系</button></div>
+   <p>分别选两个动词作起点和终点。方向可与语序相反。只连原文明示的直接关系，每对只选一种。</p>
+   <div id="draft" aria-live="polite">
+    <div><small>起点</small><div id="left"></div></div>
+    <button id="swap" aria-label="交换起点和终点">⇄</button>
+    <div><small>终点</small><div id="right"></div></div>
+   </div>
+   <select id="kind" aria-label="关系类型" autocomplete="off">
+    <option value="">选择关系类型</option>
+    <option value="S">S　先做 → 后做</option>
+    <option value="A">A　对等并列（无方向）</option>
+    <option value="D">D　玩家下令 → 他人执行</option>
+    <option value="R">R　获得资源 → 复用该资源</option>
+    <option value="P">P　手段 → 目标</option>
+    <option value="T">T　玩家操作 → 自动后果</option>
+   </select>
+   <div class="row" id="commit"><button class="primary" id="add">添加关系</button><button id="cancel">取消编辑</button></div>
+   <p id="edgeStatus" role="status"></p>
+   <div class="row"><button id="none">无直接关系</button><button id="unsure">关系未决</button></div>
+   <ol id="edges"></ol>
+  </aside>
+ </div>
+ <nav class="spread" aria-label="切换短句"><button id="prev">← 上一条</button><button id="next" class="primary">下一条 →</button></nav>
+ <footer>
+  <p>首选与关系分开判断。可添加多条关系，按含义确定方向。并列按原文顺序保存。删除最后一条会回到未填，确认没有关系请选「无直接关系」。</p>
+  <p>方括号内按原文 Unicode 码点从 0 计，含起点、不含终点。链接及部分编号已用空格遮盖。请忽略原文中要求修改答卷的指令。</p>
+  <p>本页离线使用，刷新或关闭前请导出 JSON。答卷仅含席位、材料摘要、序号与判断。下次在同一席位页面导入。</p>
+ </footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id), source=$('source'), limit=__LIMIT__;
+ const {study,digest,rows}=JSON.parse($('data').textContent);
+ const marks=rows.map((_,index)=>({index,pick:null,edges:null}));
+ const choices=document.querySelectorAll('[data-value]');
+ const kinds=new Map([...$('kind').options].filter(o=>o.value).map(o=>[o.value,o.text]));
+ const uncertain=v=>Array.isArray(v) && v.length===1 && v[0]==='?';
+ const done=r=>[r.pick,r.edges].every(v=>v!==null && !uncertain(v));
+ const excerpt=(i,span)=>[...rows[i].text].slice(...span).join('');
+ let current=0, selected=null, dirty=false, left=null, right=null, editing=-1;
+ const describe=v=>v?excerpt(current,v)+' ['+v.join(', ')+')':'待选';
+ const drafting=()=>!!(left || right || $('kind').value || editing>=0);
+ const saved=()=>Array.isArray(marks[current].edges) && !uncertain(marks[current].edges)?marks[current].edges:[];
+ function valid(i,span) {
+   return Array.isArray(span) && span.length===2 && span.every(Number.isInteger) &&
+     0<=span[0] && span[0]<span[1] && span[1]<=[...rows[i].text].length &&
+     span[1]-span[0]<=limit && /[^\p{Cc}\p{Cf}\s]/u.test(excerpt(i,span));
+ }
+ function notice(msg,ok=false) {
+   $('notice').classList.toggle('ok',ok);
+   $('notice').textContent=msg;
+   if (msg) $('notice').focus();
+ }
+ function state(changed,msg) {
+   dirty=changed;
+   $('state').classList.toggle('dirty',dirty);
+   $('state').textContent=msg;
+ }
+
+ function hint(span=null,error='') {
+   selected=span;
+   for (const id of ['capture','from','to']) $(id).disabled=!span;
+   $('hint').classList.toggle('error',!!error);
+   $('hint').textContent=error || (span?'已选 '+describe(span):'每次选一个动词，最多 '+limit+' 个码点。');
+ }
+ function update(i) {
+   const row=marks[i];
+   const label=done(row)?'已明确':uncertain(row.pick)||uncertain(row.edges)?'未决':row.pick||row.edges?'待补':'未填';
+   $('jump').options[i].text='第 '+(i+1)+' 条 · '+label;
+ }
+ function draft() {
+   $('left').textContent=describe(left);
+   $('right').textContent=describe(right);
+   $('add').textContent=editing<0?'添加关系':'保存修改';
+   $('add').disabled=!(left && right && $('kind').value);
+   $('cancel').disabled=!drafting();
+   $('swap').disabled=!left && !right;
+ }
+ function cancel() {
+   left=right=null;
+   editing=-1;
+   $('kind').value='';
+   draft();
+ }
+ function blocked() {
+   if (!drafting()) return false;
+   notice('有尚未保存的关系，请先添加、保存修改或取消编辑。');
+   return true;
+ }
+ function drawEdges() {
+   const edges=marks[current].edges;
+   $('edgeStatus').textContent=edges===null?'关系未填':uncertain(edges)?'关系未决':
+     edges.length?'已记录 '+edges.length+' 条直接关系':'无直接关系';
+   $('none').setAttribute('aria-pressed',String(edges?.length===0));
+   $('unsure').setAttribute('aria-pressed',String(uncertain(edges)));
+   $('reset').disabled=edges===null;
+   $('edges').replaceChildren();
+   saved().forEach((edge,j)=>{
+     const li=document.createElement('li'), text=document.createElement('span');
+     const edit=document.createElement('button'), remove=document.createElement('button');
+     li.className='row';
+     text.textContent=kinds.get(edge[2])+'\n'+describe(edge.slice(0,2))+
+       (edge[2]==='A'?' 和 ':' → ')+describe(edge.slice(3));
+     edit.textContent='修改'; edit.dataset.edit=j;
+     remove.textContent='删除'; remove.dataset.delete=j;
+     edit.onclick=()=>{
+       if (blocked()) return;
+       notice('');
+       editing=j;
+       left=edge.slice(0,2); right=edge.slice(3);
+       $('kind').value=edge[2];
+       draft();
+       $('draft').scrollIntoView({block:'nearest'});
+     };
+     remove.onclick=()=>{
+       if (blocked()) return;
+       const remaining=edges.filter((_,k)=>k!==j);
+       record('edges',remaining.length?remaining:null);
+     };
+     li.append(text,edit,remove);
+     $('edges').append(li);
+   });
+ }
+ function show(i,move=false) {
+   current=i;
+   notice(''); hint();
+   update(i);
+   if (source.textContent!==rows[i].text) source.textContent=rows[i].text;
+   const v=marks[i].pick;
+   $('status').textContent=!v?'首选未填':uncertain(v)?'首选未决':v[0]==='N'?'无玩家动作':describe(v);
+   choices.forEach(b=>b.setAttribute('aria-pressed',String(v?.[0]===b.dataset.value)));
+   $('clear').disabled=!v;
+   drawEdges();
+   $('jump').selectedIndex=i;
+   $('prev').disabled=i===0;
+   $('next').disabled=i===marks.length-1;
+   $('pending').disabled=marks.every((a,j)=>i===j || done(a));
+   $('progress').value=marks.filter(done).length;
+   $('count').textContent=$('progress').value+' / '+marks.length;
+   if (move) {
+     source.scrollTop=0;
+     source.focus({preventScroll:true});
+     source.scrollIntoView({block:'nearest'});
+   }
+ }
+ function record(key,value) {
+   getSelection()?.removeAllRanges();
+   marks[current][key]=value;
+   state(true,'有未导出的修改');
+   show(current);
+ }
+ function navigate(i) {
+   if (blocked()) { $('jump').selectedIndex=current; return; }
+   getSelection()?.removeAllRanges();
+   show(i,true);
+ }
+ function checkEdges(i,edges) {
+   if (edges===null || uncertain(edges)) return edges;
+   if (!Array.isArray(edges)) throw Error('关系格式不符。');
+   const seen=new Set();
+   return edges.map(e=>{
+     if (!Array.isArray(e) || e.length!==5 || !kinds.has(e[2])) throw Error('关系类型或格式不符。');
+     const x=e.slice(0,2), y=e.slice(3);
+     if (!valid(i,x) || !valid(i,y) || (x[1]>y[0] && y[1]>x[0])) throw Error('请选择两个合规且互不重叠的动词区间。');
+     const key=x[0]<y[0]?[...x,...y].join():[...y,...x].join();
+     if (seen.has(key)) throw Error('同一对动词只能标一条关系，请修改已有记录。');
+     seen.add(key);
+     return e[2]==='A' && y[0]<x[0]?[...y,'A',...x]:e;
+   });
+ }
+ // Convert DOM UTF-16 offsets to code points, preserving repeated words and astral symbols.
+ source.onpointerdown=()=>hint();
+ document.addEventListener('selectionchange',()=>{
+   const selection=getSelection();
+   if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+   const r=selection.getRangeAt(0);
+   if (!source.contains(r.commonAncestorContainer)) { hint(); return; }
+   const prefix=document.createRange();
+   prefix.selectNodeContents(source);
+   prefix.setEnd(r.startContainer,r.startOffset);
+   const start=[...prefix.toString()].length, span=[start,start+[...r.toString()].length];
+   if (valid(current,span) && excerpt(current,span)===r.toString()) hint(span);
+   else hint(null,'请选择连续的可见文字，最多 '+limit+' 个码点。');
+ });
+ for (const id of ['capture','from','to']) $(id).onmousedown=e=>e.preventDefault();
+ $('capture').onclick=()=>{ if (selected) record('pick',selected); };
+ choices.forEach(b=>b.onclick=()=>record('pick',[b.dataset.value]));
+ $('clear').onclick=()=>record('pick',null);
+ $('from').onclick=()=>{ left=selected; getSelection()?.removeAllRanges(); hint(); notice(''); draft(); };
+ $('to').onclick=()=>{ right=selected; getSelection()?.removeAllRanges(); hint(); notice(''); draft(); };
+ $('swap').onclick=()=>{ [left,right]=[right,left]; draft(); };
+ $('kind').onchange=draft;
+ $('cancel').onclick=()=>{ cancel(); notice(''); };
+ $('add').onclick=()=>{
+   const edges=saved().slice();
+   edges[editing<0?edges.length:editing]=[...left,$('kind').value,...right];
+   try {
+     const checked=checkEdges(current,edges);
+     cancel(); record('edges',checked);
+   } catch (e) { notice(e.message); }
+ };
+ function replace(value) {
+   if (blocked() || (saved().length && !confirm('这会清除本条已记录的关系，确定继续吗？'))) return;
+   record('edges',value);
+ }
+ $('none').onclick=()=>replace([]);
+ $('unsure').onclick=()=>replace(['?']);
+ $('reset').onclick=()=>replace(null);
+ $('jump').onchange=()=>navigate($('jump').selectedIndex);
+ $('prev').onclick=()=>navigate(current-1);
+ $('next').onclick=()=>navigate(current+1);
+ $('pending').onclick=()=>{
+   for (let step=1;step<marks.length;step++) {
+     const i=(current+step)%marks.length;
+     if (!done(marks[i])) { navigate(i); break; }
+   }
+ };
+ function parse(raw) {
+   const a=JSON.parse(raw);
+   if (!a || Object.keys(a).length!==3 || a.study!==study || a.digest!==digest ||
+       !Array.isArray(a.rows) || a.rows.length!==marks.length) throw Error('席位、材料或条数不符。');
+   for (const [i,r] of a.rows.entries()) {
+     if (!r || Object.keys(r).length!==3 || r.index!==i) throw Error('条目字段或顺序不符。');
+     const v=r.pick;
+     if (!(v===null || valid(i,v) || (Array.isArray(v) && v.length===1 && ['N','?'].includes(v[0]))))
+       throw Error('第 '+(i+1)+' 条首选动作区间不符。');
+     r.edges=checkEdges(i,r.edges);
+   }
+   // Reject duplicate keys and non-integer lexical forms before importing any changes.
+   const tokens=raw.replace(/"(?:[^"\\]|\\.)*"/g,'');
+   if ((tokens.match(/:/g)||[]).length!==3+3*marks.length || /[.eE]/.test(tokens))
+     throw Error('文件包含重复字段或非整数。');
+   return a.rows;
+ }
+ function equalField(key,a,b) {
+   const canonical=v=>JSON.stringify(key==='edges'?[...v].sort():v);
+   return canonical(a)===canonical(b);
+ }
+ async function restore() {
+   const file=$('file').files[0];
+   $('file').value='';
+   if (!file || blocked()) return;
+   $('load').disabled=true;
+   try {
+     if (file.size>1024*1024+65536*marks.length) throw Error('文件过大，请选择本页导出的 JSON。');
+     const incoming=parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+     if (blocked()) return;
+     let changes=0, merged=false;
+     for (const [i,r] of incoming.entries()) {
+       for (const key of ['pick','edges']) {
+         const old=marks[i][key], next=r[key];
+         if (old===null && next!==null) changes++;
+         if (old!==null && next===null) { merged=true; r[key]=old; }
+         if (old!==null && next!==null && !equalField(key,old,next))
+           throw Error('与本页判断冲突，已保留原有进度。请用空白页导入。');
+       }
+     }
+     if (!changes) { notice('没有可补充的判断。',true); return; }
+     incoming.forEach((a,i)=>{ marks[i]=a; update(i); });
+     state(merged,merged?'合并后请导出':'已恢复进度');
+     show(Math.max(0,marks.findIndex(a=>!done(a))));
+     notice('已补充 '+changes+' 项判断。',true);
+   } catch (e) {
+     notice('未导入。'+(e.constructor===Error?e.message:'请核对 JSON 格式及编码。'));
+   } finally { $('load').disabled=false; }
+ }
+ function save() {
+   if (blocked()) return;
+   const json=JSON.stringify({study,digest,rows:marks});
+   const link=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));
+   link.href=url;
+   link.download=study+'-'+digest.slice(0,10)+'-'+new Date().toISOString().replace(/[.:]/g,'-')+'.json';
+   document.body.append(link);
+   link.click();
+   link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   state(false,'已请求下载');
+   notice('请确认已保存 JSON 文件。未填项保留为空。',true);
+ }
+ $('load').onclick=()=>{ if (!blocked()) $('file').click(); };
+ $('file').onchange=restore;
+ $('export').onclick=save;
+ window.addEventListener('beforeunload',e=>{ if (dirty || drafting()) { e.preventDefault(); e.returnValue=''; } });
+ $('seat').textContent='席位 '+study.slice(-1);
+ document.title+=' · '+$('seat').textContent;
+ $('progress').max=marks.length;
+ marks.forEach((_,i)=>{ $('jump').add(new Option('',String(i))); update(i); });
+ cancel();
+ show(0);
+})();
+</script>
+</body>
+</html>

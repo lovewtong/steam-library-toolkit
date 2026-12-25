@@ -249,6 +249,8 @@ Run `python tools/action_agency.py --input examples/id2-agency.json --html agenc
 
 Run `python tools/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html` to inspect actors, objects, delegation and triggers. [Gameplay event evaluation](docs/validation/CLASSIFICATION_ID2_STRUCTURE.md) covers calibration and independent review.
 
+[Measure missed gameplay relations](docs/validation/CLASSIFICATION_ID2_EDGE_RECALL.md) with two independent readings or run `python tools/benchmark_event_graph.py` to reproduce the offline comparison.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell
