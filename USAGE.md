@@ -247,6 +247,8 @@ Use `python tools/player_verbs.py --input examples/id2-verbs.json` to locate the
 
 Run `python tools/action_agency.py --input examples/id2-agency.json --html agency.html` to compare playable actions, actors and rejection reasons. [Action attribution](docs/validation/CLASSIFICATION_ID2_AGENCY.md) covers the offline benchmark and private review.
 
+Run `python tools/event_structure.py --input examples/id2-structure.json --syntax --calibrate --html events.html` to inspect actors, objects, delegation and triggers. [Gameplay event evaluation](docs/validation/CLASSIFICATION_ID2_STRUCTURE.md) covers calibration and independent review.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

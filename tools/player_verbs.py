@@ -174,6 +174,16 @@ def _context(text, start, end):
     return i, actor, direct or fronted
 
 
+def _negative(prefix, pattern=_NEG):
+    """Don't treat a modifier of a fronted object/tool as negation of the verb."""
+    for mark in pattern.finditer(prefix):
+        if (mark[0] == '不' and re.search(r'(?:把|将|用|拿|借助|通过)(?:这|那|一)?(?:个|块|把|种)?$', prefix[:mark.start()])
+                and re.match(r'(?:稳定|明|同颜色|规则|完整|寻常|可见|确定)(?:的)?[一-龥]', prefix[mark.end():])):
+            continue
+        return True
+    return False
+
+
 def _candidate(text, start, end, i, j, origin, actor):
     if not start <= i < j <= end or not 1 <= j-i <= 12:
         return None
@@ -189,7 +199,7 @@ def _candidate(text, start, end, i, j, origin, actor):
     if re.match(r'[，,。](?:但是?|然而)?(?:这个|此|该)?(?:功能|玩法|操作|机制|效果)?已(?:移除|取消|删除|禁用)', text[end:]):
         return None
     if (not _HAN.fullmatch(word) or _STOP.match(word) or _NOMINAL.match(text, j, end)
-            or _NEG.search(text, start, i) or re.search('已移除|已取消|已删除|已禁用', text[j:end])):
+            or _negative(text[start:i]) or re.search('已移除|已取消|已删除|已禁用', text[j:end])):
         return None
     return dict(span=[i, j], actor=actor, origin=origin, listed=bool(DICTIONARY.fullmatch(word)))
 
@@ -229,7 +239,7 @@ def _segmented(text, spans):
             if a < i or b > end or (a != i and not actor and not instruction):
                 continue
             prefix = text[i:a]
-            if (_AGENT.search(prefix) or _NEG.search(prefix) or _META.search(prefix)
+            if (_AGENT.search(prefix) or _negative(prefix) or _META.search(prefix)
                     or re.search('的|被|会让|喜欢|可以让|让|想要|没有', prefix)):
                 continue
             item = _candidate(text, start, end, a, b, 'pos', actor)

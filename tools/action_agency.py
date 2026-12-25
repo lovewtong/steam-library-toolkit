@@ -61,6 +61,7 @@ _ACTION = re.compile(
 # effect. Never extend the embedded subject into the result clause.
 _EMBED = re.compile(r'(?:当|一旦|随着|只有在|在|每次|只要|如果|允许|让|由|被)(?P<actor>你们?|玩家们?|您)(?!的)')
 _END_EMBED = re.compile(r'之后|以后|后(?=才|自动|会|就|便|将|再|$)|时(?:就|才|会|自动)|而自动')
+_TIME_END = re.compile(r'(?<![同暂当有平及随实准限顺逆临按定小适耗计即])时(?!间|针)')
 _MODIFIER = re.compile(r'既|也|却|但|还|仍|都|更|已|即|才|又|并|却能|但是|不过|赶快|赶紧|千万|赶忙')
 _URGENT = re.compile(r'(?:赶快|赶紧|赶忙|马上|立刻|轻轻|小心|亲自|直接|立即|赶在)')
 _ENUMERATION = re.compile(r'融合|包含|要素|元素|类型|题材|特色|为主|风格|结合了|为一体|三大|等玩法')
@@ -145,6 +146,17 @@ def _mentions(text, a, b, tags):
             stop = j
 
 
+def _inside_player_clause(text, match, i, outside):
+    marker = text[match.start():match.start('actor')]
+    if _END_EMBED.search(text, match.end(), i):
+        return False
+    # A bare 时 returns to an explicit outside subject. Don't mistake
+    # adverbs such as 按时 for the end of a temporal clause.
+    temporal = marker not in ('允许', '让', '由', '被')
+    return not (temporal and outside and outside[1] <= match.start()
+                and _TIME_END.search(text, match.end(), i))
+
+
 def _decide(text, a, b, cue, subject, mention, earlier, later):
     i, j, source = mention
     actor, span, inherited = subject
@@ -160,11 +172,11 @@ def _decide(text, a, b, cue, subject, mention, earlier, later):
                 or text[m.end():i].startswith(('会', '将', '就会'))):
             actor, span, inherited = 'other', list(m.span()), False
     embedded = list(_EMBED.finditer(text, a, i))
-    if (embedded and not _END_EMBED.search(text, embedded[-1].end(), i)
+    if (embedded and _inside_player_clause(text, embedded[-1], i, span)
             and not (span and span[0] > embedded[-1].end() and actor == 'other')):
         m = embedded[-1]
         actor, span, inherited = 'player', list(m.span('actor')), False
-        if not _BLOCK.search(text, a, m.start()) and not _STORY.search(text, a, m.start()):
+        if not verbs._negative(text[a:m.start()], _BLOCK) and not _STORY.search(text, a, m.start()):
             before = text[m.end():i]
         local = text[max(m.end(), earlier):i]
     if actor == 'unknown' and not _POSSESSIVE.match(before):
@@ -208,7 +220,7 @@ def _decide(text, a, b, cue, subject, mention, earlier, later):
         return result('block', 'delegate' if delegated else 'actor_other')
     if actor == 'world':
         return result('block', 'actor_world')
-    if _BLOCK.search(before) or word.startswith(('不', '没', '未')) or _BLOCK.match(word):
+    if verbs._negative(before, _BLOCK) or word.startswith(('不', '没', '未')) or _BLOCK.match(word):
         return result('block', 'negation')
     if (_WITHDRAWN.search(text, a, b)
             or re.match(r'[，,。](?:但|但是|不过)?'+_WITHDRAWN.pattern, text[b:])):
@@ -316,7 +328,7 @@ def analyze(text, tags=()):
                 item['score'] -= 4
             item['reasons'] = list(dict.fromkeys(item['reasons']))
             candidates.append(item)
-        negated = (negated and (not span or inherit)) or bool(_BLOCK.search(text[a:b]))
+        negated = (negated and (not span or inherit)) or verbs._negative(text[a:b], _BLOCK)
     return candidates
 
 
