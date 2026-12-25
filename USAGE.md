@@ -243,6 +243,8 @@ Run `python tools/inspect_endpoints.py --input examples/id2-endpoints.json --htm
 
 Run `python tools/gameplay_events.py --input examples/id2-events.json --html events.html` to inspect [Chinese event graphs](docs/validation/CLASSIFICATION_ID2_EVENTS.md). This offline study leaves library classifications unchanged.
 
+Use `python tools/player_verbs.py --input examples/id2-verbs.json` to locate the first playable action even when no goal or effect is stated. The [Chinese verb study](docs/validation/CLASSIFICATION_ID2_VERBS.md) includes a private two-reader workflow and optional offline segmentation comparisons.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

@@ -241,6 +241,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/gameplay_events.py --input examples/id2-events.json --html events.html` 可查看[中文玩法事件图](docs/validation/CLASSIFICATION_ID2_EVENTS.md)，核对动作、对象、工具和前后关系。该实验不改变游戏分类。
 
+运行 `python tools/player_verbs.py --input examples/id2-verbs.json` 可独立定位中文玩家动作。[动词边界实验](docs/validation/CLASSIFICATION_ID2_VERBS.md)提供双人选段复核、表外动作评测和可选的离线分词对照。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

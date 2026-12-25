@@ -252,8 +252,8 @@ def compare(snippets, a=None, b=None):
     answers = human_panels.compare(snippets, a, b)
     data = []
     for r, labels, s in zip(events.inspect(snippets)['rows'], answers['rows'], snippets, strict=True):
-        if None not in labels:
-            data.append(_assess(r['index'], len(s['text']), r['previous'], r['selected'], labels))
+        votes = [v if v is not None else ['?'] for v in labels]
+        data.append(_assess(r['index'], len(s['text']), r['previous'], r['selected'], votes))
     return dict(panel=answers['summary'], pending=answers['needs_review'], independence_verified=False,
                 evaluation=score(data) if any(r['truth'] for r in data) else None, production_enabled=False)
 
@@ -270,7 +270,10 @@ def main():
             result = compare(events.evidence_review.read(args.input), human_panels._load(args.a),
                              human_panels._load(args.b))
         else:
-            result = run(archive=events.evidence_review.read(args.archive_ids) if args.archive_ids else None)
+            archive = events.evidence_review.read(args.archive_ids) if args.archive_ids else None
+            if args.archive_ids and archive is None:
+                parser.error('Expected a list of archive identifiers')
+            result = run(archive=archive)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (ValueError, OSError, RecursionError):
         parser.error('Check input files, digests and answer slots')

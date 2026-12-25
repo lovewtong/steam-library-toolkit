@@ -54,7 +54,7 @@ class EventReportTests(unittest.TestCase):
     def test_escape_all_quotes_after_masking(self):
         self.row['selected'] = ['N']
         self.edge.update(cue=[34, 42], status='uncertain', reasons=['<script>'])
-        self.goal.update(verb=[34, 42], object=[19, 42])
+        self.goal.update(verb=[34, 42], object=[19, 34])
         page = self.render()
         self.assertIn('<mark class="end">&lt;script&gt;</mark>', page)
         self.assertIn('线索　<bdi>&lt;script&gt;</bdi>', page)
@@ -77,6 +77,23 @@ class EventReportTests(unittest.TestCase):
         self.assertIn('阻断</strong><span>行动或变化被否定', page)
         self.assertIn('待核</strong><span>缺少玩家动作证据、动词边界不明确、需核对原文', page)
         self.assertNotIn('PRIVATE', page)
+
+    def test_reject_duplicate_relations_verbs_and_overlapping_roles(self):
+        for extra in (self.edge.copy(), dict(self.edge, status='block', cue=[8, 9])):
+            self.row['edges'] = [self.edge, extra]
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.render()
+        self.row['edges'] = [self.edge]
+        self.row['nodes'].append(dict(self.event, actor=None))
+        with self.assertRaises(ValueError):
+            self.render()
+        self.row['nodes'].pop()
+        self.row.update(selected=['N'], edges=[])
+        for role in ('actor', 'object', 'tool', 'place'):
+            for span in ([15, 17], [14, 16], [16, 18]):
+                self.row['nodes'] = [dict(self.event, **{role: span})]
+                with self.subTest(role=role, span=span), self.assertRaises(ValueError):
+                    self.render()
 
     def test_old_pick_does_not_supply_support(self):
         self.row.update(previous=self.claim)

@@ -2,9 +2,10 @@
 from html import escape
 
 if __package__:
-    from . import endpoint_report, evidence_review, fusion_report
+    from . import endpoint_report, evidence_metrics, evidence_review, fusion_report
 else:
     import endpoint_report
+    import evidence_metrics
     import evidence_review
     import fusion_report
 
@@ -74,11 +75,15 @@ def _node(text, node, index, css):
 
 def _graph(text, nodes, edges, selected):
     """Validate isolated nodes and withheld edges too. Never infer support from the old pick."""
+    verbs, relations = set(), set()
     for node in nodes:
         if (not isinstance(node, dict) or not evidence_review._span(text, node.get('verb'))
+                or tuple(node['verb']) in verbs
                 or not _ROLES.keys() <= node.keys() or any(
-                    node[k] is not None and not evidence_review._span(text, node[k]) for k in _ROLES)):
+                    node[k] is not None and (not evidence_review._span(text, node[k])
+                                             or evidence_metrics.overlap(node[k], node['verb'])) for k in _ROLES)):
             raise ValueError('Invalid event evidence')
+        verbs.add(tuple(node['verb']))
 
     parts, linked = [], set()
     first = ['N']
@@ -94,6 +99,10 @@ def _graph(text, nodes, edges, selected):
         src, dst = edge['source'], edge['target']
         claim = [edge.get('kind'), nodes[src]['verb'], nodes[dst]['verb']]
         endpoint_report._check(text, claim)
+        key = claim[0], src, dst
+        if key in relations:
+            raise ValueError('Duplicate event relation')
+        relations.add(key)
         linked.update((src, dst))
         status = edge['status']
         label = endpoint_report._STATES[status]
