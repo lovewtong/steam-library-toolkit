@@ -239,6 +239,8 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 运行 `python tools/inspect_endpoints.py --input examples/id2-endpoints.json --html endpoints.html` 可以并排核对新旧动作位置和表外动词。示例无需模型。[玩家动作识别实验](docs/validation/CLASSIFICATION_ID2_ENDPOINTS.md)记录了两次盲评和可选句法对照。
 
+运行 `python tools/gameplay_events.py --input examples/id2-events.json --html events.html` 可查看[中文玩法事件图](docs/validation/CLASSIFICATION_ID2_EVENTS.md)，核对动作、对象、工具和前后关系。该实验不改变游戏分类。
+
 在源码目录中运行以下命令，用 40 款固定的虚构游戏检验分类。无需登录 Steam 或提供个人游戏库。
 
 ```powershell

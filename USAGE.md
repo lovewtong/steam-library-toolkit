@@ -241,6 +241,8 @@ To check which action a denial or exception affects, run `python tools/relation_
 
 Run `python tools/inspect_endpoints.py --input examples/id2-endpoints.json --html endpoints.html` to compare the original and proposed action spans. The [endpoint study](docs/validation/CLASSIFICATION_ID2_ENDPOINTS.md) describes two blind panels and an optional offline parsing experiment. No weights are needed for the example.
 
+Run `python tools/gameplay_events.py --input examples/id2-events.json --html events.html` to inspect [Chinese event graphs](docs/validation/CLASSIFICATION_ID2_EVENTS.md). This offline study leaves library classifications unchanged.
+
 From a source checkout, run the fixed 40-game synthetic benchmark without Steam or a personal library.
 
 ```powershell

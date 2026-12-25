@@ -145,7 +145,18 @@ def _pairs(text, words, lang):
             continue
         if _NONPLAYER.search(text[max(lo, main.lo-12):main.lo]):
             continue
-        yield [kind, [main.lo, main.hi], [sub.lo, sub.hi]]
+        source, target = [main.lo, main.hi], [sub.lo, sub.hi]
+        if not evidence_metrics.overlap(source, target):
+            yield [kind, source, target]
+
+
+def supports_endpoints(selected, verbs):
+    """Require a pair of disjoint verb spans, one overlapping each endpoint."""
+    if selected == ['N']:
+        return False
+    sources = [v for v in verbs if evidence_metrics.overlap(selected[1], v)]
+    targets = [v for v in verbs if evidence_metrics.overlap(selected[2], v)]
+    return any(not evidence_metrics.overlap(a, b) for a in sources for b in targets)
 
 
 def probe(text, lang, previous, selected, parsed):
@@ -156,8 +167,7 @@ def probe(text, lang, previous, selected, parsed):
         for edge in _pairs(text, words, lang):
             if edge not in pairs and local_scope.judge(text, lang, edge)['status'] == 'allow':
                 pairs.append(edge)
-    supported = selected != ['N'] and all(any(evidence_metrics.overlap(span, v) for v in verbs)
-                                          for span in selected[1:])
+    supported = supports_endpoints(selected, verbs)
     if previous != ['N']:
         chosen = previous
     elif supported:

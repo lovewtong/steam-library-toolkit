@@ -87,6 +87,30 @@ class EndpointTests(unittest.TestCase):
         self.assertFalse(parse.probe(text, 'en', ['N'], expected, [])['supported'])
         self.assertEqual(parse.probe(text, 'en', ['N'], expected, [])['syntax'], ['N'])
 
+    def test_parser_support_needs_two_disjoint_verbs_in_either_order(self):
+        text = '扭转开锁'
+        edge = ['G', [2, 4], [0, 2]]
+        for spans, supported in (
+            ([(0, 4)], False),
+            ([(0, 4), (0, 4)], False),
+            ([(0, 3), (2, 4)], False),
+            ([(0, 1), (1, 2)], False),
+            ([(0, 2), (2, 4)], True),
+            ([(0, 4), (0, 1), (3, 4)], True),
+        ):
+            with self.subTest(spans=spans):
+                words = [parse.Word(i, a, b, 'VERB', 0, 'root') for i, (a, b) in enumerate(spans, 1)]
+                row = parse.probe(text, 'zh', ['N'], edge, [words])
+                self.assertIs(row['supported'], supported)
+                self.assertEqual(row['syntax'], edge if supported else ['N'])
+
+    def test_parser_fallback_cannot_pair_overlapping_verbs(self):
+        words = [parse.Word(1, 0, 2, 'ADP', 2, 'case'), parse.Word(2, 2, 5, 'VERB', 3, 'advcl'),
+                 parse.Word(3, 4, 6, 'VERB', 0, 'root')]
+        row = parse.probe('通过开锁逃生', 'zh', ['N'], ['N'], [words])
+        self.assertEqual(row['parsed_pairs'], [])
+        self.assertEqual(row['syntax'], ['N'])
+
     def test_bad_model_rejected_before_native_loader(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(sys.modules, {'ufal': unittest.mock.Mock()}):
             path = Path(temp)
