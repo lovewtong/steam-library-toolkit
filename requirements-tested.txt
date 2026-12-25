@@ -1,7 +1,7 @@
 # Runtime dependency versions selected for the 2026-12 review.
 # This is not a platform-independent lock of every transitive dependency.
 requests==2.34.2
-urllib3==2.8.0
+urllib3==2.8.1
 certifi==2026.11.20
 keyring==25.7.0
 vdf==3.4
