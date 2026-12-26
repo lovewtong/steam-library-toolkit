@@ -30,7 +30,11 @@ output path. This command reads local files only.
 steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23bac167df10e06
 ```
 
-Check `error_code` and `stage`, then read `relation`.
+Add `--summary` for a Chinese explanation and recovery guidance. This reads the
+specified attempt without retrying collection. If another collection is active,
+check the current library before acting on the older failure.
+
+The default output is JSON. Check `error_code` and `stage`, then read `relation`.
 
 - `same_baseline` means the account and requested scope matched at failure and the same membership observation is still active. If you edited a category after a family service failure, `run_changed` is `true` and `collected_at` still gives the original collection time. The failure says nothing about games being removed.
 - `different_baseline` means another collection is active. The old failure cannot explain the current membership.
@@ -66,6 +70,7 @@ a directory by its modification time.
 - `added` and `absent` compare all AppIDs before considering type. Absence alone cannot establish a refund, removal or loss of rights.
 - `shared_to_account` and `account_to_shared` require a reliable license channel in common. A family can have both personal and shared copies. An account license may be free or temporary.
 - `ownership_unknown`, `ownership_conflict` and `ownership_incomparable` flag missing, contradictory or disjoint evidence. Client visibility alone cannot establish ownership. Type coverage changes use `app_type_resolved` and `app_type_unavailable`.
+- `evidence_coverage` counts retained apps gaining or losing evidence from each license channel. It separates previously unknown ownership that is now supported, newly unknown ownership and unknowns in both observations. Conflicts and disjoint channels stay separate. These counts remain library-wide with `--appid`.
 - `saved_fields` separately compares saved metadata and classifications for retained apps. With `--previous`, two runs from one collection can show local changes while membership counts remain `null`. Event counts can overlap.
 
 Check `state` first. An unverified account, scope, chronology or original file
@@ -86,6 +91,12 @@ The picker shows the last verified collection and any local correction in local 
 Expand the source list to see status and record counts. Sources can overlap.
 A failure notice requires a matching collection, account and scope. If diagnostics
 are missing or ambiguous, no notice appears.
+
+For example, if the license service becomes available again, every app may gain
+evidence even when the list stays the same. Check the source notes and confirmed
+transitions first. An app with newly confirmed ownership still needs review for
+the comparison because its previous ownership was unknown. The picker also warns
+when the current license list is incomplete.
 
 Click a count, search by title or AppID and expand a row to compare observations.
 An unchanged total can hide replacements. The headline counts each app once across

@@ -116,6 +116,32 @@ class PickerActivityTests(unittest.TestCase):
         self.assertEqual(page['activity']['comparison'], {
             'state': 'unavailable', 'reason': 'history_unverified', 'counts': None, 'changes': []})
 
+    def test_return_of_license_evidence_does_not_look_like_a_new_purchase(self):
+        from steam_library_toolkit.cli.history import changes_summary
+        first = history.observation()
+        first['client']['records'].append({'appid': 40000, 'name': 'Client only', 'app_type': 'game'})
+        first.update(license_status='failed', licenses=[])
+        self.publish(first)
+        second = history.observation()
+        second['client']['records'] = first['client']['records']
+        second['licenses'].append({**second['licenses'][0], 'appid': 40000})
+        self.publish(second)
+        report = self.fixture.changes(appid=1)
+        view = self.get()['activity']['comparison']
+        self.assertEqual(view['counts']['license_sources_changed'], 4)
+        self.assertEqual(view['counts']['ownership_unknown'], 1)
+        self.assertEqual(view['counts']['shared_to_account'], 0)
+        self.assertEqual(view['counts']['account_to_shared'], 0)
+        self.assertEqual(report['evidence_coverage']['ownership']['resolved'], 1)
+        self.assertEqual(view['counts'], report['counts'])
+        self.assertEqual(report['previous']['license_state'], 'unavailable')
+        self.assertEqual(report['current']['license_state'], 'complete')
+        self.assertEqual(view['evidence_notes'][0], '上次未能完整读取许可清单，本次已恢复。')
+        self.assertIn('本次有 4 项多了许可清单证据。', view['evidence_notes'])
+        self.assertIn('仍需核对', ''.join(view['evidence_notes']))
+        self.assertIn('有 1 项上次归属未知，本次已确认。', view['evidence_notes'])
+        self.assertTrue(set(view['evidence_notes']).issubset(changes_summary(report, appid=1)))
+
     def test_sibling_pointer_is_not_a_valid_current_even_with_valid_hashes(self):
         self.publish(history.observation())
         self.publish(dict(history.observation(), steam_id=history.OTHER), output=self.other)
@@ -173,12 +199,14 @@ class PickerActivityTests(unittest.TestCase):
         primary = self.get()['activity']
         failure = primary['failure']
         self.assertEqual(set(failure), {'finished_at', 'stage', 'error_code'})
+        self.assertIn('按原范围重试', primary['failure_hint'])
         self.assertEqual((failure['stage'], failure['error_code']), ('family', 'FAMILY_SOURCE_FAILED'))
         self.assertGreater(datetime.fromisoformat(failure['finished_at']), datetime.fromisoformat(primary['collected_at']))
         self.assertEqual(primary['comparison']['counts']['shared_to_account'], 1)
         other = self.get('/api/library?library=1')
         self.assertEqual(other['run']['account'], '***0002')
         self.assertIsNone(other['activity']['failure'])
+        self.assertNotIn('failure_hint', other['activity'])
         self.assertEqual(other['activity']['comparison']['reason'], 'no_verified_previous')
         self.assertEqual(self.get('/api/library?library=0')['activity'], primary)
         self.assertNotIn('activity', self.get('/api/run'))

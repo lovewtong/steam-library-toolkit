@@ -695,3 +695,42 @@ test('late responses and failed reloads cannot restore stale history',async()=>{
   assert.equal(el('activity').hidden,true);
   assert.equal(el('failedAttempt').textContent,'');
 });
+
+test('personal license distinguishes a shared copy, no shared copy and unavailable evidence', () => {
+  const {context}=createPage();
+  const display = (own, shared) => context.renderObservation('上次采集', {
+    app_type:'game', ownership:own?'account_license':'shared',license_evidence:{own,shared}
+  });
+  assert.match(display(true,true),/也有共享/);
+  assert.match(display(true,false),/未见共享/);
+  for (const unknown of [null, undefined]) {
+    assert.match(display(true,unknown),/共享情况未知/);
+    assert.doesNotMatch(display(true,unknown),/未见共享/);
+  }
+  assert.doesNotMatch(display(false,true),/未见共享|也有共享|共享情况未知|共享标记未记录/);
+  assert.match(display(false,null),/仅共享.*共享标记未记录/);
+});
+
+test('coverage notes, degraded source and failure guidance belong only to the active library', () => {
+  const {context,el}=createPage();
+  const activity=sampleActivity([]);
+  activity.sources.licenses = {state:'unavailable',count:null};
+  activity.failure_hint = '按原范围重试。';
+  activity.comparison.evidence_notes = ['本次有 3 项少了许可清单证据。','仅凭来源增减无法判断许可是否转移。'];
+  context.renderActivity({status:'degraded'},activity);
+  assert.equal(el('sourceNotice').hidden,false);
+  assert.match(el('sourceNotice').textContent,/许可清单/);
+  assert.match(el('failedAttempt').textContent,/家庭库失败.*按原范围重试/);
+  assert.equal(el('evidenceContext').textContent,activity.comparison.evidence_notes.join(''));
+  context.renderActivity({}, {sources:{licenses:{state:'complete',count:0}},
+    comparison:{state:'unavailable',reason:'history_unverified'}});
+  for (const id of ['sourceNotice','evidenceContext','failedAttempt']) {
+    assert.equal(el(id).hidden,true);
+    assert.equal(el(id).textContent,'');
+  }
+  context.renderActivity({}, {...activity, collected_at:null, failure:null,
+    comparison:{state:'unavailable',reason:'unverified_collection'}});
+  assert.equal(el('sourceNotice').hidden,true);
+  assert.equal(el('failedAttempt').hidden,true);
+  assert.equal(el('evidenceContext').hidden,true);
+});

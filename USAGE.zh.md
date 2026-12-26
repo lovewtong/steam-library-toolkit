@@ -25,7 +25,9 @@
 steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23bac167df10e06
 ```
 
-先看 `error_code` 和 `stage`，再看 `relation`。
+加上 `--summary` 可查看中文说明和处理建议。命令只检查你指定的失败记录，不会重新采集。若提示已切换到另一次采集，请先核对当前库，旧错误不能说明当前采集失败。
+
+默认输出 JSON。先看 `error_code` 和 `stage`，再看 `relation`。
 
 - `same_baseline` 表示失败时已确认账号和采集范围，当前仍沿用同一次成员采集。比如家庭服务出错后又改过分类，`run_changed` 为 `true`，`collected_at` 仍是原来的采集时间。不能据此推断家庭游戏已移除。
 - `different_baseline` 表示当前已是另一次采集，不能用这条旧诊断解释当前成员。
@@ -52,6 +54,7 @@ steam-library history changes --input games.json --previous backup-01/games.curr
 - `added` 和 `absent` 分别是新增和本次缺席的 AppID。先比较全部应用，再看类型。缺席本身不能证明退款、移除或失去许可。
 - `shared_to_account` 和 `account_to_shared` 表示两次许可观测不同。两次都要有同一渠道的可靠证据。家庭中自己和他人都有副本时，本账号许可仍然成立。免费或限时许可也可能属于本账号。
 - `ownership_unknown`、`ownership_conflict` 和 `ownership_incomparable` 分别表示缺证、冲突和前后没有共同渠道。客户端看得到游戏并不能单独证明归属。类型从未知变为已知记为 `app_type_resolved`，反向记为 `app_type_unavailable`。
+- `evidence_coverage` 统计两次都在的应用。许可清单和家庭库各自记录本次多了或少了该来源证据的数量。归属未知分为本次已确认、仅本次未知和两次都未知。证据冲突及没有共同渠道的情况另计。即使使用 `--appid`，这些数字也覆盖全库。
 - `saved_fields` 单独列出共同应用的元数据和分类结果差异。两个运行源于同一次采集时，可用 `--previous` 查看这些本地差异，成员统计仍为 `null`。同一款应用可以同时发生多种变化，不能将事件数相加作为游戏数。
 
 账号、采集范围、时间顺序或原始文件不能核验时，返回 `state=unavailable` 和原因，`counts` 为 `null`。脚本应先检查 `state`。
@@ -64,6 +67,8 @@ steam-library picker --serve --input games.json
 ```
 
 页面按本机时间显示最近成功采集和本地校正时间。「查看采集来源」列出各来源状态与记录数，同一应用可能出现在多个来源。只有能关联到本次采集、账号和范围一致的失败才显示提示。未出现提示也可能是缺少可核对的诊断记录。
+
+例如，上次没有取得许可清单，这次恢复后，整库都可能显示「证据变化」。先看哪些来源补齐了，再看「名单、许可或类型变化」。一款应用上次归属未知、本次已确认时，前后仍缺少比较依据，因此保留在「许可待核对」中。若当前库的许可清单仍不完整，页面会提示稍后按相同范围重试。
 
 点击变化数字，按名称或 AppID 查找，展开一行查看前后证据。应用总数相同时也可能有新增和缺席。名单、许可或类型变化按应用去重，证据变化和许可待核对单列，各组可能重叠。筛选「游戏」时采用本次类型，缺席项沿用上次类型。明细与下方的游戏筛选互不影响。
 
