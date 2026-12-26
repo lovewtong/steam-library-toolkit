@@ -133,8 +133,9 @@ steam-library picker --serve --input library.json
 | 参数 | 行为 |
 | --- | --- |
 | `--strict-membership` | 要求客户端和已启用家庭来源可信，允许辅助来源降级 |
-| `--strict` | 要求当前客户端和所有已启用的成员来源成功 |
+| `--strict` | 要求当前客户端和所有已启用的采集来源成功，包括许可和游玩记录 |
 | `--require-source web_api` | 额外要求指定辅助来源成功，可重复 |
+| `--pics-timeout 30` | 客户端认证后，最多等 30 秒获取许可。可设 1–110 秒，其他来源独立计时 |
 | `--source client` | 选择客户端采集 |
 | `--source api` | 仅使用 API，生成候选成员 |
 | `--owned-only` | 使用传统 API 过滤，不保证完整性 |
@@ -142,6 +143,18 @@ steam-library picker --serve --input library.json
 | `--no-family` | 显式限定为客户端成员，需独立输出路径 |
 
 `main` 的客户端采集还会核验家庭来源，加入符合共享资格的游戏。家庭核验失败会阻止发布；明确未加入家庭属于成功的空来源。可使用 `--require-source family_library`。详见[家庭采集](docs/guides/STEAM_FAMILIES.md)。严格成员策略不要求可选的元数据和时长来源成功。`--strict` 失败不会切换原有 current 指针。
+
+### 为什么还在等待许可
+
+网页授权就绪后，客户端与家庭清单、Web API 核验会和许可缓存（PICS）、游玩记录并行。PICS 可补充归属与应用类型。默认从认证成功后第 30 秒开始，每 15 秒检查一次许可列表和缓存。如果成员来源已经核验，连续两次采样没有可见进展，最早在第 45 秒结束辅助等待。缓存仍在变化时会继续等，最长 110 秒。采样只能反映本地可见进度，上游可能仍在处理请求。
+
+- 只要求成员清单可信，可以用 `--strict-membership`。许可超时会标记本轮降级，未核验的记录不会进入权益判断。
+- 需要许可完整，可用 `--require-source licenses`。它和 `--strict`、`--allow-candidate-membership` 默认都保留 110 秒等待上限，跳过提前结束策略。其中候选并集选项本身不强制许可成功。
+- 指定 `--pics-timeout` 会覆盖默认等待策略。它只控制 PICS，包括严格模式。要求许可成功时，超时仍会保留原库。
+
+审计的 `client_timing` 以毫秒计时。连接耗时为 `cm_ms`，认证后的总耗时为 `authenticated_ms`。网页授权、网页请求、游玩记录和 PICS 的耗时可能重叠，请勿相加。`PICS_LIST_TIMEOUT` 表示没有及时收到许可列表，`PICS_CACHE_TIMEOUT` 表示已经收到列表，缓存未能及时就绪。出现 `pics_idle_cutoff_ms` 表示本次按采样进度提前结束。严格采集失败时可在本地失败诊断中查看来源错误码和已有计时。
+
+许可包与应用详情分开核验。在 `steam-user` 5.3.0 中，部分 PICS 响应只有 AppID，没有详情正文。桥接会跳过空正文，保留可用的许可包。审计的 `sources.licenses.completeness.missing_appinfo` 统计有效许可关联应用中缺少 PICS 通用详情的数量，包含未返回详情的应用，无法据此判断具体原因。该数量可能包含 DLC 等库外应用。请结合客户端或家庭清单判断名称和类型。仅要求许可完整不会强制获取每一项应用详情。
 
 ## 候选数据与完整性
 

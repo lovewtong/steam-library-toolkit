@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.request
 
+from steam_library_toolkit.sources.client_diagnostics import check_pics_timeout
 from steam_library_toolkit.sources.reconcile import AccountMismatchError
 
 SERVICE = "steam-library-toolkit"
@@ -25,7 +26,12 @@ STAGES = {
     "authenticated": "已认证，正在读取许可与游玩记录",
     "reading_licenses": "正在读取许可与应用信息",
     "web_session_ready": "网页授权已就绪，等待其他来源",
-    "reading_web_sources": "正在核验在线客户端与 Web API",
+    "reading_web_sources": "正在核验在线客户端及已启用的网页来源",
+    "waiting_web_session": "正在等待网页授权",
+    "waiting_license_list": "网页请求已结束，等待 Steam 许可列表",
+    "waiting_pics_cache": "已收到许可列表，等待 PICS 缓存就绪",
+    "waiting_playtimes": "正在等待游玩记录",
+    "pics_timeout": "许可等待已超时，本次不使用未核验的许可证据",
 }
 HELPER_ERRORS = {
     "CM_CONNECT_TIMEOUT": "连接 Steam 客户端服务器超过 60 秒；请检查当前终端的网络或代理",
@@ -186,7 +192,8 @@ def local_credentials(steam_path=None, account=None):
 
 def collect_client(account=None, *, login=False, local_session=False, steam_path=None,
                    machine=None, timeout=300, on_progress=print, use_api=True, expanded=True,
-                   capture_protocol_shapes=False, use_family=True):
+                   capture_protocol_shapes=False, use_family=True, pics_timeout=None):
+    check_pics_timeout(pics_timeout)
     credentials = local_credentials(steam_path, account) if local_session else (None if login else saved_credentials(account))
     if login:
         secret_store()  # Fail before asking the user to scan if secure persistence is unavailable.
@@ -228,6 +235,7 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
         process.stdin.write(json.dumps({"refresh_token": token, "steam_id": account, "login": login,
                                        "use_api": use_api, "expanded": expanded, "use_family": use_family,
                                        "capture_protocol_shapes": capture_protocol_shapes,
+                                       "pics_timeout_ms": None if pics_timeout is None else pics_timeout * 1000,
                                        "https_proxy": proxy,
                                        "machine": machine or os.environ.get("COMPUTERNAME") or __import__("socket").gethostname()}))
         process.stdin.close()
@@ -235,10 +243,12 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
         deadline = started + timeout + (120 if login else 0)
         next_notice = started + 10
         stage = "starting"
+        stage_started = started
         while time.monotonic() < deadline:
             now = time.monotonic()
             if now >= next_notice:
-                on_progress(f"Steam 客户端：{STAGES[stage]}；已等待 {int(now - started)} 秒")
+                on_progress(f"Steam 客户端：{STAGES[stage]}，此阶段 {int(now - stage_started)} 秒，"
+                            f"累计 {int(now - started)} 秒")
                 next_notice = now + 10
             try:
                 line = events.get(timeout=min(1, max(.01, deadline - time.monotonic())))
@@ -250,6 +260,8 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
                 event = json.loads(line)
             except ValueError:
                 raise AuthError("HELPER_PROTOCOL_INVALID", "客户端 helper 返回无效数据") from None
+            if not isinstance(event, dict):
+                raise AuthError("HELPER_PROTOCOL_INVALID", "客户端 helper 返回无效数据")
             kind = event.get("event")
             if kind == "qr":
                 on_progress("请用 Steam 手机 App 扫码并确认：\n" + event["qr"])
@@ -261,8 +273,11 @@ def collect_client(account=None, *, login=False, local_session=False, steam_path
                 account = identity
                 on_progress("Steam 授权已保存至系统凭据存储")
             elif kind == "progress":
-                if event.get("stage") in STAGES:
-                    stage = event["stage"]
+                label = event.get("stage")
+                if isinstance(label, str) and label in STAGES and label != stage:
+                    stage = label
+                    stage_started = time.monotonic()
+                    next_notice = stage_started + 10
                     on_progress("Steam 客户端：" + STAGES[stage])
             elif kind == "error":
                 if event.get("code") == "ACCOUNT_MISMATCH":

@@ -125,3 +125,74 @@ test('upgraded undici ProxyAgent supports retry and cancellation over loopback',
     await Promise.all([origin, proxy].map(server => new Promise(resolve => server.close(resolve))));
   }
 });
+
+const {withPicsMetadataGuard} = require('../src/steam_library_toolkit/resources/node_bridge/steam_pics_adapter.cjs');
+const EMsg = require('steam-user/enums/EMsg.js');
+
+test('PICS guard completes a multipart SDK request despite missing app details', async t => {
+  // Bound the SDK's hour-long timer if a regression leaves any ID outstanding.
+  const {Promises} = sdkRequire('@doctormckay/stdlib');
+  const original = Promises.timeoutCallbackPromise;
+  t.mock.method(Promises, 'timeoutCallbackPromise', (_, ...args) => original(1000, ...args));
+
+  const vdf = Buffer.from('"appinfo"\n{\n"common"\n{\n"name" "Fixture"\n}\n}\0');
+  const frames = [
+    {apps: [{appid: 10}, {appid: 20, buffer: vdf}, {appid: 20}], response_pending: true},
+    {apps: [{appid: 30, buffer: Buffer.alloc(0)}, {appid: 40, buffer: Buffer.of(0)},
+      {appid: 50, missing_token: true}], unknown_appids: [60], unknown_packageids: [99], response_pending: false},
+  ];
+  const proto = schema.CMsgClientPICSProductInfoResponse;
+  const sent = [];
+  class OfflineUser extends SteamUser {
+    _send(message, payload, callback) {
+      sent.push(message);
+      assert.equal(sent.length, 1);
+      assert.equal(message, EMsg.ClientPICSProductInfoRequest);
+      for (const frame of frames) {
+        // The SDK decodes an omitted bytes field as null and an explicit empty one as Buffer(0).
+        const reply = SteamUser._decodeProto(proto, proto.encode(frame).finish());
+        callback.call(this, reply, {msg: EMsg.ClientPICSProductInfoResponse}, null);
+      }
+    }
+  }
+  const GuardedUser = withPicsMetadataGuard(OfflineUser);
+  const user = new GuardedUser({dataDirectory: null, enablePicsCache: true});
+  const result = await user.getProductInfo([10, 20, 30, 40, 50, 60], [99], true);
+  assert.deepEqual(sent, [EMsg.ClientPICSProductInfoRequest]);
+  assert.deepEqual(result.unknownApps.sort((a, b) => a - b), [10, 30, 40, 50, 60]);
+  assert.deepEqual(result.unknownPackages, [99]);
+  assert.deepEqual(Object.keys(result.apps), ['20']);
+  assert.deepEqual(Object.keys(user.picsCache.apps), ['20']);
+  assert.equal(user.picsCache.apps[20].appinfo.common.name, 'Fixture');
+});
+
+test('PICS guard preserves package data, callback context and non-PICS RPCs', () => {
+  const header = {msg: EMsg.ClientPICSProductInfoResponse};
+  const reply = {apps: [{appid: 10, buffer: null}], packages: [{packageid: 42}], response_pending: true};
+  const next = () => {};
+  const send = {msg: EMsg.ServiceMethodCallFromClient, proto: {target_job_name: 'Player.ClientGetLastPlayedTimes#1'}};
+  const payload = Buffer.from('fixture');
+  class OfflineUser {
+    _send(message, body, callback) {
+      if (message === EMsg.ClientPICSProductInfoRequest) return callback.call(this, reply, header, next);
+      assert.equal(message, send);
+      assert.equal(body, payload);
+      assert.equal(callback, next);
+      return 123;
+    }
+  }
+  const GuardedUser = withPicsMetadataGuard(OfflineUser);
+  const user = new GuardedUser();
+  const value = user._send(EMsg.ClientPICSProductInfoRequest, {}, function (result, received, respond) {
+    assert.equal(this, user);
+    assert.equal(received, header);
+    assert.equal(respond, next);
+    assert.deepEqual(result.unknown_appids, [10]);
+    assert.deepEqual(result.apps, []);
+    assert.equal(result.packages, reply.packages);
+    assert.equal(result.response_pending, true);
+    return 42;
+  });
+  assert.equal(value, 42);
+  assert.equal(user._send(send, payload, next), 123);
+});

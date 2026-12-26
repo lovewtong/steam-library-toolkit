@@ -169,8 +169,9 @@ Run `producer` evidence includes the package version and a verified installed bu
 | Option | Behavior |
 | --- | --- |
 | `--strict-membership` | Require verified client and enabled family sources; allow auxiliary-source degradation |
-| `--strict` | Require the current client and all enabled membership providers to succeed |
+| `--strict` | Require the current client and all enabled collection sources, including licenses and playtime |
 | `--require-source web_api` | Also require the named auxiliary source; repeatable |
+| `--pics-timeout 30` | Wait up to 30 seconds for licenses after client authentication. Accepts 1–110 seconds. Other sources have separate timers. |
 | `--source client` | Select client collection |
 | `--source api` | Select API-only collection, producing candidate membership |
 | `--owned-only` | Apply traditional API filters; not a completeness guarantee |
@@ -178,6 +179,18 @@ Run `producer` evidence includes the package version and a verified installed bu
 | `--no-family` | Explicitly limit collection to client membership; use a separate output |
 
 On `main`, client collection also checks the family source and adds eligible games. Family failure blocks publication; a confirmed non-member is a successful empty source. `--require-source family_library` is available. See [family collection](docs/guides/STEAM_FAMILIES.md). Strict membership policies do not require optional metadata or playtime providers to succeed. `--strict` failures leave the previous current pointer intact.
+
+### Waiting for licenses
+
+As soon as the web session is ready, the client, family and Web API checks run alongside the license cache (PICS) and playtime requests. PICS can supply ownership and app type evidence. By default the helper samples the license list and cache 30 seconds after authentication and every 15 seconds thereafter. If membership checks have succeeded and two consecutive samples show no visible progress, the helper can stop waiting as early as 45 seconds. The upper limit is 110 seconds. A server request may still be in flight when the local cache stops changing.
+
+- For a verified member list, use `--strict-membership`. A license timeout marks the collection as degraded and excludes unverified licenses from ownership decisions.
+- To require licenses, add `--require-source licenses`. This option, `--strict` and `--allow-candidate-membership` all keep the full 110-second limit and disable early stopping. Candidate union alone does not require licenses to succeed.
+- An explicit `--pics-timeout` overrides the wait policy for PICS only, even in strict mode. When licenses are required, a timeout still preserves the previous library.
+
+The bridge checks package evidence separately from application details. With `steam-user` 5.3.0, a PICS reply can contain an AppID with no payload. The bridge skips the empty payload and keeps verified packages. The audit field `sources.licenses.completeness.missing_appinfo` counts licensed apps without common PICS metadata, including apps with no returned details. It does not identify why the data was missing. It can include DLC and other apps outside the library. Client and family records can still supply names and types. Requiring licenses does not require complete application metadata.
+
+The audit records durations in milliseconds under `client_timing`. Check `cm_ms` for connection time and `authenticated_ms` for total time after authentication. Web session, web requests, playtime and PICS durations can overlap. Do not add them. `PICS_LIST_TIMEOUT` means the license list did not arrive in time. `PICS_CACHE_TIMEOUT` means the list arrived but the cache was not ready. The presence of `pics_idle_cutoff_ms` indicates an early stop based on sampled progress. If strict collection fails, the local diagnostic retains source error codes and available timings.
 
 ## Candidate data and completeness
 

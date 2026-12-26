@@ -5,6 +5,7 @@ import re
 import stat
 
 from steam_library_toolkit.classification.overrides import unique_object
+from steam_library_toolkit.sources.client_diagnostics import PICS_ERRORS, client_timing
 from steam_library_toolkit.sources.reconcile import atomic_json, utc_now
 from steam_library_toolkit.sources.observation import utc_timestamp
 from steam_library_toolkit.storage.collection import BROWSER, RUN_ID, SCOPES, STAGES, _current, _pointer
@@ -24,7 +25,7 @@ OUTPUT_BUSY OUTPUT_CONFLICT PICS_UNAVAILABLE PROXY_CONFIGURATION_INVALID PYTHON_
 REQUIRED_SOURCE_FAILED RESPONSE_INVALID SCHEMA_INVALID SNAPSHOT_INVALID SNAPSHOT_SOURCE_UNAVAILABLE
 SOURCE_DEADLINE_EXCEEDED STEAM_CLIENT_NOT_RUNNING STEAM_REQUEST_FAILED STRICT_MEMBERSHIP_FAILED
 STRICT_SOURCE_FAILED SUSPICIOUS_REMOVAL WEB_API_COUNT_MISMATCH WEB_API_FAILED WEB_API_PRIVATE WEB_SESSION_TIMEOUT
-""".split())
+""".split()) | frozenset(PICS_ERRORS)
 TARGETS = ('current', 'candidates', 'requested_candidates', 'not_reached')
 SOURCES = ('client_library', 'family_library', 'licenses', 'web_api', 'license_file', 'client_last_played_times')
 ASSOCIATIONS = ('matched', 'unauthenticated', 'account_conflict', 'scope_changed', 'pointer_changed',
@@ -54,6 +55,18 @@ def _plausible_match(report, start, origin):
             and all(isinstance(v, str) and RUN_ID.fullmatch(v) and v != report['run_id'] for v in (start, origin)))
 
 
+def _pics_failure(report, failure=None):
+    code = report.get('required_pics_error')
+    sources = report.get('sources')
+    licenses = sources.get('licenses') if isinstance(sources, dict) else None
+    if (isinstance(code, str) and code in PICS_ERRORS
+            and isinstance(licenses, dict) and licenses.get('error_code') == code
+            and licenses.get('state') in ('partial', 'unavailable', 'invalid')
+            and (failure or report.get('error_code')) in ('STRICT_SOURCE_FAILED', 'REQUIRED_SOURCE_FAILED')):
+        return {'required_pics_error': code}
+    return {}
+
+
 def save_failed_run(output, audit, code, *, attempt=None):
     from steam_library_toolkit.storage.runs import new_run_metadata
     metadata = attempt.metadata if attempt else new_run_metadata()
@@ -69,6 +82,8 @@ def save_failed_run(output, audit, code, *, attempt=None):
             failed.update(association='matched', start_run_id=start, baseline_run_id=origin)
         elif reason in ASSOCIATIONS and reason != 'matched':
             failed['association'] = reason
+    if timing := client_timing(audit):
+        failed['client_timing'] = timing
     sources = audit.get('sources', {})
     for name in SOURCES:
         source = sources.get(name) if isinstance(sources, dict) else None
@@ -79,6 +94,7 @@ def save_failed_run(output, audit, code, *, attempt=None):
             'state': state if state in ('complete', 'partial', 'unavailable', 'invalid', 'account_mismatch') else 'unavailable',
             'count': count if type(count) is int and 0 <= count <= 0xffffffff else 0,
             'error_code': _code(source.get('error_code'))}
+    failed.update(_pics_failure(audit, code))
     path = _path(Path(output), metadata['run_id'])
     path.parent.mkdir(parents=True, exist_ok=False)
     atomic_json(path, failed)
@@ -138,6 +154,7 @@ def diagnose(output, attempt_id):
     if report.get('schema_version') != 2 or report.get('stage') not in STAGES:
         return result
     result['stage'] = report['stage']
+    result.update(_pics_failure(report))
     if report.get('publication_target') in TARGETS:
         result['publication_target'] = report['publication_target']
     association = report.get('association')
@@ -224,6 +241,7 @@ def latest_failure(output, audit, origin):
                 if not _same_baseline(output, report, audit, origin, checked=checked):
                     continue
                 item = {'finished_at': finished, 'stage': report['stage'], 'error_code': report['error_code']}
+                item.update(_pics_failure(report))
                 if latest and latest['finished_at'] == finished:
                     ambiguous |= latest != item
                 else:
