@@ -30,6 +30,14 @@ def app_type(value):
     return value if value in APP_TYPES else "unknown"
 
 
+def known_name(value, appid):
+    """Old bridges and exported snapshots can both contain display placeholders."""
+    if not isinstance(value, str):
+        return False
+    return (value.strip().casefold() not in ("", "unknown", f"unknown app {appid}")
+            and any(c.isprintable() and not c.isspace() for c in value))
+
+
 def records_hash(records):
     return hashlib.sha256(json.dumps(records, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -140,6 +148,18 @@ def resolve_playtime(found, providers, field_name):
             "evidence": evidence, "conflict": len(set(live)) > 1}
 
 
+def update_difference_types(audit, rows, results):
+    """Recount with the current library types, preserving evidence for non-members."""
+    types = {row["appid"]: row["app_type"] for row in rows}
+    available = {s.source: s.records for s in results if s.state == "complete" and s.status == "ok"}
+    for source in ("licenses", "license_file", "web_api"):
+        for row in available.get(source, ()):
+            if row["appid"] not in types:
+                types[row["appid"]] = app_type(row.get("app_type"))
+    for name, ids in audit["difference"].items():
+        audit["difference_summary"][name]["by_type"] = dict(Counter(types.get(i, "unknown") for i in ids))
+
+
 def reconcile(results, expected_account=None, *, allow_candidate_membership=False):
     """Verified client rows plus eligible, verified family games determine current membership."""
     from steam_library_toolkit.sources.membership import verified_family_source, family_evidence_valid
@@ -177,7 +197,8 @@ def reconcile(results, expected_account=None, *, allow_candidate_membership=Fals
             for name in preference:
                 raw = found.get(name, {}).get(field_name)
                 value = app_type(raw) if field_name == "app_type" else raw
-                if value and value != "unknown":
+                known = known_name(value, appid) if field_name == "name" else value != "unknown"
+                if known:
                     row[field_name] = value
                     row["provenance"][field_name] = name
                     break
@@ -219,25 +240,21 @@ def reconcile(results, expected_account=None, *, allow_candidate_membership=Fals
         differences.update(family_not_client=sorted(family_ids - client_ids),
                            client_not_family=sorted(client_ids - family_ids),
                            accessible_not_api=sorted(ids - api_ids) if comparable else [])
-    types = {r["appid"]: r["app_type"] for r in output}
-    for name in ("licenses", "license_file", "web_api"):
-        for appid, r in by_source.get(name, {}).items():
-            types.setdefault(appid, app_type(r.get("app_type")))
     audit = {
         "schema_version": 2, "generated_at": utc_now(), "steam_id": next(iter(accounts), None),
         "membership": "accessible_snapshot" if client and family else "client_snapshot" if client else "candidate_union",
         "membership_semantics": "client_and_family_games" if client and family else "client_library_membership" if client else "unverified_candidate_union" if allow_candidate_membership else "historical_snapshot" if fallback == "license_file" else "web_api_fallback",
         "fallback_source": None if client else "candidate_union" if allow_candidate_membership else fallback,
-        "status": "ok" if client and all(s.state == "complete" for s in results if s.source != "client_last_played_times") else "degraded",
+        "status": "ok" if client and all(s.state == "complete" for s in results) else "degraded",
         "sources": {s.source: s.audit() for s in results},
         "summary": {"records": len(output), "types": dict(Counter(r["app_type"] for r in output)),
                     "playtime_known": sum(r["playtime_evidence"]["playtime_forever"]["state"] in ("known_zero", "known_nonzero") for r in output)},
         "difference": differences,
         "web_api_comparison": comparison,
-        "difference_summary": {name: {"count": len(values), "by_type": dict(Counter(types.get(i, "unknown") for i in values))}
-                               for name, values in differences.items()},
+        "difference_summary": {name: {"count": len(values)} for name, values in differences.items()},
         "warnings": [],
     }
+    update_difference_types(audit, output, usable)
     for name in ('client_not_api', 'api_not_client', 'accessible_not_api'):
         if name not in audit['difference_summary']:
             continue

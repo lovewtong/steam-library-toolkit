@@ -28,7 +28,11 @@ def license_payload(native):
             return {"state": "invalid", "error_code": "HELPER_RESPONSE_INVALID"}
         payload = {"state": "complete", "records": native["licenses"]}
         missing = native.get("missing_appinfo")
-        if type(missing) is int and 0 <= missing <= len(native["licenses"]):
+        # A raw helper total cannot be attributed to unique apps after
+        # duplicate records were collapsed by validate_records.
+        ids = {row["appid"] for row in native["licenses"]
+               if isinstance(row, dict) and type(row.get("appid")) is int and 0 < row["appid"] <= 0xffffffff}
+        if type(missing) is int and len(ids) == len(native["licenses"]) and 0 <= missing <= len(ids):
             payload["completeness"] = {"missing_appinfo": missing}
         return payload
     code = native.get("license_error_code")

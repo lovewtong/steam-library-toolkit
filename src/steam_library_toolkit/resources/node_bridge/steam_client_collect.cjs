@@ -52,7 +52,9 @@ process.stdin.on('end', async () => {
       loginSession.cancelLoginAttempt();
     }
     user = new SteamUser({dataDirectory: null, autoRelogin: false, enablePicsCache: true,
-      picsCacheAll: false, saveAppTickets: false, renewRefreshTokens: false, webCompatibilityMode: true,
+      // One snapshot per process. The separate changelist poll can race the
+      // ownership read on slow runs and refresh entries from another instant.
+      changelistUpdateInterval: 0, picsCacheAll: false, saveAppTickets: false, renewRefreshTokens: false, webCompatibilityMode: true,
       ...connectionOptions});
     const timing = {};
     const connecting = performance.now();

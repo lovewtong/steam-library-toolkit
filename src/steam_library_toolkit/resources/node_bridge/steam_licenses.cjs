@@ -56,10 +56,20 @@ function cachedLicenses(user) {
   const licenses = [];
   let missingAppInfo = 0;
   for (const [appid, proof] of evidence.byApp) {
-    const common = apps[appid]?.appinfo?.common;
+    const entry = apps[appid];
+    const raw = entry?.appinfo?.common;
+    const common = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+    // Keep the legacy counter scoped to absent common sections. Report
+    // empty sections and unusable fields separately, once per package app.
     if (!common) missingAppInfo++;
+    let detail = 'present';
+    const hint = !entry && user.picsAppGaps?.get(appid);
+    if (!entry) detail = hint?.reason || 'no_cache';
+    else if (!common) detail = 'missing_common';
+    else if (!Object.keys(common).length) detail = 'empty_common';
     licenses.push({
-      appid, name: typeof common?.name === 'string' && common.name || `Unknown App ${appid}`,
+      appid, pics_detail: detail, ...(hint?.final ? {pics_final_empty: true} : {}),
+      name: typeof common?.name === 'string' ? common.name : '',
       app_type: typeof common?.type === 'string' && common.type || 'unknown',
       shared_only: !proof.own,
       license_evidence: {...proof, shared_only: !proof.own}

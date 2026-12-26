@@ -129,6 +129,7 @@ test('unavailable experimental playtime protocol still returns license membershi
     assert.equal(Object.hasOwn(result, 'access_token'), false);
     assert.equal(options[0].dataDirectory, null);
     assert.equal(options[0].renewRefreshTokens, false);
+    assert.equal(options[0].changelistUpdateInterval, 0);
   }
 });
 

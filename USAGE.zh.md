@@ -156,6 +156,20 @@ steam-library picker --serve --input library.json
 
 许可包与应用详情分开核验。在 `steam-user` 5.3.0 中，部分 PICS 响应只有 AppID，没有详情正文。桥接会跳过空正文，保留可用的许可包。审计的 `sources.licenses.completeness.missing_appinfo` 统计有效许可关联应用中缺少 PICS 通用详情的数量，包含未返回详情的应用，无法据此判断具体原因。该数量可能包含 DLC 等库外应用。请结合客户端或家庭清单判断名称和类型。仅要求许可完整不会强制获取每一项应用详情。
 
+## 核对名称、类型和来源质量
+
+连续采集时沿用同一输出路径。下面的 PowerShell 命令读取 Windows 本机 Steam 缓存，再查看最近 5 次已发布采集。
+
+```powershell
+$cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo'
+steam-library collect --local-session --no-store --strict-membership --appinfo "$cache" -o games.json
+steam-library history quality --input games.json --limit 5 --summary
+```
+
+- `collect --appinfo` 接受 [v42 分片目录](https://github.com/xPaw/SteamAppInfo#shard-files-version-42) 或旧版 `appcache/appinfo.vdf` 文件（v41）。省略时不读本机缓存。只有已核验成员仍缺名称或类型时才查找。缓存记录须通过 AppID 和二进制摘要校验。工具用条目更新时间判断新鲜度，只采用最近 30 天的记录，文件修改时间无关。缺失、失效、过期的字段保留未知。已有字段、成员、归属和导出的客户端快照保持原样。可在 `provenance` 和 `evidence.local_appinfo` 查看补了什么、缓存何时更新。独立的标签预览仍需 v41 文件。
+- 原始采集审计中的 `source_quality.pics.details` 按最终缓存状态统计全部许可应用，每个 AppID 只算一次。后续收到的有效详情优先于先前的空响应。空正文标记只说明观察到了什么。采集器关闭变更列表轮询，不跟随响应中的主机提示，也不重拉整库。`retained_apps` 是许可应用与输出库的交集。其中 `missing_types` 是 PICS 原本缺类型的数量，`resolved_types` 是其他来源补足的数量，`types_from` 列出补足来源。名称也有对应统计。查看全库最终情况时，用 `source_quality.types` 和 `source_quality.names`，仍缺的字段记为 `unresolved`。
+- `history quality` 从新到旧沿已校验的历史引用查看同账号、同范围的采集。失败尝试不计入样本，网页校正和撤回也不会重复计数，因此无法据此计算全部尝试的成功率。去掉 `--summary` 可读 JSON，缺失指标为 `null`。默认 5 次，最多 20 次，文件预算 256 MiB。遇到断链时只返回已核验部分，当前指针变动或当前采集无法核验时不返回样本。
+
 ## 候选数据与完整性
 
 `GetClientAppList` 会检查响应结构、账号、机器会话和两次相同的 AppID 集合，但没有能证明语义完整性的协议完成标记。相对同账号上次客户端库或客户端与家庭合并库，未解释的移除比例超过 20% 会阻止发布；应核对变化后再调整 `--max-unexplained-removal-ratio`。
