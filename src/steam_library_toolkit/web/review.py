@@ -121,7 +121,14 @@ class ClassificationEditor:
             parent = {"run_id": run_id, "producer": audit.get("producer"), "generated_at": audit.get("generated_at")}
             if audit.get("operation") == "collection" and "collection_baseline" in audit:
                 # Anchor subsequent edits to the exact audit checked by read_generation.
+                from steam_library_toolkit.storage.collection import observation_reference
                 audit["collection_baseline"]["origin_audit_sha256"] = json.loads(before)["files"]["steam_library.audit.json"]
+                reference = observation_reference(before)
+                if reference:
+                    audit['original_collection'] = reference
+            elif audit.get('operation') not in ('browser_classification_edit', 'browser_classification_undo'):
+                audit.pop('original_collection', None)
+            audit.pop('previous_collection', None)
             audit.update(new_run_metadata(), parent_run=parent, operation="browser_classification_" + action)
             audit.pop("previous_run", None)
             audit["browser_correction"] = {"appid": appid, "before": previous, "after": proposed,

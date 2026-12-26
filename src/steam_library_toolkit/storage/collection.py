@@ -15,6 +15,17 @@ RUN_ID = re.compile(r'[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}')
 BROWSER = ('browser_classification_edit', 'browser_classification_undo')
 STAGES = ('lock', 'baseline', 'sources', 'family', 'membership', 'metadata', 'comparison', 'history', 'publish')
 SCOPES = ('client_snapshot', 'accessible_snapshot')
+OBSERVATION_FILES = ('steam_library.json', 'steam_library.audit.json',
+                     'classified.json', 'steam_library_classified.json')
+
+
+def observation_reference(pointer):
+    """Pin a bounded set of hashes from the exact manifest already checked by read_generation."""
+    manifest = json.loads(pointer)
+    files = manifest['files']
+    if all(name in files for name in OBSERVATION_FILES):
+        return {'run_id': manifest['run_id'], 'files': {name: files[name] for name in OBSERVATION_FILES}}
+    return None
 
 
 def baseline(rows, audit, run_id):
@@ -47,6 +58,16 @@ def validate_baseline(rows, audit):
     raw = operation == 'collection'
     origin = saved['run_id']
     parent = audit.get('parent_run')
+    original = audit.get('original_collection')
+    previous = audit.get('previous_collection')
+    # Older writers preserve unknown audit keys while deriving a run. Validate
+    # their contents, but the comparison reader only uses a reference in its own
+    # context (previous on a collection, original on a browser edit or undo).
+    if original and (raw or original['run_id'] != origin
+                     or original['files']['steam_library.audit.json'] != saved.get('origin_audit_sha256')):
+        raise ValueError('SCHEMA_INVALID：网页校正的原始采集引用不一致')
+    if previous and (previous['run_id'] == origin or not RUN_ID.fullmatch(previous['run_id'])):
+        raise ValueError('SCHEMA_INVALID：前次采集引用无效')
     if (not RUN_ID.fullmatch(audit['run_id'])
             or (raw and (origin != audit['run_id'] or 'parent_run' in audit or 'origin_audit_sha256' in saved))
             or (not raw and (operation not in (*BROWSER, 'metadata_enrichment', 'classification_rebuild')
@@ -94,6 +115,7 @@ class Current:
     audit: dict
     origin: str | None
     appids: frozenset[int]
+    reference: dict | None
 
 
 def _current(output, pointer):
@@ -106,8 +128,13 @@ def _current(output, pointer):
     if directory != expected:
         raise ValueError('GENERATION_INVALID：运行目录与目标库不同')
     fields = ('run_id', 'membership', 'steam_id', 'sources', 'collection_baseline')
-    return Current({k: audit.get(k) for k in fields}, _local_origin(directory, audit),
-                   frozenset(r['appid'] for r in data['steam_library.json']))
+    origin = _local_origin(directory, audit)
+    reference = None
+    if origin:
+        reference = (observation_reference(pointer) if audit['operation'] == 'collection'
+                     else audit.get('original_collection'))
+    return Current({k: audit.get(k) for k in fields}, origin,
+                   frozenset(r['appid'] for r in data['steam_library.json']), reference)
 
 
 class CollectionAttempt:

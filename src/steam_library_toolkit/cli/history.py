@@ -1,4 +1,4 @@
-"""List library runs, back up a current generation, restore it, or prune a backed-up run."""
+"""Inspect library changes and failed attempts, list runs, back up, restore or prune."""
 import argparse
 from contextlib import ExitStack, suppress
 import hashlib
@@ -189,14 +189,66 @@ def prune(source, backup, apply=False):
         return run
 
 
+def changes_summary(report, appid=None):
+    """Summarize the same checked result as the JSON command. No raw account or package data."""
+    counts = report['counts']
+    if counts is None:
+        reason = report['reason']
+        message = {
+            'no_verified_previous': '没有已核验的前次采集，可用 --previous 指定原始备份',
+            'same_collection': '两个运行来自同一次采集，仅比较保存的字段',
+            'account_mismatch': '两个库的账号不同',
+            'scope_changed': '两次采集范围不同，请选用同范围的库',
+            'order_unverified': '无法确认先后顺序，请把较早的采集作为 --previous',
+            'pointer_changed': '查询期间当前运行发生变化，请重试',
+            'unverified_collection': '候选或旧库缺少可信采集基线',
+            'original_unavailable': '无法在本库核验原始采集',
+            'history_unverified': '历史文件缺失或校验失败，可用 --previous 指定原始备份',
+        }.get(reason, '请检查运行指针和原始文件')
+        yield f'无法比较成员。{message}（{reason}）。'
+    else:
+        yield f"已发布采集 {report['previous']['collected_at']} → {report['current']['collected_at']}"
+        yield (f"应用 {counts['previous']} → {counts['current']}，新增 {counts['added']}，"
+               f"本次缺席 {counts['absent']}，两次均在 {counts['retained']}。")
+        yield (f"共享转本账号许可 {counts['shared_to_account']}，本账号许可转共享 {counts['account_to_shared']}。"
+               f"证据不足 {counts['ownership_unknown']}，冲突 {counts['ownership_conflict']}，"
+               f"渠道不可比 {counts['ownership_incomparable']}。")
+        yield (f"成员来源变化 {counts['member_source_changed']}，许可证据渠道变化 {counts['license_sources_changed']}。"
+               f"类型观测变化 {counts['app_type_changed']}，类型新获知 {counts['app_type_resolved']}，"
+               f"类型不再可知 {counts['app_type_unavailable']}。")
+        yield '缺席只表示本次未出现在采集范围内。本账号许可也可能免费或限时。'
+        if appid is not None:
+            labels = {'account_license': '本账号许可', 'shared': '仅共享', 'unknown': '归属未确认'}
+            events = report['changes']
+            if not events:
+                yield f'AppID {appid} 在两次采集中均未出现。'
+            else:
+                item = events[0]
+                pair = ['未出现' if row is None else labels[row['ownership']]
+                        for row in (item['before'], item['after'])]
+                if 'ownership_incomparable' in item['events']:
+                    yield f'AppID {appid} 前后缺少共同的许可证据渠道，无法判断许可变化。'
+                else:
+                    yield f"AppID {appid} 的观测值 {pair[0]} → {pair[1]}（{', '.join(item['events'])}）。"
+    if 'saved_fields' in report:
+        saved = report['saved_fields']
+        yield (f"两次均在的应用中，元数据变化 {saved['metadata_changed']}，"
+               f"分类结果变化 {saved['classification_changed']}，"
+               f"分类覆盖变化 {saved['classification_coverage_changed']}。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune', 'diagnose'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes'):
         action = actions.add_parser(name)
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
+        if name == 'changes':
+            action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
+            action.add_argument('--previous', type=Path, help='Earlier verified library or backup (default: pinned prior collection)')
+            action.add_argument('--appid', help='Show one AppID. Counts still cover the entire library.')
         if name == 'diagnose':
             action.add_argument('--attempt', required=True, help='Run ID from the failed-runs directory')
         if name == 'prune':
@@ -204,7 +256,19 @@ def main():
             action.add_argument('--apply', action='store_true', help='Remove the eligible backed-up run (default: preview)')
     args = parser.parse_args()
     try:
-        if args.action == 'diagnose':
+        if args.action == 'changes':
+            from steam_library_toolkit.storage.changes import changes
+            value = args.appid
+            if value is not None and not (value.isascii() and value.isdigit() and len(value) <= 10
+                                          and 0 < int(value) <= 0xffffffff):
+                parser.error('--appid must be an integer from 1 to 4294967295')
+            appid = int(value) if value else None
+            report = changes(args.input, previous=args.previous, appid=appid)
+            if args.summary:
+                print('\n'.join(changes_summary(report, appid)))
+            else:
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+        elif args.action == 'diagnose':
             from steam_library_toolkit.storage.failures import diagnose
             # Optimistic pointer verification in diagnose keeps even a mistyped path read-only.
             if linked(args.input):

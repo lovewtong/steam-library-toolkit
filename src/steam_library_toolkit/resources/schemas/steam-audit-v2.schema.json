@@ -6,6 +6,8 @@
     "schema_version": {"const": 2},
     "run_id": {"type": "string", "minLength": 1},
     "steam_id": {"type": ["string", "null"], "pattern": "^[0-9]{17}$"},
+    "original_collection": {"$ref": "#/$defs/collectionReference"},
+    "previous_collection": {"$ref": "#/$defs/collectionReference"},
     "collection_baseline": {
       "type": "object", "additionalProperties": false,
       "required": ["run_id", "generated_at", "membership", "evidence_sha256"],
@@ -39,8 +41,28 @@
       "records": {"type": "integer", "minimum": 0}, "types": {"type": "object"}, "playtime_known": {"type": "integer", "minimum": 0}}}
   },
   "$defs": {
+    "collectionReference": {
+      "type": "object", "additionalProperties": false, "required": ["run_id", "files"],
+      "properties": {
+        "run_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "files": {
+          "type": "object", "additionalProperties": false,
+          "required": ["steam_library.json", "steam_library.audit.json", "classified.json", "steam_library_classified.json"],
+          "properties": {
+            "steam_library.json": {"$ref": "#/$defs/sha256"},
+            "steam_library.audit.json": {"$ref": "#/$defs/sha256"},
+            "classified.json": {"$ref": "#/$defs/sha256"},
+            "steam_library_classified.json": {"$ref": "#/$defs/sha256"}
+          }
+        }
+      }
+    },
     "ruleLineage": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
   },
-  "dependentRequired": {"browser_rules_base": ["browser_rules_lineage", "browser_rules"]}
+  "dependentRequired": {
+    "browser_rules_base": ["browser_rules_lineage", "browser_rules"],
+    "original_collection": ["collection_baseline"],
+    "previous_collection": ["collection_baseline"]
+  }
 }

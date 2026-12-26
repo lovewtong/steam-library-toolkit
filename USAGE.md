@@ -49,6 +49,33 @@ only inherited evidence (`inherited`). Diagnostics exclude Steam account IDs and
 tokens and stay in the original directory when you back up a single generation.
 These checks cover local consistency. Live entitlements require a new collection.
 
+### Compare membership and license evidence (development version)
+
+```sh
+steam-library history changes --input games.json --summary
+steam-library history changes --input games.json --appid 2183900
+steam-library history changes --input games.json --previous backup-01/games.current.json
+```
+
+The first command prints a Chinese summary. The default is JSON. An AppID filter
+limits the details and keeps library-wide counts. Use `--previous` to select an
+earlier library or backup. Automatic comparison needs two published observations
+and their saved files. The reader checks recorded hashes locally and never picks
+a directory by its modification time.
+
+- `added` and `absent` compare all AppIDs before considering type. Absence alone cannot establish a refund, removal or loss of rights.
+- `shared_to_account` and `account_to_shared` require a reliable license channel in common. A family can have both personal and shared copies. An account license may be free or temporary.
+- `ownership_unknown`, `ownership_conflict` and `ownership_incomparable` flag missing, contradictory or disjoint evidence. Client visibility alone cannot establish ownership. Type coverage changes use `app_type_resolved` and `app_type_unavailable`.
+- `saved_fields` separately compares saved metadata and classifications for retained apps. With `--previous`, two runs from one collection can show local changes while membership counts remain `null`. Event counts can overlap.
+
+Check `state` first. An unverified account, scope, chronology or original file
+produces `unavailable` with a reason and `counts: null`. Browser edits and undo
+retain the original observation. Enrichment, reclassification and failed attempts
+do not establish a new one. Single-generation backups omit older files, so use two
+independent original collection backups if needed. After a failed collection,
+the comparison still describes published observations. Use `history diagnose`
+to check that failure.
+
 ## Installed commands and data directories
 
 The eight root scripts still work from a checkout. After `python -m pip install .`, the same handlers are available through `steam-library`:

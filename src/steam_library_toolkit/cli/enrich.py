@@ -109,6 +109,8 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
         # Keep collection timestamps and evidence: this command does not refresh ownership.
         audit.pop('publication', None)
         audit.pop('previous_run', None)
+        audit.pop('original_collection', None)
+        audit.pop('previous_collection', None)
         audit.update(new_run_metadata())
         audit['operation'] = 'metadata_enrichment'
         audit['parent_run'] = parent
