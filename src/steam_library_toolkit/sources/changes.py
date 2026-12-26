@@ -119,6 +119,50 @@ def _index(rows):
     return result
 
 
+def _record_coverage(coverage, before, after, events):
+    """Keep observation changes distinct from changes in the underlying entitlement."""
+    if 'license_sources_changed' in events:
+        for source in ('licenses', 'family_library'):
+            prior = source in before['license_sources']
+            current = source in after['license_sources']
+            if prior != current:
+                coverage[source]['now_present' if current else 'now_missing'] += 1
+    if 'ownership_unknown' in events:
+        if before['ownership'] != 'unknown':
+            key = 'now_unknown'
+        elif after['ownership'] != 'unknown':
+            key = 'resolved'
+        else:
+            key = 'both_unknown'
+        coverage['ownership'][key] += 1
+
+
+def evidence_notes(report):
+    """Explain whole-library evidence differences even when the CLI selects one app."""
+    coverage = report.get('evidence_coverage')
+    if not coverage:
+        return
+    if (report.get('previous', {}).get('license_state') in ('partial', 'unavailable', 'invalid')
+            and report.get('current', {}).get('license_state') == 'complete'):
+        yield '上次未能完整读取许可清单，本次已恢复。'
+    for source, label in (('licenses', '许可清单'), ('family_library', '家庭库')):
+        counts = coverage[source]
+        if counts['now_present']:
+            yield f"本次有 {counts['now_present']} 项多了{label}证据。"
+        if counts['now_missing']:
+            yield f"本次有 {counts['now_missing']} 项少了{label}证据。"
+    if report['counts']['license_sources_changed']:
+        yield '仅凭来源增减无法判断许可是否转移。'
+    ownership = coverage['ownership']
+    if ownership['resolved']:
+        yield f"有 {ownership['resolved']} 项上次归属未知，本次已确认。"
+        yield '这些应用仍需核对两次采集之间的许可变化。'
+    if ownership['now_unknown']:
+        yield f"有 {ownership['now_unknown']} 项上次归属明确，本次证据不足。"
+    if ownership['both_unknown']:
+        yield f"有 {ownership['both_unknown']} 项两次都无法确认归属。"
+
+
 def compare_rows(before_rows, before_audit, after_rows, after_audit, *, appid=None):
     """Caller verifies account, scope, chronology and both generations.
 
@@ -130,13 +174,17 @@ def compare_rows(before_rows, before_audit, after_rows, after_audit, *, appid=No
     old, new = _index(before_rows), _index(after_rows)
     counts = dict.fromkeys(_EVENTS, 0)
     counts.update(previous=len(old), current=len(new), retained=len(old.keys() & new.keys()))
+    coverage = {name: {'now_present': 0, 'now_missing': 0} for name in ('licenses', 'family_library')}
+    coverage['ownership'] = {'resolved': 0, 'now_unknown': 0, 'both_unknown': 0}
     changes = []
     for key in sorted(old.keys() | new.keys()):
         before = _observation(old[key], before_audit) if key in old else None
         after = _observation(new[key], after_audit) if key in new else None
         events = _events(before, after)
+        if before is not None and after is not None:
+            _record_coverage(coverage, before, after, events)
         for event in events:
             counts[event] += 1
         if key == appid or (appid is None and events != ['unchanged']):
             changes.append({'appid': key, 'events': events, 'before': before, 'after': after})
-    return {'counts': counts, 'changes': changes}
+    return {'counts': counts, 'changes': changes, 'evidence_coverage': coverage}

@@ -42,8 +42,13 @@ class Observation:
         return self.data[LIBRARY]
 
     def describe(self):
+        source = self.audit['sources'].get('licenses')
+        state = source.get('state') if isinstance(source, dict) else None
+        if state not in ('complete', 'partial', 'unavailable', 'invalid') or (
+                state == 'complete' and source.get('status') != 'ok'):
+            state = 'unknown'
         return {'run_id': self.audit['run_id'], 'collected_at': utc_timestamp(self.audit['generated_at']),
-                'membership': self.audit['membership']}
+                'membership': self.audit['membership'], 'license_state': state}
 
     def original(self):
         operation = self.audit.get('operation')

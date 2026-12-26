@@ -78,6 +78,9 @@
     #activity input::placeholder { color: #b2c8db; }
     #latest { text-align: right; font-size: .85rem; }
     #latest strong { display: block; font-size: 1rem; }
+    #sourceNotice, #evidenceContext { margin-top: .65rem; font-size: .87rem; line-height: 1.7; }
+    #sourceNotice { color: #ffda98; }
+    #evidenceContext { color: #cde7fa; }
     #failedAttempt { background: #3d3428; color: #ffda98; padding: .6rem .85rem; border-left: 3px solid; margin-top: .8rem; overflow-wrap: anywhere; }
     #comparison { border-top: 1px solid #355268; margin-top: .85rem; padding-top: .75rem; }
     #metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .55rem; }
@@ -116,8 +119,10 @@
       <div id="latest"></div>
     </div>
     <details id="sourceInfo" hidden><summary>查看采集来源</summary><div id="sourceStates"></div>各来源可能重叠，记录数不能直接相加。</details>
+    <div id="sourceNotice" hidden></div>
     <div id="failedAttempt" role="status" hidden></div>
     <div id="comparison"></div>
+    <div id="evidenceContext" hidden></div>
     <div id="metrics"></div>
     <div class="tip" id="eventNote" hidden>按应用统计，含非游戏。各项可能重叠，点击数字可查看明细。</div>
     <div id="timeline" hidden>
@@ -722,7 +727,11 @@
       if (family) evidence.push(`家庭库 · ${family.own ? '含本账号' : '仅共享'} · ${family.owner_count} 位持有者`);
       if (license) {
         const flags = [license.own ? '含本账号' : '仅共享'];
-        if (license.own && license.shared) flags.push('也有共享');
+        if (license.own) {
+          flags.push(license.shared === true ? '也有共享' : license.shared === false ? '未见共享' : '共享情况未知');
+        } else if (license.shared == null) {
+          flags.push('共享标记未记录');
+        }
         const flag = (v, label) => v === true ? '仅' + label : v === false ? '非全部' + label : label + '情况未知';
         flags.push(flag(license.free_only, '免费'), flag(license.expiring_only, '限时'));
         evidence.push('许可清单 · ' + flags.join(' · '));
@@ -784,11 +793,14 @@
       byId('eventNote').hidden = true;
       byId('activity').hidden = true;
       metrics.innerHTML = byId('comparison').innerHTML = byId('latest').innerHTML = byId('libraryTotal').innerHTML = '';
-      byId('failedAttempt').hidden = true;
+      for (const id of ['sourceNotice', 'evidenceContext', 'failedAttempt']) {
+        byId(id).hidden = true;
+        byId(id).textContent = '';
+      }
       byId('sourceInfo').hidden = true;
       byId('sourceInfo').open = false;
       byId('sourceStates').innerHTML = '';
-      byId('failedAttempt').textContent = byId('scope').textContent = search.value = '';
+      byId('scope').textContent = search.value = '';
       byId('eventCount').textContent = kindFilter.value = '';
       eventFilter.replaceChildren();
     }
@@ -813,11 +825,18 @@
         const count = Number.isInteger(item.count) ? ' · ' + item.count + ' 条' : '';
         return `<span><strong>${escapeHtml(sources[key])}</strong>　${escapeHtml(states[item.state] || '未核验')}${count}</span>`;
       }).join('');
+      const licenseState = activity.sources?.licenses?.state;
+      if (collected_at && ['partial', 'unavailable', 'invalid'].includes(licenseState)) {
+        const notice = byId('sourceNotice');
+        notice.textContent = '本次未取得完整的许可清单。可继续浏览已核验的应用，部分许可归属可能未知。稍后按原范围重新采集即可核对。';
+        notice.hidden = false;
+      }
       if (failure) {
         const stage = {family:'读取家庭库', membership:'核对清单', metadata:'补全元数据', comparison:'比较清单',
           history:'核验历史', publish:'保存结果'}[failure.stage] || '采集';
         const notice = byId('failedAttempt');
-        notice.textContent = `${viewTime(failure.finished_at)}　${stage}失败（${failure.error_code}），仍显示上次成功采集的清单。`;
+        notice.textContent = `${viewTime(failure.finished_at)}　${stage}失败（${failure.error_code}），仍显示上次成功采集的清单。`
+          + (activity.failure_hint || '');
         notice.hidden = false;
       }
       const info = byId('comparison');
@@ -830,6 +849,11 @@
           original_unavailable: '当前是派生结果，无法在本地核验原始采集。请打开原始游戏库。'
         })[comparison.reason] || '历史记录缺失或校验未通过，无法比较。可以使用原始备份核对。';
         return;
+      }
+      if (comparison.evidence_notes?.length) {
+        const context = byId('evidenceContext');
+        context.textContent = comparison.evidence_notes.join('');
+        context.hidden = false;
       }
       activityRows = comparison.changes;
       byId('eventNote').hidden = false;

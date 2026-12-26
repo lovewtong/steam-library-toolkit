@@ -216,6 +216,8 @@ def changes_summary(report, appid=None):
         yield (f"成员来源变化 {counts['member_source_changed']}，许可证据渠道变化 {counts['license_sources_changed']}。"
                f"类型观测变化 {counts['app_type_changed']}，类型新获知 {counts['app_type_resolved']}，"
                f"类型不再可知 {counts['app_type_unavailable']}。")
+        from steam_library_toolkit.sources.changes import evidence_notes
+        yield from evidence_notes(report)
         yield '缺席只表示本次未出现在采集范围内。本账号许可也可能免费或限时。'
         if appid is not None:
             labels = {'account_license': '本账号许可', 'shared': '仅共享', 'unknown': '归属未确认'}
@@ -237,6 +239,35 @@ def changes_summary(report, appid=None):
                f"分类覆盖变化 {saved['classification_coverage_changed']}。")
 
 
+def diagnosis_summary(report):
+    """Describe one selected attempt without attributing an old failure to the current library."""
+    from steam_library_toolkit.storage.recovery import recovery_hint
+
+    relation = report['relation']
+    if relation == 'same_baseline':
+        link = '这次失败与当前库关联，两者使用同一采集基线。'
+        if report.get('run_changed'):
+            link += '本地校正或撤回改变了运行编号。'
+    elif relation == 'different_baseline':
+        link = '这次失败对应另一次采集，不能用来判断当前库的状态。'
+    else:
+        link = {
+            'unauthenticated': '这次采集未确认账号身份，无法关联到当前库。',
+            'account_conflict': '这次采集的账号信息冲突，无法关联到当前库。',
+            'scope_changed': '这次采集的范围不同，无法关联到当前库。',
+            'pointer_changed': '采集期间运行发生变化，无法关联到当前库。',
+        }.get(report['association'], '无法确认这次失败与当前库的关系。')
+    stage = {
+        'lock': '获取锁', 'baseline': '核验原采集', 'sources': '读取来源', 'family': '读取家庭库',
+        'membership': '核对清单', 'metadata': '补全元数据', 'comparison': '比较清单',
+        'history': '核验历史', 'publish': '保存结果',
+    }.get(report['stage'], '未知')
+    detail = f"所选记录的失败阶段为{stage}（{report['error_code']}）。"
+    if relation == 'different_baseline':
+        return '\n'.join((link, detail))
+    return '\n'.join((link, detail, recovery_hint(report)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
@@ -245,8 +276,9 @@ def main():
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
-        if name == 'changes':
+        if name in ('changes', 'diagnose'):
             action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
+        if name == 'changes':
             action.add_argument('--previous', type=Path, help='Earlier verified library or backup (default: pinned prior collection)')
             action.add_argument('--appid', help='Show one AppID. Counts still cover the entire library.')
         if name == 'diagnose':
@@ -273,7 +305,8 @@ def main():
             # Optimistic pointer verification in diagnose keeps even a mistyped path read-only.
             if linked(args.input):
                 raise ValueError('Use the original library or pointer')
-            print(json.dumps(diagnose(library_target(args.input), args.attempt), ensure_ascii=False))
+            report = diagnose(library_target(args.input), args.attempt)
+            print(diagnosis_summary(report) if args.summary else json.dumps(report, ensure_ascii=False))
         elif args.action == 'list':
             source = input_target(args.input)
             with collection_lock(source):
@@ -287,4 +320,6 @@ def main():
         else:
             print(copy_run(args.input, args.to))
     except (ValueError, OSError, RuntimeError, TypeError, KeyError) as error:
+        if args.action == 'diagnose' and args.summary:
+            parser.exit(1, '无法读取这次失败诊断。请核对库路径、尝试编号和诊断文件。\n')
         parser.exit(1, f'History operation failed: {error}\n')

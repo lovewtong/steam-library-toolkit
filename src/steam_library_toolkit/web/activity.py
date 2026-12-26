@@ -1,12 +1,14 @@
 """Read-only picker projection of the selected generation and its local collection history."""
 import json
 
+from steam_library_toolkit.sources.changes import evidence_notes
 from steam_library_toolkit.sources.observation import utc_timestamp
 from steam_library_toolkit.storage.changes import (
     Incomparable, compare_observations, pinned_pair, verified_observation,
 )
 from steam_library_toolkit.storage.collection import BROWSER, _local_origin
 from steam_library_toolkit.storage.failures import SOURCES, latest_failure
+from steam_library_toolkit.storage.recovery import recovery_hint
 from steam_library_toolkit.storage.runs import local_pointer
 
 _OPERATIONS = ('collection', *BROWSER, 'metadata_enrichment', 'classification_rebuild')
@@ -38,7 +40,8 @@ def _comparison(selected):
         title = names.get(change['appid'])
         change['name'] = title[:300] if isinstance(title, str) else ''
     return {'state': 'complete', 'previous_at': report['previous']['collected_at'],
-            'counts': report['counts'], 'changes': report['changes']}
+            'counts': report['counts'], 'changes': report['changes'],
+            'evidence_notes': list(evidence_notes(report))}
 
 
 def library_activity(source, directory, data, pointer):
@@ -59,6 +62,8 @@ def library_activity(source, directory, data, pointer):
         result['collected_at'] = utc_timestamp(audit['collection_baseline']['generated_at'])
         try:
             result['failure'] = latest_failure(output, audit, origin)
+            if result['failure']:
+                result['failure_hint'] = recovery_hint(result['failure'])
         except _INVALID:
             # Local diagnostics are optional and never confer membership.
             pass

@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from steam_library_toolkit.sources.changes import compare_rows
+from steam_library_toolkit.sources.changes import compare_rows, evidence_notes
 from steam_library_toolkit.sources.reconcile import SourceResult, reconcile
 
 
@@ -48,6 +48,44 @@ class EntitlementChangesTests(unittest.TestCase):
             self.assertEqual(result['counts']['member_source_changed'], 0)
             self.assertEqual(result['counts']['ownership_conflict'], 0)
             self.assertEqual(result['changes'][0]['before']['license_sources'], ['family_library', 'licenses'])
+
+    def test_coverage_is_directional_and_global_even_when_selecting_one_id(self):
+        no_proof, verified = collection(), collection(licenses=(True, False))
+        for before, after, direction, ownership in (
+                (no_proof, verified, 'now_present', 'resolved'), (verified, no_proof, 'now_missing', 'now_unknown')):
+            report = compare_rows(*before, *after, appid=99)
+            self.assertEqual(report['changes'], [])
+            coverage = report['evidence_coverage']
+            self.assertEqual(coverage['licenses'][direction], 1)
+            self.assertEqual(coverage['ownership'][ownership], 1)
+            self.assertEqual(sum(coverage['ownership'].values()), report['counts']['ownership_unknown'])
+            self.assertEqual(report['counts']['shared_to_account'] + report['counts']['account_to_shared'], 0)
+            self.assertIn('许可清单', ''.join(evidence_notes(report)))
+        unchanged = compare_rows(*no_proof, *no_proof)
+        self.assertEqual(unchanged['evidence_coverage']['ownership']['both_unknown'], 1)
+        self.assertEqual(list(evidence_notes(unchanged)), ['有 1 项两次都无法确认归属。'])
+
+    def test_disjoint_sources_and_conflicts_do_not_resolve_unknown_ownership(self):
+        family = collection(family=(False, True, 1))
+        packages = collection(licenses=(True, False))
+        report = compare_rows(*family, *packages)
+        coverage = report['evidence_coverage']
+        self.assertEqual(coverage['family_library']['now_missing'], 1)
+        self.assertEqual(coverage['licenses']['now_present'], 1)
+        self.assertEqual(report['counts']['ownership_incomparable'], 1)
+        self.assertEqual(sum(coverage['ownership'].values()), 0)
+        conflict = collection(family=(False, True, 1), licenses=(True, False))
+        for old, new in ((conflict, packages), (packages, conflict), (collection(), conflict)):
+            report = compare_rows(*old, *new)
+            self.assertEqual(report['counts']['ownership_conflict'], 1)
+            self.assertEqual(sum(report['evidence_coverage']['ownership'].values()), 0)
+
+    def test_added_and_absent_do_not_change_coverage_of_retained_apps(self):
+        empty, app = collection(client=False), collection(licenses=(False, True))
+        for old, new in ((empty, app), (app, empty), (app, app)):
+            report = compare_rows(*old, *new)
+            self.assertEqual(list(evidence_notes(report)), [])
+            self.assertFalse(any(any(v.values()) for v in report['evidence_coverage'].values()))
 
     def test_shared_copy_loss_preserves_own_license(self):
         before = collection(family=(True, True, 3), licenses=(True, True))
