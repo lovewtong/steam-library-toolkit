@@ -6,6 +6,17 @@
     "schema_version": {"const": 2},
     "run_id": {"type": "string", "minLength": 1},
     "steam_id": {"type": ["string", "null"], "pattern": "^[0-9]{17}$"},
+    "collection_baseline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "generated_at", "membership", "evidence_sha256"],
+      "properties": {
+        "run_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "generated_at": {"type": "string"},
+        "membership": {"enum": ["client_snapshot", "accessible_snapshot"]},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "origin_audit_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
     "browser_rules_lineage": {"$ref": "#/$defs/ruleLineage"},
     "browser_rules_base": {
       "type": "object",

@@ -35,6 +35,9 @@ def validate_artifacts(rows, audit, snapshot=None):
                 or sum(r['membership']['source'] == 'client_library' for r in rows) != audit['sources']['client_library']['count']
                 or sum('family_evidence' in r for r in rows) != audit['sources']['family_library']['count']):
             raise ValueError('SCHEMA_INVALID：家庭成员与来源证据不一致')
+    if 'collection_baseline' in audit:
+        from steam_library_toolkit.storage.collection import validate_baseline
+        validate_baseline(rows, audit)
     if snapshot is not None:
         from steam_library_toolkit.sources.reconcile import records_hash
         if (snapshot["record_count"] != len(snapshot["apps"])

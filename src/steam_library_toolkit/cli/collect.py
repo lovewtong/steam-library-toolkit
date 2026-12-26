@@ -91,7 +91,8 @@ def merge_games(api_games: list[dict], licensed_apps: list[dict]) -> list[dict]:
 def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_api=True,
             *, use_client=False, login=False, local_session=False, account=None, machine=None,
             strict=False, audit=None, cache_dir=None, refresh_metadata=False, snapshot_output=None,
-            strict_membership=False, require_sources=(), allow_candidate_membership=False, include_family=True):
+            strict_membership=False, require_sources=(), allow_candidate_membership=False, include_family=True,
+            attempt=None):
     if not include_non_inventory and (apps_file or use_client):
         raise ValueError("--owned-only 只能用于 API 模式，不能同时导入或启用客户端")
     if not use_api and not use_client and apps_file is None:
@@ -172,9 +173,16 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
             results.append(SourceResult("web_api", status="failed", error_code="WEB_API_FAILED", error="Web API 不可用或未提供游戏详情", steam_id=account, attempts=api_stats.get("attempts", 0)))
     if audit is not None:
         audit["sources"] = {r.source: r.audit() for r in results}
+    if attempt:
+        # Only the completed, account-checked helper result can bind a failure.
+        if native is not None:
+            attempt.authenticated = account
+        attempt.stage = 'family' if include_family and use_client else 'membership'
     if include_family and any(r.authoritative for r in results) and not any(
             r.source == 'family_library' and verified_family_source(r.audit()) for r in results):
         raise RuntimeError('FAMILY_SOURCE_FAILED：家庭来源未成功核验，保留原输出；仅采集客户端请显式使用 --no-family 和独立输出路径')
+    if attempt:
+        attempt.stage = 'membership'
     raw, report = reconcile(results, account, allow_candidate_membership=allow_candidate_membership)
     report["account_binding"] = {"verified": native is not None, "reason": "authenticated_client" if native else "no_authenticated_client"}
     if audit is not None:
@@ -189,7 +197,9 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
         codes = ", ".join(r.error_code or r.source + ":" + r.state for r in results if r.state != "complete")
         raise RuntimeError(f"STRICT_SOURCE_FAILED：严格模式要求实时客户端与所有启用来源成功 [{codes}]；本次未覆盖原输出")
     from steam_library_toolkit.storage.runs import new_run_metadata
-    report.update(new_run_metadata())
+    report.update(attempt.metadata if attempt else new_run_metadata())
+    if attempt:
+        attempt.stage = 'metadata'
     # License-only fallback remains explicitly separate from current membership.
     library = []
     report["metadata"] = {"enabled": fetch_store}
@@ -331,39 +341,57 @@ def main():
                                        snapshot_export=args.snapshot_out, sources=protected_inputs)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
+    from steam_library_toolkit.storage.collection import CollectionAttempt, baseline
+    from steam_library_toolkit.storage.lock import collection_lock
+    from steam_library_toolkit.storage.runs import check_previous, publish_run, save_failed_run
+    scope = ('client_snapshot' if args.no_family else 'accessible_snapshot') if use_client else None
+    attempt = None
     try:
-        from steam_library_toolkit.storage.lock import collection_lock
-        with collection_lock(args.output, paths):
+        attempt = CollectionAttempt(args.output, scope)
+        with collection_lock(args.output, paths), attempt.monitor():
             library = collect(not args.no_store, not args.owned_only, args.apps_file, use_api,
                               use_client=use_client, login=args.login, local_session=args.local_session,
                               account=args.account, machine=args.machine, strict=args.strict, audit=report,
                               cache_dir=args.cache_dir, refresh_metadata=args.refresh_metadata, snapshot_output=args.snapshot_out,
                               strict_membership=args.strict_membership, require_sources=args.require_source,
-                              allow_candidate_membership=args.allow_candidate_membership, include_family=not args.no_family)
+                              allow_candidate_membership=args.allow_candidate_membership, include_family=not args.no_family,
+                              attempt=attempt)
             if not library and not trusted_current_membership(report):
                 raise RuntimeError("未确认空库，保留原输出")
-            from steam_library_toolkit.storage.runs import check_previous, publish_run
-            check_previous(args.output, library, report, args.max_unexplained_removal_ratio)
-            if not trusted_current_membership(report) and not args.allow_candidates:
-                check_previous(args.output.with_suffix(".candidates.json"), library, report, args.max_unexplained_removal_ratio)
+            attempt.stage = 'comparison'
+            attempt.check_pointer()
+            check_previous(args.output, library, report, args.max_unexplained_removal_ratio,
+                           observed=attempt.start)
             if report["status"] == "suspicious_change":
                 raise RuntimeError("SUSPICIOUS_REMOVAL：库成员缩减超过阈值，保留当前运行；核实后可调整 --max-unexplained-removal-ratio")
             from steam_library_toolkit.sources.observation import attach_first_seen
+            attempt.stage = 'history'
             attach_first_seen(args.output, library, report, history_from=args.history_from)
-            published_output, pointer, export_warnings = publish_run(args.output, library, report,
+            if trusted_current_membership(report):
+                report['operation'] = 'collection'
+                report['collection_baseline'] = baseline(library, report, report['run_id'])
+            attempt.stage = 'publish'
+            published_output, pointer, export_warnings = publish_run(args.output, library, report, attempt=attempt,
                 audit_export=audit_path, snapshot_export=args.snapshot_out, allow_candidates=args.allow_candidates)
-    except KeyboardInterrupt:
-        parser.exit(130, "采集已由用户中断。\n")
-    except (OSError, ValueError, RuntimeError, requests.RequestException) as exc:
+    except (KeyboardInterrupt, OSError, ValueError, RuntimeError, requests.RequestException) as exc:
+        interrupted = isinstance(exc, KeyboardInterrupt)
+        if attempt is None:
+            parser.exit(130 if interrupted else 1, "采集准备已中断。\n" if interrupted else "无法初始化采集。\n")
+        if attempt.published:
+            parser.exit(130 if interrupted else 1, "运行指针已发布，兼容导出可能未完成。请核验当前运行。\n")
         message = "Steam 网络请求失败" if isinstance(exc, requests.RequestException) else str(exc)
-        from steam_library_toolkit.storage.runs import save_failed_run
-        import re
-        match = re.match(r"([A-Z][A-Z0-9_]{1,63})[：:]", message)
+        code = message.replace("：", ":").partition(":")[0]
+        if isinstance(exc, AccountMismatchError):
+            code = 'ACCOUNT_MISMATCH'
+        if interrupted:
+            code = 'COLLECTION_INTERRUPTED'
         try:
-            diagnostic = save_failed_run(args.output, report, match.group(1) if match else "COLLECTION_FAILED")
+            diagnostic = save_failed_run(args.output, report, code, attempt=attempt)
             print(f"失败诊断：{diagnostic}", flush=True)
-        except OSError:
-            print("失败诊断无法写入；原运行指针保持不变。", flush=True)
+        except (OSError, ValueError):
+            print("失败诊断无法写入。请核验当前运行。", flush=True)
+        if interrupted:
+            parser.exit(130, "采集已由用户中断。\n")
         parser.exit(1, f"采集失败：{message}\n")
     print(f"采集记录：{len(library)}；状态：{report['status']}")
     summary = report["summary"]
