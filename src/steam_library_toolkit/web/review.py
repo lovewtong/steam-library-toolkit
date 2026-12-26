@@ -11,7 +11,7 @@ from steam_library_toolkit.sources.membership import trusted_current_membership,
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.storage.lock import collection_lock
 from steam_library_toolkit.storage.output_paths import protect_input_file
-from steam_library_toolkit.storage.runs import manifest_path, new_run_metadata, publish_run, read_generation
+from steam_library_toolkit.storage.runs import local_pointer, manifest_path, new_run_metadata, publish_run, read_generation
 
 
 class ReviewConflict(ValueError):
@@ -31,6 +31,7 @@ def _matches_signature(expected, supplied):
 
 class ClassificationEditor:
     def __init__(self, source, *, appinfo=None):
+        local_pointer(source)
         self.target = library_target(source)
         self.appinfo = appinfo
         self._protect_cache()
@@ -57,10 +58,10 @@ class ClassificationEditor:
         # Use the same OS locks as collect/enrich. A second browser tab or a
         # new collection can invalidate a preview but cannot overwrite its run.
         with collection_lock(self.target):
-            before = manifest_path(self.target).read_bytes()
+            before = local_pointer(self.target)[0].read_bytes()
             _, data = read_generation(self.target, "classified.json", "steam_library_classified.json",
                                       "classification_overrides.json", optional=("client.snapshot.json",),
-                                      expected_pointer=before)
+                                      expected_pointer=before, require_local=True)
             rows, audit = data["steam_library.json"], data["steam_library.audit.json"]
             revision = self.revision(audit)
             if (not reviewable(audit) or not all(verified_membership_row(row, audit) for row in rows)

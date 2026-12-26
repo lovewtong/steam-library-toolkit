@@ -82,15 +82,39 @@ def resolve_artifact(output, artifact="steam_library.json"):
     return directory / artifact
 
 
-def read_generation(output, *artifacts, optional=(), expected_pointer=None):
+def local_pointer(source):
+    """Keep a picker and its editor bound to the configured library, including on reload."""
+    source = Path(source)
+    pointer = source if source.name.endswith('.current.json') else manifest_path(source)
+    root = pointer.parent / ('.' + pointer.name.removesuffix('.current.json') + '.runs')
+    if any(path.is_symlink() or path.is_junction() for path in (source, pointer, root)):
+        raise ValueError('GENERATION_INVALID：库路径包含链接')
+    return pointer, root
+
+
+def read_generation(output, *artifacts, optional=(), expected_pointer=None, require_local=False):
     """Read one generation, including optional artifacts only when bound by its manifest."""
+    directory, payloads, _ = read_snapshot(output, *artifacts, optional=optional, expected_pointer=expected_pointer,
+                                           require_local=require_local)
+    return directory, payloads
+
+
+def read_snapshot(output, *artifacts, optional=(), expected_pointer=None, require_local=False):
+    """Also return the checked pointer for callers reading associated history."""
     output = Path(output)
     pointer = output if output.name.endswith('.current.json') else manifest_path(output)
+    if require_local:
+        pointer, root = local_pointer(output)
     before = pointer.read_bytes()
     if expected_pointer is not None and before != expected_pointer:
         raise ValueError('GENERATION_MISMATCH：当前运行发生变化，请重试')
     manifest = json.loads(before)
     directory = _generation_directory(pointer, manifest)
+    if require_local:
+        expected = root.parent.resolve() / root.name / manifest['run_id']
+        if (directory != expected or expected.is_symlink() or expected.is_junction()
+                or Path(manifest['path']) != Path(root.name) / manifest['run_id']):
+            raise ValueError('GENERATION_MISMATCH：当前运行不属于所选库')
     payloads = {}
     present = (name for name in optional if name in manifest['files'])
     requested = dict.fromkeys(('steam_library.json', 'steam_library.audit.json', *artifacts, *present))
@@ -120,7 +144,7 @@ def read_generation(output, *artifacts, optional=(), expected_pointer=None):
         raise ValueError('GENERATION_MISMATCH：运行状态不一致')
     if pointer.read_bytes() != before:
         raise ValueError('GENERATION_MISMATCH：读取期间当前运行发生变化，请重试')
-    return directory, payloads
+    return directory, payloads, before
 
 
 def load_library(output):

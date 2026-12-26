@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from steam_library_toolkit.classification.five import classify_one
 from steam_library_toolkit.classification.review_queue import review_queue, validate_review_inputs
-from steam_library_toolkit.storage.runs import manifest_path, read_generation, load_library
+from steam_library_toolkit.storage.runs import manifest_path, read_snapshot, load_library
 from steam_library_toolkit.sources.reconcile import select_for_classification
 from steam_library_toolkit.sources.membership import trusted_current_membership
 from steam_library_toolkit.web.view_model import field_evidence, normalized_games, play_facets
@@ -93,12 +93,13 @@ class PickerLibrary:
         self.appinfo = appinfo
         self.editor = ClassificationEditor(self.source, appinfo=appinfo) if edit else None
 
-    def read(self, *, summary_only=False):
+    def read(self, *, summary_only=False, include_activity=False):
         """Validate on every read. Startup and library choices need no display previews."""
         pointer = self.source if self.source.name.endswith(".current.json") else manifest_path(self.source)
-        if pointer.exists():
-            _, payloads = read_generation(pointer, 'steam_library_classified.json',
-                                          optional=('classified.json', 'classification_overrides.json'))
+        if pointer.exists() or pointer.is_symlink():
+            directory, payloads, before = read_snapshot(
+                self.source, 'steam_library_classified.json', require_local=True,
+                optional=('classified.json', 'classification_overrides.json'))
             audit = payloads['steam_library.audit.json']
             if not trusted_current_membership(audit) and not self.allow_candidates:
                 raise ValueError("CANDIDATE_LIBRARY")
@@ -135,6 +136,10 @@ class PickerLibrary:
                 run["editor"] = {"revision": self.editor.revision(audit), "categories": list(MAIN_TO_PRIMARY),
                                  "undo_appid": (audit.get("browser_correction") or {}).get("appid")
                                  if audit.get("operation") == "browser_classification_edit" else None}
+            if include_activity:
+                from steam_library_toolkit.web.activity import library_activity
+                return {"games": games, "run": run,
+                        "activity": library_activity(self.source, directory, payloads, before)}
         elif self.appinfo is not None:
             raise ValueError('TAG_PREVIEW_REQUIRES_VERIFIED_RUN')
         elif self.legacy and (ROOT / "steam_library_classified.json").exists():
@@ -218,7 +223,7 @@ def create_server(library, port=8765, *, extra_libraries=()):
                 selected = self.selected_library()
                 if selected is None:
                     return self.respond(404, '{"error":"NOT_FOUND"}')
-                data = selected.read()
+                data = selected.read(include_activity=route == "/api/library")
             except (OSError, ValueError, KeyError, TypeError):
                 return self.respond(503, '{"error":"LIBRARY_UNAVAILABLE","message":"库缺失、候选未授权或运行校验失败；请检查采集结果和 --input。"}')
             return self.respond(200, json.dumps(data if route == "/api/library" else data["run"], ensure_ascii=False))

@@ -91,18 +91,28 @@ class Observation:
         return {item['appid']: (item['main_category'], picker[item['appid']]) for item in table}
 
 
-def _selected(path, pointers):
-    path = Path(path)
+def _checked_paths(path):
     output = library_target(path)
     pointer = manifest_path(output)
     root = output.parent / ('.' + output.stem + '.runs')
-    if any(_linked(p) for p in (path, pointer, root)):
+    if any(_linked(p) for p in (Path(path), pointer, root)):
         raise Incomparable('linked_input')
+    return output, pointer, root
+
+
+def _selected(path, pointers):
+    output, pointer, _ = _checked_paths(path)
     if not pointer.is_file():
         raise Incomparable('missing_pointer')
     before = pointer.read_bytes()
     pointers.append((pointer, before))
     directory, data = read_generation(output, optional=(TABLE, PICKER), expected_pointer=before)
+    return verified_observation(path, directory, data)
+
+
+def verified_observation(path, directory, data):
+    """Require the configured local history root even when a caller already read the generation."""
+    _, _, root = _checked_paths(path)
     audit = data[AUDIT]
     if directory != root / audit['run_id'] or _linked(directory):
         raise Incomparable('generation_mismatch')
@@ -133,8 +143,6 @@ def _saved_fields(first, last, appid):
 
 
 def _compare(path, previous, appid, pointers):
-    from steam_library_toolkit.sources.changes import compare_rows
-
     selected = _selected(path, pointers)
     if previous is not None:
         other = _selected(previous, pointers)
@@ -153,11 +161,24 @@ def _compare(path, previous, appid, pointers):
                     'saved_fields': _saved_fields(other, selected, appid)}
         first, last = other.original(), selected.original()
     else:
-        last = selected.original()
-        reference = last.audit.get('previous_collection')
-        if not reference:
-            raise Incomparable('no_verified_previous')
-        first = last.referenced(reference)
+        first, last = pinned_pair(selected)
+    return compare_observations(first, last, appid)
+
+
+def pinned_pair(selected):
+    last = selected.original()
+    reference = last.audit.get('previous_collection')
+    if not reference:
+        raise Incomparable('no_verified_previous')
+    return last.referenced(reference), last
+
+
+def compare_observations(first, last, appid=None):
+    """Both CLI and picker use the same raw observations, order and scope checks."""
+    from steam_library_toolkit.sources.changes import compare_rows
+
+    if first.audit['steam_id'] != last.audit['steam_id']:
+        raise Incomparable('account_mismatch')
     if first.audit['membership'] != last.audit['membership']:
         raise Incomparable('scope_changed')
     start, end = first.describe(), last.describe()

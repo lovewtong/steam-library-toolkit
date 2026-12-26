@@ -76,6 +76,29 @@ independent original collection backups if needed. After a failed collection,
 the comparison still describes published observations. Use `history diagnose`
 to check that failure.
 
+### Check your library in the browser (development version)
+
+```sh
+steam-library picker --serve --input games.json
+```
+
+The picker shows the last verified collection and any local correction in local time.
+Expand the source list to see status and record counts. Sources can overlap.
+A failure notice requires a matching collection, account and scope. If diagnostics
+are missing or ambiguous, no notice appears.
+
+Click a count, search by title or AppID and expand a row to compare observations.
+An unchanged total can hide replacements. The headline counts each app once across
+membership, license transitions and type changes. Evidence updates and licenses
+needing review have separate, potentially overlapping counts. The game filter uses
+the current type, falling back to the previous type for absent apps. The game list
+below has its own filters.
+
+The same original collections as above are required. Invalid history leaves the
+current list available. A pointer to a different library blocks viewing and editing.
+Keep the original file names and adjacent run directory together. To switch libraries,
+pass `--also-input other.json` at startup.
+
 ## Installed commands and data directories
 
 The eight root scripts still work from a checkout. After `python -m pip install .`, the same handlers are available through `steam-library`:

@@ -602,3 +602,96 @@ test('name filtering coalesces typing and respects IME, Enter, immediate filters
   assert.equal(pending.size, 0);
   assert.match(el('list').textContent, /请检查采集结果/);
 });
+
+function sampleActivity(changes) {
+  return {operation: 'browser_classification_edit', app_count: 2, saved_at:'2026-04-04T10:00:00Z',
+    collected_at:'2025-03-03T10:00:00Z', failure:{stage:'family',error_code:'FAMILY_SOURCE_FAILED',finished_at:'2026-03-03T10:00:00Z'},
+    sources:{family_library:{state:'complete',count:2},web_api:{state:'unavailable',count:null}},
+    comparison:{state:'complete',previous_at:'2024-02-02T10:00:00Z',
+      counts:{previous:2,current:2,retained:2},changes}};
+}
+
+test('activity separates local save, collection and failure, deduplicates and isolates review', () => {
+  const {context, el} = createPage();
+  const before = {app_type:'game',ownership:'shared',family_evidence:{owner_count:2,own:false}};
+  const after = {app_type:'application',ownership:'account_license',license_evidence:{own:true,free_only:true}};
+  const changes = [
+    {name:'Alpha',appid:10,events:['shared_to_account','license_sources_changed','app_type_changed'],before,after},
+    {name:'Beta',appid:11,events:['ownership_unknown'],before:{app_type:'game'},after:{app_type:'game'}}
+  ];
+  context.renderActivity({membership:'accessible_snapshot',status:'degraded'},sampleActivity(changes));
+  assert.match(el('scope').textContent,/家庭库.*不完整/);
+  assert.match(el('sourceStates').innerHTML,/完整 · 2 条/);
+  assert.doesNotMatch(el('sourceStates').innerHTML,/不可用 · 0 条/);
+  assert.match(el('latest').innerHTML,/2025.*本地校正.*2026/s);
+  assert.match(el('failedAttempt').textContent,/读取家庭库失败/);
+  assert.match(el('comparison').innerHTML,/总数未变.*变化\s+1 项/s);
+  context.openTimeline('changed');
+  assert.match(el('events').innerHTML,/Alpha.*仅共享.*本账号许可.*仅免费/s);
+  assert.doesNotMatch(el('events').innerHTML,/Beta/);
+  context.openTimeline('review');
+  assert.match(el('events').innerHTML,/Beta/);
+  assert.doesNotMatch(el('events').innerHTML,/Alpha/);
+  context.openTimeline('evidence');
+  assert.match(el('eventCount').textContent,/1 \/ 1/);
+  el('kindFilter').value='game';
+  el('kindFilter').events.change();
+  assert.match(el('eventCount').textContent,/0 \/ 0/);
+});
+
+test('absent games are inert and escaped, searched across all batches and filtered separately', () => {
+  const {context,el} = createPage();
+  const rows = Array.from({length:32}, (_,i)=>({name:'<img src=x>&'+i,appid:9100+i,events:['absent'],
+    before:{app_type:'game'},after:null}));
+  const activity=sampleActivity(rows);
+  activity.comparison.counts={previous:32,current:0,retained:0};
+  context.renderActivity({},activity);
+  context.openTimeline('absent');
+  assert.match(el('eventCount').textContent,/30 \/ 32/);
+  assert.doesNotMatch(el('events').innerHTML,/<img|steam:|data-edit|9131/);
+  assert.match(el('events').innerHTML,/&lt;img src=x&gt;&amp;.*未出现/s);
+  el('moreEvents').events.click();
+  assert.match(el('events').innerHTML,/9131/);
+  assert.equal(el('moreEvents').hidden,true);
+  el('changeSearch').value='9131';
+  el('changeSearch').events.input();
+  assert.match(el('eventCount').textContent,/1 \/ 1/);
+  context.closeTimeline();
+  assert.equal(el('timeline').hidden,true);
+});
+
+test('unavailable history is not a zero change result and never keeps previous controls or notices',()=>{
+  const {context,el}=createPage();
+  context.renderActivity({},sampleActivity([]));
+  assert.ok(el('metrics').innerHTML);
+  context.renderActivity({}, {operation:'classification_rebuild',app_count:2,
+    comparison:{state:'unavailable',counts:null,reason:'scope_changed',changes:[]}});
+  assert.match(el('comparison').textContent,/范围不同/);
+  assert.match(el('latest').innerHTML,/无法确认.*重新分类/s);
+  assert.equal(el('metrics').innerHTML,'');
+  assert.equal(el('failedAttempt').hidden,true);
+  assert.equal(el('sourceInfo').hidden,true);
+  context.renderActivity({},null);
+  assert.equal(el('activity').hidden,true);
+});
+
+test('late responses and failed reloads cannot restore stale history',async()=>{
+  const {context,el}=createPage();
+  let finish;
+  context.fetch=()=>new Promise(resolve=>{finish=resolve;});
+  const stale=context.loadLibrary();
+  const response=(id,activity)=>({ok:true,json:async()=>({games:[],run:{run_id:id,status:'ok'},activity})});
+  context.fetch=async()=>response('current',null);
+  await context.loadLibrary();
+  finish(response('old',sampleActivity([])));
+  await stale;
+  assert.match(el('run').textContent,/current/);
+  assert.equal(el('activity').hidden,true);
+  context.fetch=async()=>response('with-history',sampleActivity([]));
+  await context.loadLibrary();
+  assert.equal(el('failedAttempt').hidden,false);
+  context.fetch=async()=>({ok:false});
+  await context.loadLibrary();
+  assert.equal(el('activity').hidden,true);
+  assert.equal(el('failedAttempt').textContent,'');
+});

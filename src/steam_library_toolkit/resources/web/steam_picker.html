@@ -61,12 +61,81 @@
       .game { padding: .7rem; }
       .actions { gap: .4rem; }
     }
+    body { max-width: 90rem; margin-inline: auto; }
+    header, .overview, #comparison { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+    header { margin-bottom: 1rem; }
+    header h1 { margin: 0; font-size: 1.45rem; color: #f2f8ff; letter-spacing: .04em; }
+    #libraryLabel { color: var(--muted); font-size: .85rem; min-width: 0; }
+    #libraryChoice { max-width: min(100%, 30rem); }
+    #activity { background: linear-gradient(112deg, #193952, #142739 72%); border: 1px solid #36566d; border-radius: .7rem; padding: clamp(.85rem, 2vw, 1.4rem); line-height: 1.55; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    #activity [hidden] { display: none; }
+    #activity .eyebrow, #eventCount, #latest, #libraryTotal, #comparison, .observation { color: var(--muted); }
+    #activity strong { color: #eff8ff; font-weight: 600; }
+    #libraryTotal strong { font-size: 1.9rem; margin-right: .35rem; }
+    #sourceInfo { font-size: .85rem; color: var(--muted); margin-top: .4rem; }
+    #sourceInfo summary { width: fit-content; color: var(--accent); }
+    #sourceInfo div { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: .5rem 0; }
+    #activity input::placeholder { color: #b2c8db; }
+    #latest { text-align: right; font-size: .85rem; }
+    #latest strong { display: block; font-size: 1rem; }
+    #failedAttempt { background: #3d3428; color: #ffda98; padding: .6rem .85rem; border-left: 3px solid; margin-top: .8rem; overflow-wrap: anywhere; }
+    #comparison { border-top: 1px solid #355268; margin-top: .85rem; padding-top: .75rem; }
+    #metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .55rem; }
+    #metrics:not(:empty), #timeline, #moreEvents { margin-top: .85rem; }
+    #metrics button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; font-size: .85rem; border: 1px solid #3b607a; background: #203d54; padding: .6rem .8rem; border-radius: .45rem; }
+    #metrics button:hover:enabled, #metrics [aria-pressed=true] { border-color: var(--accent); background: #2a4d68; }
+    #metrics b { color: var(--accent); font-size: 1.25rem; }
+    #metrics [data-event=added] b { color: #81e6bf; }
+    #metrics [data-event=review] b, #metrics [data-event=absent] b { color: #ffda98; }
+    #timeline { padding-top: 1rem; border-top: 1px solid #355268; }
+    #closeTimeline { margin-left: auto; }
+    #events details { border-top: 1px solid #355268; padding: .65rem .2rem; overflow-wrap: anywhere; }
+    #events summary::marker, #events summary span { color: var(--accent); }
+    #events summary span { display: inline-block; font-size: .84rem; }
+    .observations { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; padding-top: .6rem; }
+    .observation { background: #102437; border-radius: .4rem; padding: .65rem .85rem; font-size: .86rem; }
+    #run { font-size: .8rem; }
+    @media (max-width: 42rem) {
+      #latest { text-align: left; }
+      #comparison strong { display: block; }
+      #metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      #metrics button { padding: .35rem .6rem; }
+      .observations { grid-template-columns: minmax(0,1fr); }
+      #timeline input { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <h1>Steam 游戏库 · 按分类选游戏</h1>
+  <header>
+    <h1>Steam 游戏库</h1>
+    <label id="libraryLabel" hidden>账号与运行 <select id="libraryChoice"></select></label>
+  </header>
+  <section id="activity" aria-label="游戏库状态与变化" hidden>
+    <div class="overview">
+      <div><span class="eyebrow" id="scope"></span><div id="libraryTotal"></div></div>
+      <div id="latest"></div>
+    </div>
+    <details id="sourceInfo" hidden><summary>查看采集来源</summary><div id="sourceStates"></div>各来源可能重叠，记录数不能直接相加。</details>
+    <div id="failedAttempt" role="status" hidden></div>
+    <div id="comparison"></div>
+    <div id="metrics"></div>
+    <div class="tip" id="eventNote" hidden>按应用统计，含非游戏。各项可能重叠，点击数字可查看明细。</div>
+    <div id="timeline" hidden>
+      <div class="actions">
+        <label>查看 <select id="eventFilter"></select></label>
+        <select aria-label="应用范围" id="kindFilter">
+          <option value="">全部应用</option><option value="game">游戏</option><option value="other">其他或类型未知</option>
+        </select>
+        <input type="search" id="changeSearch" placeholder="名称或 AppID" aria-label="搜索变化明细" />
+        <span id="eventCount" role="status"></span>
+        <button type="button" id="closeTimeline">收起明细</button>
+      </div>
+      <p class="count">同一应用可以有多条记录。缺席只表示本次未见，本账号许可也可能免费或限时。</p>
+      <div id="events"></div>
+      <button type="button" id="moreEvents">显示更多</button>
+    </div>
+  </section>
   <p class="count" id="run">正在读取采集结果…</p>
-  <label id="libraryLabel" hidden>账号与运行 <select id="libraryChoice"></select></label>
   <button id="toggleFilters" type="button" aria-controls="gameFilters" aria-expanded="false">展开游戏筛选</button>
   <div class="filters" id="gameFilters">
     <label>核心玩法 <select id="primary"><option value="">全部</option></select></label>
@@ -614,10 +683,175 @@
     });
     dialog.addEventListener('cancel', event => { if (form.inert) event.preventDefault(); });
 
+    const eventLabels = {
+      added: '新增', absent: '本次缺席', shared_to_account: '共享转本账号', account_to_shared: '本账号转共享',
+      app_type_changed: '应用类型变化', ownership_unknown: '许可证据不足', ownership_conflict: '许可证据冲突',
+      ownership_incomparable: '证据渠道不可比', member_source_changed: '清单来源变化',
+      app_type_resolved: '类型已补明', app_type_unavailable: '类型变为未知', app_type_source_changed: '类型来源变化',
+      license_sources_changed: '许可证据渠道变化', license_evidence_changed: '许可证据内容变化'
+    };
+    const groups = {
+      changed: ['added', 'absent', 'shared_to_account', 'account_to_shared', 'app_type_changed'],
+      review: ['ownership_unknown', 'ownership_conflict', 'ownership_incomparable'],
+      evidence: ['member_source_changed', 'app_type_resolved', 'app_type_unavailable', 'app_type_source_changed',
+        'license_sources_changed', 'license_evidence_changed']
+    };
+    const groupLabels = {changed: '名单、许可或类型变化', review: '许可待核对', evidence: '证据变化'};
+    const sourceLabels = {client_library: '客户端', family_library: '家庭库', licenses: '许可清单',
+      license_file: '许可文件', store_cache: '商店缓存', store_api: '商店', web_api: 'Web API'};
+    const typeLabels = {game: '游戏', demo: '试玩版', application: '软件', tool: '工具', beta: '测试版',
+      dlc: 'DLC', unknown: '类型未知', video: '视频', music: '音乐'};
+    const eventFilter = byId('eventFilter'), kindFilter = byId('kindFilter'), search = byId('changeSearch');
+    const timeline = byId('timeline'), metrics = byId('metrics');
+    let activityRows = [];
+    const batchSize = 30;
+    let visibleEvents = batchSize;
+    function matchesEvent(row, key) {
+      return row.events.some(event => groups[key] ? groups[key].includes(event) : event === key);
+    }
+    function viewTime(value) {
+      if (!value || !Number.isFinite(Date.parse(value))) return '时间未知';
+      return new Date(value).toLocaleString('zh-CN', {year:'numeric', month:'2-digit', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+    }
+    function renderObservation(title, row) {
+      if (!row) return `<div class="observation"><strong>${title}</strong><br>未出现</div>`;
+      const owner = {account_license:'本账号许可', shared:'仅共享', unknown:'许可未确认'}[row.ownership] || '许可未确认';
+      const reason = {conflict:'证据冲突', missing_evidence:'缺少证据', unconfirmed:'未确认归属'}[row.ownership_reason];
+      const evidence = [], family = row.family_evidence, license = row.license_evidence;
+      if (family) evidence.push(`家庭库 · ${family.own ? '含本账号' : '仅共享'} · ${family.owner_count} 位持有者`);
+      if (license) {
+        const flags = [license.own ? '含本账号' : '仅共享'];
+        if (license.own && license.shared) flags.push('也有共享');
+        const flag = (v, label) => v === true ? '仅' + label : v === false ? '非全部' + label : label + '情况未知';
+        flags.push(flag(license.free_only, '免费'), flag(license.expiring_only, '限时'));
+        evidence.push('许可清单 · ' + flags.join(' · '));
+      }
+      const lines = [owner + (reason ? ' · ' + reason : ''),
+        `清单来源 · ${sourceLabels[row.membership_source] || '未知'}`,
+        `${typeLabels[row.app_type] || row.app_type} · 类型来源 ${sourceLabels[row.app_type_source] || '未知'}`,
+        ...evidence];
+      return `<div class="observation"><strong>${title}</strong><br>${lines.map(escapeHtml).join('<br>')}</div>`;
+    }
+    function renderEvents(reset = true) {
+      if (reset) visibleEvents = batchSize;
+      const term = search.value.trim().toLowerCase(), kind = kindFilter.value;
+      const rows = activityRows.filter(row => matchesEvent(row, eventFilter.value)
+        && (!kind || ((row.after || row.before).app_type === 'game') === (kind === 'game'))
+        && (!term || row.name.toLowerCase().includes(term) || String(row.appid).includes(term)));
+      const shown = rows.slice(0, visibleEvents);
+      byId('eventCount').textContent = `显示 ${shown.length} / ${rows.length} 项`;
+      byId('moreEvents').hidden = shown.length >= rows.length;
+      byId('events').innerHTML = shown.map(row => {
+        const labels = row.events.map(event => eventLabels[event]).join(' · ');
+        return `<details><summary><strong>${escapeHtml(row.name || '名称未知')}</strong>
+          <small>AppID ${escapeHtml(row.appid)}</small>　<span>${escapeHtml(labels)}</span></summary>
+          <div class="observations">${renderObservation('上次采集', row.before)}${renderObservation('本次采集', row.after)}</div></details>`;
+      }).join('') || '<p>没有符合条件的记录。</p>';
+      for (const button of byId('activity').querySelectorAll?.('button[data-event]') || []) {
+        button.setAttribute('aria-pressed', String(button.dataset.event === eventFilter.value));
+      }
+    }
+    function closeTimeline() {
+      timeline.hidden = true;
+      byId('events').innerHTML = '';
+      for (const button of byId('activity').querySelectorAll?.('button[data-event]') || []) button.setAttribute('aria-pressed', 'false');
+    }
+    function openTimeline(key) {
+      search.value = kindFilter.value = '';
+      eventFilter.value = key;
+      timeline.hidden = false;
+      renderEvents();
+      eventFilter.focus();
+    }
+    byId('activity').addEventListener('click', event => {
+      const key = event.target.closest('button[data-event]')?.dataset.event;
+      if (key) {
+        if (!timeline.hidden && key === eventFilter.value) closeTimeline();
+        else openTimeline(key);
+      }
+    });
+    byId('closeTimeline').addEventListener('click', () => {
+      closeTimeline();
+      byId('activity').querySelector('button[data-event]:enabled')?.focus();
+    });
+    byId('moreEvents').addEventListener('click', () => { visibleEvents += batchSize; renderEvents(false); });
+    search.addEventListener('input', () => renderEvents());
+    for (const element of [eventFilter, kindFilter]) element.addEventListener('change', () => renderEvents());
+    function resetActivity() {
+      closeTimeline();
+      activityRows = [];
+      byId('eventNote').hidden = true;
+      byId('activity').hidden = true;
+      metrics.innerHTML = byId('comparison').innerHTML = byId('latest').innerHTML = byId('libraryTotal').innerHTML = '';
+      byId('failedAttempt').hidden = true;
+      byId('sourceInfo').hidden = true;
+      byId('sourceInfo').open = false;
+      byId('sourceStates').innerHTML = '';
+      byId('failedAttempt').textContent = byId('scope').textContent = search.value = '';
+      byId('eventCount').textContent = kindFilter.value = '';
+      eventFilter.replaceChildren();
+    }
+    function renderActivity(run, activity) {
+      resetActivity();
+      if (!activity) return;
+      byId('activity').hidden = false;
+      const {operation, collected_at, saved_at, failure, comparison} = activity;
+      const scope = {accessible_snapshot: '客户端与家庭库', client_snapshot: '仅客户端'}[run.membership];
+      byId('scope').textContent = (scope || '采集范围未核验') + (run.status === 'degraded' ? ' · 部分来源不完整' : '');
+      byId('libraryTotal').innerHTML = `<strong>${data.length}</strong> 款游戏　共 ${escapeHtml(activity.app_count)} 个应用`;
+      const saved = {browser_classification_edit: '本地校正', browser_classification_undo: '撤回校正',
+        metadata_enrichment: '元数据补全', classification_rebuild: '重新分类'}[operation] || '保存';
+      const last = collected_at ? '最近成功采集　' + viewTime(collected_at) : '无法确认最近成功采集时间';
+      byId('latest').innerHTML = `<strong>${escapeHtml(last)}</strong>`
+        + (collected_at && operation === 'collection' ? '显示本机时间' : escapeHtml(saved + '　' + viewTime(saved_at) + '（本机时间）'));
+      const sources = {...sourceLabels, client_last_played_times:'最近游玩记录'};
+      const states = {complete:'完整', partial:'部分', unavailable:'不可用', account_mismatch:'账号不符', invalid:'无效'};
+      const rows = Object.entries(activity.sources || {});
+      byId('sourceInfo').hidden = !rows.length;
+      byId('sourceStates').innerHTML = rows.map(([key, item]) => {
+        const count = Number.isInteger(item.count) ? ' · ' + item.count + ' 条' : '';
+        return `<span><strong>${escapeHtml(sources[key])}</strong>　${escapeHtml(states[item.state] || '未核验')}${count}</span>`;
+      }).join('');
+      if (failure) {
+        const stage = {family:'读取家庭库', membership:'核对清单', metadata:'补全元数据', comparison:'比较清单',
+          history:'核验历史', publish:'保存结果'}[failure.stage] || '采集';
+        const notice = byId('failedAttempt');
+        notice.textContent = `${viewTime(failure.finished_at)}　${stage}失败（${failure.error_code}），仍显示上次成功采集的清单。`;
+        notice.hidden = false;
+      }
+      const info = byId('comparison');
+      if (comparison.state !== 'complete') {
+        info.textContent = ({
+          no_verified_previous: '没有可核验的上次采集。下次在同一位置、同一范围采集成功后可以比较。',
+          scope_changed: '两次采集范围不同，无法比较。请使用相同的家庭库设置。',
+          order_unverified: '无法确认两次采集的先后顺序，暂不比较。',
+          unverified_collection: '此库缺少已核验的采集记录，无法比较变化。',
+          original_unavailable: '当前是派生结果，无法在本地核验原始采集。请打开原始游戏库。'
+        })[comparison.reason] || '历史记录缺失或校验未通过，无法比较。可以使用原始备份核对。';
+        return;
+      }
+      activityRows = comparison.changes;
+      byId('eventNote').hidden = false;
+      const {previous, current, retained} = comparison.counts;
+      const keys = {...groupLabels, ...eventLabels};
+      const counts = Object.fromEntries(Object.keys(keys).map(k => [k, activityRows.filter(r => matchesEvent(r, k)).length]));
+      const total = current === previous ? `总数未变（${current} 个应用）` : `应用 ${previous} → ${current}`;
+      const label = `${total}，两次均在 ${retained} 项`;
+      info.innerHTML = `<span>对比 ${escapeHtml(viewTime(comparison.previous_at))}　<strong>${escapeHtml(label)}</strong></span>
+        <button type="button" aria-pressed="false" data-event="changed" aria-controls="timeline" ${counts.changed ? '' : 'disabled'}>名单、许可或类型变化　${counts.changed} 项</button>`;
+      metrics.innerHTML = ['added','absent','shared_to_account','account_to_shared','evidence','review'].map(key =>
+        `<button type="button" data-event="${key}" aria-pressed="false" aria-controls="timeline" ${counts[key] ? '' : 'disabled'}>
+          ${keys[key]} <b>${counts[key]}</b></button>`).join('');
+      setOptions(eventFilter, Object.keys(keys).filter(k => counts[k]).map(k => [k, `${keys[k]}（${counts[k]}）`]));
+    }
+
     const select = byId('libraryChoice');
     select.addEventListener('change', () => {
       receipt.hidden = true;
       receipt.textContent = '';
+      ++requestNumber;
+      resetActivity();
       location.search = '?library=' + encodeURIComponent(select.value);
     });
     let choices = [], activeRun = null;
@@ -631,18 +865,23 @@
       byId('libraryLabel').hidden = false;
     }
 
+    let requestNumber = 0;
     async function loadLibrary() {
+      const pending = ++requestNumber;
+      resetActivity();
       try {
         const response = await fetch('/api/library' + libraryQuery, {cache: 'no-store'});
         if (!response.ok) throw new Error('library unavailable');
         const json = await response.json();
+        if (pending !== requestNumber) return null;
         data = json.games;
         const run = json.run;
         activeRun = run;
+        renderActivity(run, json.activity);
         renderChoices();
         editor = run.editor || null;
         document.getElementById('run').textContent = run.run_id
-          ? `采集时间：${run.generated_at || '未知'} · 状态：${run.status} · 账号：${run.account || '未知'} · 运行：${run.run_id}`
+          ? `账号 ${run.account || '未知'} · 运行 ${run.run_id}` + (json.activity ? '' : ' · 状态 ' + run.status)
           : '旧格式分类：未核验实时来源，请采集后使用 --input 指定运行。';
         fillOptions();
         setupSuggestions(run.description_preview, run.tag_preview);
@@ -650,6 +889,8 @@
         filter();
         return run;
       } catch {
+        if (pending !== requestNumber) return null;
+        resetActivity();
         cancelNameFilter();
         data = [];
         activeRun = {status: '读取失败'};
