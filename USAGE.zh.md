@@ -38,6 +38,25 @@ steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23b
 另存的补全或重分类结果、只恢复了校正运行的单代备份，可能仅继承来源信息（`inherited`）。
 诊断文件不含 Steam 账号或令牌，也不随单代备份复制。请保留原目录。校验只能检查本地记录的一致性，不能证明实时权益。
 
+### 两次采集之间，哪些游戏和许可变了？（开发版）
+
+```sh
+steam-library history changes --input games.json --summary
+steam-library history changes --input games.json --appid 2183900
+steam-library history changes --input games.json --previous backup-01/games.current.json
+```
+
+第一条显示中文摘要。默认输出 JSON，`--appid` 只筛选明细，计数仍覆盖全部应用。第三条指定较早的原始库或备份。
+命令只读本地文件。自动对比需要两次成功发布的可信采集，并保留对应的历史文件。程序依据采集时保存的文件哈希查找上一轮，不按目录时间挑选文件。
+
+- `added` 和 `absent` 分别是新增和本次缺席的 AppID。先比较全部应用，再看类型。缺席本身不能证明退款、移除或失去许可。
+- `shared_to_account` 和 `account_to_shared` 表示两次许可观测不同。两次都要有同一渠道的可靠证据。家庭中自己和他人都有副本时，本账号许可仍然成立。免费或限时许可也可能属于本账号。
+- `ownership_unknown`、`ownership_conflict` 和 `ownership_incomparable` 分别表示缺证、冲突和前后没有共同渠道。客户端看得到游戏并不能单独证明归属。类型从未知变为已知记为 `app_type_resolved`，反向记为 `app_type_unavailable`。
+- `saved_fields` 单独列出共同应用的元数据和分类结果差异。两个运行源于同一次采集时，可用 `--previous` 查看这些本地差异，成员统计仍为 `null`。同一款应用可以同时发生多种变化，不能将事件数相加作为游戏数。
+
+账号、采集范围、时间顺序或原始文件不能核验时，返回 `state=unavailable` 和原因，`counts` 为 `null`。脚本应先检查 `state`。
+网页校正和撤回会沿用原采集。补全、重分类和失败尝试不会成为新采集。单代备份不包含更早的文件，可以用两份独立的原始采集备份对比。最近一次采集如果失败，结果仍描述此前的成功采集，失败详情另用 `history diagnose` 查询。
+
 ## 安装后的命令与数据目录
 
 八个根目录脚本仍可从源码运行。执行 `python -m pip install .` 后，同一套处理函数也可通过 `steam-library` 调用：

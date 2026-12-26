@@ -176,6 +176,11 @@ def check_previous(output, rows, audit, max_removal_ratio=.20, *, observed=None)
                              "max_unexplained_removal_ratio": max_removal_ratio,
                              "removal_evidence": 'absence_in_repeated_client_and_family_snapshot'
                              if audit.get('membership') == 'accessible_snapshot' else "absence_in_repeated_rpc_snapshot"}
+    if old_audit['membership'] != audit['membership']:
+        # A broader family query is not evidence that the extra games are new.
+        # Keep the numerical guard below even when the scopes cannot be compared.
+        audit['previous_run'].update(comparable=False, reason='scope_changed', added=None, removed=None,
+                                     removal_ratio=None, removal_evidence=None)
     if previous and len(removed) / len(previous) > max_removal_ratio:
         audit["status"] = "suspicious_change"
         audit["warnings"].append("SUSPICIOUS_REMOVAL：库成员缩减超过保护阈值；未切换当前运行")

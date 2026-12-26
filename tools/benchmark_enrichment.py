@@ -165,7 +165,9 @@ def main():
         assert manifest_path(source).read_bytes() == pointer_bytes
         load_library(source)  # Revalidate source contents, not just the pointer.
         mutable_audit = {'run_id', 'producer', 'environment', 'started_at', 'operation', 'parent_run',
-                         'metadata', 'classification', 'publication', 'previous_run'}
+                         'metadata', 'classification', 'publication', 'previous_run',
+                         'original_collection', 'previous_collection'}
+        assert not {'original_collection', 'previous_collection'} & after_audit.keys()
         assert {k: v for k, v in audit.items() if k not in mutable_audit} == {
             k: v for k, v in after_audit.items() if k not in mutable_audit}
         old_snapshot = json.loads(resolve_artifact(source, 'client.snapshot.json').read_bytes())

@@ -370,6 +370,8 @@ def main():
             if trusted_current_membership(report):
                 report['operation'] = 'collection'
                 report['collection_baseline'] = baseline(library, report, report['run_id'])
+                if attempt.start and attempt.start.reference:
+                    report['previous_collection'] = attempt.start.reference
             attempt.stage = 'publish'
             published_output, pointer, export_warnings = publish_run(args.output, library, report, attempt=attempt,
                 audit_export=audit_path, snapshot_export=args.snapshot_out, allow_candidates=args.allow_candidates)

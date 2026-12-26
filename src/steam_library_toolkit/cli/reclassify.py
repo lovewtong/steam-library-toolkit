@@ -42,6 +42,8 @@ def reclassify(source, output, *, use_descriptions=False, summary=None):
         audit.update(new_run_metadata(), parent_run=parent, operation='classification_rebuild')
         audit.pop('publication', None)
         audit.pop('previous_run', None)
+        audit.pop('original_collection', None)
+        audit.pop('previous_collection', None)
         for row in rows:
             row['run_id'] = audit['run_id']
         if (path.parent / 'client.snapshot.json').exists():
