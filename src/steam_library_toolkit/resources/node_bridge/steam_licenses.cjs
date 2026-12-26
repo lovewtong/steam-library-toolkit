@@ -54,8 +54,10 @@ function cachedLicenses(user) {
   if (!evidence.complete) return {licenses: [], license_status: 'partial', license_error_code: 'PICS_PACKAGES_INCOMPLETE'};
   const apps = user.picsCache.apps || {};
   const licenses = [];
+  let missingAppInfo = 0;
   for (const [appid, proof] of evidence.byApp) {
     const common = apps[appid]?.appinfo?.common;
+    if (!common) missingAppInfo++;
     licenses.push({
       appid, name: typeof common?.name === 'string' && common.name || `Unknown App ${appid}`,
       app_type: typeof common?.type === 'string' && common.type || 'unknown',
@@ -64,7 +66,7 @@ function cachedLicenses(user) {
     });
   }
   licenses.sort((a, b) => a.appid - b.appid);
-  return {licenses, license_status: 'ok'};
+  return {licenses, license_status: 'ok', missing_appinfo: missingAppInfo};
 }
 
 // A cache fill has no public request identifier. Reject a changed license list

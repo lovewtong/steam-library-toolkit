@@ -26,7 +26,11 @@ def license_payload(native):
     if status == "ok":
         if not isinstance(native.get("licenses"), list) or native.get("license_error_code") is not None:
             return {"state": "invalid", "error_code": "HELPER_RESPONSE_INVALID"}
-        return {"state": "complete", "records": native["licenses"]}
+        payload = {"state": "complete", "records": native["licenses"]}
+        missing = native.get("missing_appinfo")
+        if type(missing) is int and 0 <= missing <= len(native["licenses"]):
+            payload["completeness"] = {"missing_appinfo": missing}
+        return payload
     code = native.get("license_error_code")
     if not isinstance(code, str) or code not in PICS_ERRORS:
         code = "PICS_UNAVAILABLE"

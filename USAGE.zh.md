@@ -154,6 +154,8 @@ steam-library picker --serve --input library.json
 
 审计的 `client_timing` 以毫秒计时。连接耗时为 `cm_ms`，认证后的总耗时为 `authenticated_ms`。网页授权、网页请求、游玩记录和 PICS 的耗时可能重叠，请勿相加。`PICS_LIST_TIMEOUT` 表示没有及时收到许可列表，`PICS_CACHE_TIMEOUT` 表示已经收到列表，缓存未能及时就绪。出现 `pics_idle_cutoff_ms` 表示本次按采样进度提前结束。严格采集失败时可在本地失败诊断中查看来源错误码和已有计时。
 
+许可包与应用详情分开核验。在 `steam-user` 5.3.0 中，部分 PICS 响应只有 AppID，没有详情正文。桥接会跳过空正文，保留可用的许可包。审计的 `sources.licenses.completeness.missing_appinfo` 统计有效许可关联应用中缺少 PICS 通用详情的数量，包含未返回详情的应用，无法据此判断具体原因。该数量可能包含 DLC 等库外应用。请结合客户端或家庭清单判断名称和类型。仅要求许可完整不会强制获取每一项应用详情。
+
 ## 候选数据与完整性
 
 `GetClientAppList` 会检查响应结构、账号、机器会话和两次相同的 AppID 集合，但没有能证明语义完整性的协议完成标记。相对同账号上次客户端库或客户端与家庭合并库，未解释的移除比例超过 20% 会阻止发布；应核对变化后再调整 `--max-unexplained-removal-ratio`。

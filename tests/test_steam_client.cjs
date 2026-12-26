@@ -73,6 +73,7 @@ async function run(mode, request = {}) {
     },
   };
   const dependencies = {
+    './steam_pics_adapter.cjs': require('../src/steam_library_toolkit/resources/node_bridge/steam_pics_adapter.cjs'),
     'steam-user/enums/ELicenseFlags.js': {Expired: 8},
     'node:perf_hooks': {performance: {now: () => now}},
     './steam_web_sources.cjs': {collectWebSources: async () => {
@@ -135,6 +136,7 @@ test('client playtime preserves missing fields as null', async () => {
   const {events} = await run('ok');
   const result = events.find(e => e.event === 'result');
   assert.equal(result.playtime_status, 'ok');
+  assert.equal(result.missing_appinfo, 0);
   assert.equal(result.playtimes[0].playtime_forever, 5);
   assert.equal(result.playtimes[0].playtime_2weeks, null);
 });
@@ -275,6 +277,7 @@ test('unavailable app metadata retains package evidence, incomplete packages nev
   delete r.user.picsCache.apps[10];
   await r.ready();
   assert.equal(r.result().licenses[0].app_type, 'unknown');
+  assert.equal(r.result().missing_appinfo, 1);
   assert.equal(r.result().license_status, 'ok');
   for (const entry of [undefined, {missingToken: true, packageinfo: {appids: [10]}},
     {packageinfo: {appids: [NaN]}}, {packageinfo: {appids: '10'}}]) {

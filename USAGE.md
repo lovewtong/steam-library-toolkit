@@ -188,6 +188,8 @@ As soon as the web session is ready, the client, family and Web API checks run a
 - To require licenses, add `--require-source licenses`. This option, `--strict` and `--allow-candidate-membership` all keep the full 110-second limit and disable early stopping. Candidate union alone does not require licenses to succeed.
 - An explicit `--pics-timeout` overrides the wait policy for PICS only, even in strict mode. When licenses are required, a timeout still preserves the previous library.
 
+The bridge checks package evidence separately from application details. With `steam-user` 5.3.0, a PICS reply can contain an AppID with no payload. The bridge skips the empty payload and keeps verified packages. The audit field `sources.licenses.completeness.missing_appinfo` counts licensed apps without common PICS metadata, including apps with no returned details. It does not identify why the data was missing. It can include DLC and other apps outside the library. Client and family records can still supply names and types. Requiring licenses does not require complete application metadata.
+
 The audit records durations in milliseconds under `client_timing`. Check `cm_ms` for connection time and `authenticated_ms` for total time after authentication. Web session, web requests, playtime and PICS durations can overlap. Do not add them. `PICS_LIST_TIMEOUT` means the license list did not arrive in time. `PICS_CACHE_TIMEOUT` means the list arrived but the cache was not ready. The presence of `pics_idle_cutoff_ms` indicates an early stop based on sampled progress. If strict collection fails, the local diagnostic retains source error codes and available timings.
 
 ## Candidate data and completeness

@@ -440,7 +440,11 @@ def main():
     print("应用类型：" + "，".join(f"{kind}: {count}" for kind, count in report["summary"]["types"].items()))
     for name, result in report["sources"].items():
         print(f"  {name}: {result['state']} ({result['count']})" + (f" [{result['error_code']}]" if result.get('error_code') else ""))
-    pics_error = report["sources"].get("licenses", {}).get("error_code")
+    licenses = report["sources"].get("licenses", {})
+    missing = licenses.get("completeness", {}).get("missing_appinfo")
+    if missing:
+        print(f"提示：许可来源有 {missing} 个应用缺少 PICS 详情。许可包仍有效，名称与类型优先沿用其他来源。")
+    pics_error = licenses.get("error_code")
     if pics_error in PICS_ERRORS:
         print(f"提示：{PICS_ERRORS[pics_error]}。如需完整许可，请用 --require-source licenses 重试。")
     for warning in report["warnings"]:

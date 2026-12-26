@@ -1,6 +1,7 @@
 // Private NDJSON bridge. Never log credentials, cookies, or raw exceptions.
 'use strict';
-const SteamUser = require('steam-user');
+const {withPicsMetadataGuard} = require('./steam_pics_adapter.cjs');
+const SteamUser = withPicsMetadataGuard(require('steam-user'));
 const {LoginSession, EAuthTokenPlatformType} = require('steam-session');
 const qr = require('qrcode-terminal');
 const crypto = require('crypto');

@@ -106,6 +106,17 @@ class PicsWaitTests(unittest.TestCase):
         _, audit = families.collected(dict(families.payload(), licenses=[]), strict=True)
         self.assertEqual(audit['sources']['licenses']['count'], 0)
 
+    def test_metadata_gaps_do_not_invalidate_package_evidence(self):
+        for value in (3, 0, -1, True, 999999, 'PRIVATE_VALUE'):
+            data = dict(families.payload(), missing_appinfo=value)
+            rows, report = families.collected(data, strict=True)
+            source = report['sources']['licenses']
+            self.assertEqual(source['state'], 'complete')
+            self.assertEqual(source['completeness'].get('missing_appinfo'),
+                             value if type(value) is int and 0 <= value <= source['count'] else None)
+            self.assertTrue(all(r['app_type'] == 'game' for r in rows))
+            self.assertNotIn('PRIVATE_', json.dumps(report))
+
     def test_legacy_helper_and_unknown_license_errors(self):
         _, report = families.collected(strict=True)
         self.assertEqual(report['status'], 'ok')
