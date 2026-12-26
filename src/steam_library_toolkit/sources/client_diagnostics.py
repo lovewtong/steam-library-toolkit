@@ -1,0 +1,38 @@
+"""Closed, non-identifying diagnostics for the private Steam client bridge."""
+
+PICS_ERRORS = {
+    "PICS_LIST_TIMEOUT": "等待 Steam 许可列表超时",
+    "PICS_CACHE_TIMEOUT": "已收到许可列表，等待 PICS 缓存就绪超时",
+    "PICS_PACKAGES_INCOMPLETE": "PICS 许可包信息不完整",
+    "PICS_LIST_CHANGED": "读取缓存期间许可列表发生变化",
+    "PICS_CACHE_INVALID": "无法读取本次 PICS 缓存",
+}
+
+# Monotonic durations in milliseconds. The parallel stages overlap.
+TIMING_KEYS = ("cm_ms", "authenticated_ms", "web_session_ms", "web_sources_ms",
+               "license_list_ms", "pics_ms", "pics_limit_ms", "pics_idle_cutoff_ms", "playtime_ms")
+
+
+def client_timing(source):
+    raw = source.get("client_timing")
+    if not isinstance(raw, dict):
+        return {}
+    return {key: raw[key] for key in TIMING_KEYS
+            if type(raw.get(key)) is int and 0 <= raw[key] <= 420_000}
+
+
+def license_payload(native):
+    status = native.get("license_status")
+    if status == "ok":
+        if not isinstance(native.get("licenses"), list) or native.get("license_error_code") is not None:
+            return {"state": "invalid", "error_code": "HELPER_RESPONSE_INVALID"}
+        return {"state": "complete", "records": native["licenses"]}
+    code = native.get("license_error_code")
+    if not isinstance(code, str) or code not in PICS_ERRORS:
+        code = "PICS_UNAVAILABLE"
+    return {"state": "partial" if status == "partial" else "unavailable", "error_code": code}
+
+
+def check_pics_timeout(seconds):
+    if seconds is not None and (type(seconds) is not int or not 1 <= seconds <= 110):
+        raise ValueError("--pics-timeout 必须为 1 到 110 之间的整数秒")

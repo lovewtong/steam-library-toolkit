@@ -18,6 +18,8 @@ import socket
 from steam_library_toolkit.sources.reconcile import (AccountMismatchError, SourceResult, app_type,
                            read_snapshot, reconcile, utc_now, validate_records)
 from steam_library_toolkit.sources.auth import AuthError, collect_client, valid_steam_id64
+from steam_library_toolkit.sources.client_diagnostics import (PICS_ERRORS, check_pics_timeout, client_timing,
+                                                               license_payload)
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_family_source, family_evidence_valid
 from steam_library_toolkit.sources.http import get_response
 from steam_library_toolkit.sources.metadata import apply_observation, coverage
@@ -92,7 +94,14 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
             *, use_client=False, login=False, local_session=False, account=None, machine=None,
             strict=False, audit=None, cache_dir=None, refresh_metadata=False, snapshot_output=None,
             strict_membership=False, require_sources=(), allow_candidate_membership=False, include_family=True,
-            attempt=None):
+            attempt=None, pics_timeout=None):
+    # The wait policy and the publication check must see the same requirements.
+    require_sources = tuple(require_sources)
+    check_pics_timeout(pics_timeout)
+    if pics_timeout is not None and not use_client:
+        raise ValueError("--pics-timeout 仅适用于客户端采集")
+    if use_client and pics_timeout is None and (strict or "licenses" in require_sources or allow_candidate_membership):
+        pics_timeout = 110
     if not include_non_inventory and (apps_file or use_client):
         raise ValueError("--owned-only 只能用于 API 模式，不能同时导入或启用客户端")
     if not use_api and not use_client and apps_file is None:
@@ -112,7 +121,8 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
         try:
             native = collect_client(account, login=login, local_session=local_session,
                                     steam_path=config.get("steam_path"), machine=machine,
-                                    use_api=use_api, expanded=include_non_inventory, use_family=include_family)
+                                    use_api=use_api, expanded=include_non_inventory, use_family=include_family,
+                                    pics_timeout=pics_timeout)
             identity = native.get("steam_id")
             if not valid_steam_id64(identity):
                 raise AccountMismatchError("ACCOUNT_MISMATCH：helper 返回无效账号")
@@ -133,9 +143,7 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
                                     steam_id=account, scope=scope, state=state,
                                     error_code=payload.get("error_code"), completeness=payload.get("completeness", {}),
                                     attempts=payload.get("attempts") if type(payload.get("attempts")) is int else 0)
-            results.append(native_source("licenses", {"records": native.get("licenses", []),
-                           "state": "complete" if native.get("license_status") == "ok" else "partial" if native.get("license_status") == "partial" else "unavailable",
-                           "error_code": None if native.get("license_status") == "ok" else "PICS_UNAVAILABLE"}, "account_and_shared_entitlements"))
+            results.append(native_source("licenses", license_payload(native), "account_and_shared_entitlements"))
             results.append(native_source("client_last_played_times", {"records": native.get("playtimes", []),
                            "state": "complete" if native.get("playtime_status") == "ok" else "unavailable"}, "personal_playtime"))
             results.append(native_source("client_library", native.get("client"), "current_desktop"))
@@ -171,7 +179,10 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
         except (requests.RequestException, ValueError, RuntimeError):
             # Exception URLs can contain credentials. Only fixed diagnostics reach disk/stdout.
             results.append(SourceResult("web_api", status="failed", error_code="WEB_API_FAILED", error="Web API 不可用或未提供游戏详情", steam_id=account, attempts=api_stats.get("attempts", 0)))
+    timing = client_timing(native) if native else {}
     if audit is not None:
+        if timing:
+            audit["client_timing"] = timing
         audit["sources"] = {r.source: r.audit() for r in results}
     if attempt:
         # Only the completed, account-checked helper result can bind a failure.
@@ -184,6 +195,8 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
     if attempt:
         attempt.stage = 'membership'
     raw, report = reconcile(results, account, allow_candidate_membership=allow_candidate_membership)
+    if timing:
+        report["client_timing"] = timing
     report["account_binding"] = {"verified": native is not None, "reason": "authenticated_client" if native else "no_authenticated_client"}
     if audit is not None:
         audit.update(report)
@@ -192,8 +205,18 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
     for required in require_sources:
         if not any(r.source == required and r.state == "complete" and (required != "client_library" or r.authoritative)
                    and (required != 'family_library' or verified_family_source(r.audit())) for r in results):
-            raise RuntimeError("REQUIRED_SOURCE_FAILED：指定的必要来源未成功；未发布当前库")
+            detail = ""
+            if required == "licenses":
+                code = report["sources"].get("licenses", {}).get("error_code")
+                if code in PICS_ERRORS:
+                    detail = f" [{code}，{PICS_ERRORS[code]}]"
+                    if audit is not None:
+                        audit["required_pics_error"] = code
+            raise RuntimeError(f"REQUIRED_SOURCE_FAILED：指定的必要来源未成功{detail}；未发布当前库")
     if strict and report["status"] != "ok":
+        code = report["sources"].get("licenses", {}).get("error_code")
+        if audit is not None and code in PICS_ERRORS:
+            audit["required_pics_error"] = code
         codes = ", ".join(r.error_code or r.source + ":" + r.state for r in results if r.state != "complete")
         raise RuntimeError(f"STRICT_SOURCE_FAILED：严格模式要求实时客户端与所有启用来源成功 [{codes}]；本次未覆盖原输出")
     from steam_library_toolkit.storage.runs import new_run_metadata
@@ -286,6 +309,8 @@ def main():
     auth.add_argument("--local-session", action="store_true", help="显式复用 Windows Steam 当前账号凭据（不保存）")
     parser.add_argument("--account", help="SteamID64；显式覆盖配置账号")
     parser.add_argument("--machine", help="客户端机器名；默认当前电脑")
+    parser.add_argument("--pics-timeout", type=int, metavar="SECONDS",
+                        help="从客户端认证成功起等待 PICS 的上限（1–110 秒）。默认按进度等待，严格要求许可时默认 110 秒")
     parser.add_argument("--strict", action="store_true", help="来源降级时失败，保留原输出")
     parser.add_argument("--strict-membership", action="store_true", help="要求实时客户端及已启用家庭成员可信，允许辅助来源降级")
     parser.add_argument("--require-source", action="append", default=[], choices=("client_library", "web_api", "licenses", "family_library"), help="指定必须成功的来源，可重复")
@@ -313,6 +338,8 @@ def main():
     # Explicit offline file mode never reads credentials or starts the helper.
     if args.no_api and args.apps_file and not (args.login or args.local_session or args.source == "client"):
         use_client = False
+    if args.pics_timeout is not None and (not use_client or not 1 <= args.pics_timeout <= 110):
+        parser.error("--pics-timeout 只适用于客户端采集，范围为 1 到 110 秒")
     if (args.login or args.local_session) and not use_client:
         parser.error("认证选项不能与禁用客户端的模式同时使用")
     if args.owned_only and (args.apps_file or not use_api):
@@ -345,6 +372,7 @@ def main():
     from steam_library_toolkit.storage.lock import collection_lock
     from steam_library_toolkit.storage.runs import check_previous, publish_run, save_failed_run
     scope = ('client_snapshot' if args.no_family else 'accessible_snapshot') if use_client else None
+    started = time.monotonic()
     attempt = None
     try:
         attempt = CollectionAttempt(args.output, scope)
@@ -355,7 +383,7 @@ def main():
                               cache_dir=args.cache_dir, refresh_metadata=args.refresh_metadata, snapshot_output=args.snapshot_out,
                               strict_membership=args.strict_membership, require_sources=args.require_source,
                               allow_candidate_membership=args.allow_candidate_membership, include_family=not args.no_family,
-                              attempt=attempt)
+                              attempt=attempt, pics_timeout=args.pics_timeout)
             if not library and not trusted_current_membership(report):
                 raise RuntimeError("未确认空库，保留原输出")
             attempt.stage = 'comparison'
@@ -373,6 +401,7 @@ def main():
                 if attempt.start and attempt.start.reference:
                     report['previous_collection'] = attempt.start.reference
             attempt.stage = 'publish'
+            publishing = time.monotonic()
             published_output, pointer, export_warnings = publish_run(args.output, library, report, attempt=attempt,
                 audit_export=audit_path, snapshot_export=args.snapshot_out, allow_candidates=args.allow_candidates)
     except (KeyboardInterrupt, OSError, ValueError, RuntimeError, requests.RequestException) as exc:
@@ -395,13 +424,25 @@ def main():
         if interrupted:
             parser.exit(130, "采集已由用户中断。\n")
         parser.exit(1, f"采集失败：{message}\n")
+    finished = time.monotonic()
     print(f"采集记录：{len(library)}；状态：{report['status']}")
+    if timing := client_timing(report):
+        labels = (("cm_ms", "CM 连接"), ("web_session_ms", "网页授权"), ("web_sources_ms", "网页核验"),
+                  ("playtime_ms", "游玩记录"), ("pics_ms", "PICS"), ("authenticated_ms", "认证后总计"))
+        print("客户端计时（部分并行）：" + "，".join(f"{label} {timing[key] / 1000:.2f} 秒"
+                                                 for key, label in labels if key in timing))
+        if "pics_idle_cutoff_ms" in timing:
+            print("提示：成员来源已核验，最近一次采样未见许可缓存进展，已提前结束辅助等待。")
+        print(f"采集耗时：共 {finished - started:.2f} 秒，其中保存结果 {finished - publishing:.2f} 秒")
     summary = report["summary"]
     print(f"当前客户端应用数：{summary.get('current_client_apps')}；明确 game：{summary.get('classifiable_games')}")
     print(f"时长已知：{summary.get('playtime_known')}；历史时长：{summary.get('playtime_historical', 0)}；时长未知：{summary.get('unknown_playtime_apps')}；全集完整性：未证明")
     print("应用类型：" + "，".join(f"{kind}: {count}" for kind, count in report["summary"]["types"].items()))
     for name, result in report["sources"].items():
         print(f"  {name}: {result['state']} ({result['count']})" + (f" [{result['error_code']}]" if result.get('error_code') else ""))
+    pics_error = report["sources"].get("licenses", {}).get("error_code")
+    if pics_error in PICS_ERRORS:
+        print(f"提示：{PICS_ERRORS[pics_error]}。如需完整许可，请用 --require-source licenses 重试。")
     for warning in report["warnings"]:
         print("提示：" + warning)
     for warning in export_warnings:

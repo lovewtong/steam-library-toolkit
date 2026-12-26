@@ -6,7 +6,8 @@ const qr = require('qrcode-terminal');
 const crypto = require('crypto');
 const {collectWebSources} = require('./steam_web_sources.cjs');
 const {decodePlaytime} = require('./steam_playtime.cjs');
-const {licenseEvidence} = require('./steam_licenses.cjs');
+const {waitForPics} = require('./steam_licenses.cjs');
+const {performance} = require('node:perf_hooks');
 
 const emit = event => process.stdout.write(JSON.stringify(event) + '\n');
 let user, loginSession, done = false;
@@ -52,41 +53,87 @@ process.stdin.on('end', async () => {
     user = new SteamUser({dataDirectory: null, autoRelogin: false, enablePicsCache: true,
       picsCacheAll: false, saveAppTickets: false, renewRefreshTokens: false, webCompatibilityMode: true,
       ...connectionOptions});
+    const timing = {};
+    const connecting = performance.now();
     const connectTimer = setTimeout(() => fail({code: 'CM_CONNECT_TIMEOUT'}), 60000);
-    let access, licenses, playtimes, playtimeStatus = 'pending', licenseStatus = 'failed';
-    let finishing = false;
-    const finish = async () => {
-      if (done || finishing || !access || licenses === undefined || playtimes === undefined) return;
-      finishing = true;
+    let identity, started, access, webTimer, web, pics, playtimes, lastStage;
+    const elapsed = () => Math.round(performance.now() - started);
+    function progress() {
+      if (done || !identity) return;
+      let stage;
+      if (timing.web_session_ms == null) stage = 'waiting_web_session';
+      else if (!web) stage = 'reading_web_sources';
+      else if (!pics) stage = timing.license_list_ms == null ? 'waiting_license_list' : 'waiting_pics_cache';
+      else if (!playtimes) stage = 'waiting_playtimes';
+      else return;
+      if (stage !== lastStage) emit({event: 'progress', stage});
+      lastStage = stage;
+    }
+    function finish() {
+      if (done) return;
+      if (!web || !pics || !playtimes) return progress();
+      if (user.steamID?.getSteamID64() !== identity) return fail({code: 'ACCOUNT_MISMATCH'});
+      done = true;
+      timing.authenticated_ms = elapsed();
+      emit({event: 'result', steam_id: identity, ...web, ...pics, ...playtimes,
+        client_timing: timing,
+        overview_probe: {state: 'protocol_incompatible', error_code: 'APP_OVERVIEW_NOT_EXPOSED_BY_CLIENTCOMM'}});
+      user.logOff();
+      setTimeout(() => process.exit(0), 100);
+    }
+    async function startWeb() {
+      if (done || !identity || !access || timing.web_session_ms != null) return;
+      clearTimeout(webTimer);
+      timing.web_session_ms = elapsed();
+      progress();
+      const token = access;
+      access = null;
+      const start = performance.now();
       try {
-        emit({event: 'progress', stage: 'reading_web_sources'});
-        const web = await collectWebSources(access, request, user.steamID.getSteamID64());
-        if (done) return;
-        done = true;
-        access = null;
-        emit({event: 'result', steam_id: user.steamID.getSteamID64(), ...web,
-          licenses: licenses || [], license_status: licenses ? licenseStatus : 'failed',
-          playtimes, playtime_status: playtimeStatus,
-          overview_probe: {state: 'protocol_incompatible', error_code: 'APP_OVERVIEW_NOT_EXPOSED_BY_CLIENTCOMM'}});
-        user.logOff();
-        setTimeout(() => process.exit(0), 100);
+        web = await collectWebSources(token, request, identity);
+        timing.web_sources_ms = Math.round(performance.now() - start);
+        finish();
       } catch (error) { fail(error); }
-    };
+    }
     user.on('error', fail);
+    user.once('webSession', (sessionId, cookies) => {
+      if (done) return;
+      const cookie = cookies.find(c => c.startsWith('steamLoginSecure='));
+      if (!cookie) return fail({});
+      access = decodeURIComponent(cookie.split(';')[0].slice('steamLoginSecure='.length)).split('||')[1];
+      if (!access) return fail({});
+      startWeb();
+    });
     user.once('loggedOn', () => {
+      if (done) return;
       clearTimeout(connectTimer);
-      if (request.steam_id && user.steamID.getSteamID64() !== request.steam_id) return fail({code: 'ACCOUNT_MISMATCH'});
+      identity = user.steamID.getSteamID64();
+      if (request.steam_id && identity !== request.steam_id) return fail({code: 'ACCOUNT_MISMATCH'});
+      started = performance.now();
+      timing.cm_ms = Math.round(started - connecting);
       emit({event: 'progress', stage: 'authenticated'});
-      setTimeout(() => {
+      webTimer = setTimeout(() => fail({code: 'WEB_SESSION_TIMEOUT'}), 110000);
+      waitForPics(user, {started, timing, timeout: request.pics_timeout_ms, progress,
+        canStopEarly: () => web?.client?.state === 'complete' && web.client.completeness?.verified === true &&
+          (request.use_family === false || (web.family?.state === 'complete' && web.family.completeness?.verified === true))
+      }).then(result => {
         if (done) return;
-        licenses ??= null; playtimes ??= [];
-        playtimeStatus = playtimeStatus === 'pending' ? 'failed' : playtimeStatus;
-        if (access) finish(); else fail({code: 'WEB_SESSION_TIMEOUT'});
-      }, 110000).unref();
-      const timer = setTimeout(() => {
-        playtimes = []; playtimeStatus = 'failed'; finish();
-      }, 15000);
-      // Client protocol adapter: experimental, best effort, never blocks membership.
+        pics = result;
+        if (pics.license_error_code?.endsWith('_TIMEOUT')) {
+          emit({event: 'progress', stage: 'pics_timeout'});
+          lastStage = null;
+        }
+        finish();
+      });
+      startWeb();
+      function recordPlaytime(rows) {
+        if (done || playtimes) return;
+        clearTimeout(timer);
+        timing.playtime_ms = elapsed();
+        playtimes = {playtimes: rows ?? [], playtime_status: rows == null ? 'failed' : 'ok'};
+        finish();
+      }
+      const timer = setTimeout(() => recordPlaytime(null), 15000);
       try {
         // steam-user does not register this RPC in _sendUnified; encode/decode explicitly.
         const schema = require('steam-user/protobufs/generated/_load.js');
@@ -94,47 +141,14 @@ process.stdin.on('end', async () => {
         user._send({msg: EMsg.ServiceMethodCallFromClient,
           proto: {target_job_name: 'Player.ClientGetLastPlayedTimes#1'}},
         schema.CPlayer_GetLastPlayedTimes_Request.encode({min_last_played: 0}).finish(), (raw, header) => {
-          clearTimeout(timer);
-          if (playtimes !== undefined) return;
+          if (done || playtimes) return;
+          let rows = null;
           try {
-            const type = schema.CPlayer_GetLastPlayedTimes_Response;
-            playtimeStatus = header.proto?.eresult === 1 ? 'ok' : 'failed';
-            playtimes = playtimeStatus === 'ok' ? decodePlaytime(raw, type) : [];
-          } catch (_) { playtimes = []; playtimeStatus = 'failed'; }
-          finish();
+            if (header.proto?.eresult === 1) rows = decodePlaytime(raw, schema.CPlayer_GetLastPlayedTimes_Response);
+          } catch (_) { /* malformed optional response */ }
+          recordPlaytime(rows);
         });
-      } catch (_) {
-        clearTimeout(timer); playtimes = []; playtimeStatus = 'failed'; finish();
-      }
-    });
-    user.once('webSession', (sessionId, cookies) => {
-      const cookie = cookies.find(c => c.startsWith('steamLoginSecure='));
-      if (!cookie) return fail({});
-      access = decodeURIComponent(cookie.split(';')[0].slice('steamLoginSecure='.length)).split('||')[1];
-      emit({event: 'progress', stage: 'web_session_ready'});
-      finish();
-    });
-    user.once('ownershipCached', async () => {
-      emit({event: 'progress', stage: 'reading_licenses'});
-      try {
-        const own = new Set(user.getOwnedApps({excludeShared: true}));
-        const nonFree = new Set(user.getOwnedApps({excludeFree: true}));
-        const permanent = new Set(user.getOwnedApps({excludeExpiring: true}));
-        const evidence = licenseEvidence(user);
-        licenseStatus = evidence.complete ? 'ok' : 'partial';
-        const ids = user.getOwnedApps({excludeShared: false}).filter(id => id > 0);
-        const info = await user.getProductInfo(ids, [], true);
-        licenses = ids.map(appid => {
-          const common = info.apps[appid]?.appinfo?.common || {};
-          return {appid, name: common.name || `Unknown App ${appid}`,
-            app_type: common.type || 'unknown', shared_only: !own.has(appid),
-            license_evidence: {own: own.has(appid), shared_only: !own.has(appid),
-              free_only: evidence.complete ? !nonFree.has(appid) : null,
-              expiring_only: evidence.complete ? !permanent.has(appid) : null,
-              ...evidence.byApp.get(appid)}};
-        });
-        finish();
-      } catch (_) { licenses = null; finish(); }
+      } catch (_) { recordPlaytime(null); }
     });
     // A distinct session ID avoids replacing the desktop session on the same IP.
     emit({event: 'progress', stage: 'connecting_cm'});

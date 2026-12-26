@@ -1,10 +1,14 @@
 """Fixed, read-only suggestions shared by the picker and history diagnostics."""
+from steam_library_toolkit.sources.client_diagnostics import PICS_ERRORS
 
 
 def recovery_hint(report: dict) -> str:
     """Never interpolate diagnostic fields, local paths or free-form source errors."""
     code = report.get('error_code')
     stage = report.get('stage')
+    pics = report.get('required_pics_error')
+    if isinstance(pics, str) and pics in PICS_ERRORS:
+        return f'{PICS_ERRORS[pics]}。请保持原采集范围和许可要求，稍后重试。如设置了较短的 --pics-timeout，可移除该参数。'
     if code == 'SUSPICIOUS_REMOVAL':
         return '清单缩减超过保护阈值。请核对账号、家庭共享和采集范围，保留原库并在独立目录复采比对。'
     if code in ('ACCOUNT_MISMATCH', 'MEMBERSHIP_SCOPE_CHANGED', 'CANDIDATE_TARGET_CONFLICT'):
