@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_candidates as b
+from research.scripts import benchmark_candidates as b
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,7 +124,7 @@ class CandidateEvidenceTests(unittest.TestCase):
             b.measure(prediction, {})
 
     def test_cli_accepts_local_fields_without_fixtures(self):
-        args = [sys.executable, '-B', 'tools/benchmark_candidates.py']
+        args = [sys.executable, '-B', 'research/scripts/benchmark_candidates.py']
         record = dict(tags=TAGS, genres=['RPG', 'Action'], about_the_game='A tower defense game.')
         with TemporaryDirectory() as tmp:
             path = Path(tmp, 'store.json')

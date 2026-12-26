@@ -1,6 +1,7 @@
 """Freeze the AppIDs seen through P3-8.10 for offline sampling only."""
 import hashlib
 import json
+from pathlib import Path
 
 if __package__:
     from . import puzzle_sample
@@ -8,7 +9,7 @@ else:
     import puzzle_sample
 
 
-FIXTURES = puzzle_sample.FIXTURE.parent
+REVIEW_FIXTURES = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures'
 _PUZZLE_SHA256 = '06ef0731c080fec5e3114648a426953634b1ff58d0f5a9e5778f94e587c3111e'
 _REVIEWS = {
     'batch-01': 6, 'batch-02': 155, 'family-references': 2, 'r1': 31,
@@ -27,7 +28,7 @@ def _review_ids():
     # among these 415 IDs. Never let later corrections or local rules alter a draw.
     reviewed = set()
     for name, count in _REVIEWS.items():
-        path = FIXTURES / f'classification-{name}.json'
+        path = REVIEW_FIXTURES / f'classification-{name}.json'
         data = json.loads(path.read_bytes(), object_pairs_hook=puzzle_sample.core.calibration.unique_object)
         rows = data.get('samples') if isinstance(data, dict) else None
         if (not isinstance(rows, list) or len(rows) != count

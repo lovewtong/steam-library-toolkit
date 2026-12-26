@@ -51,6 +51,10 @@ even if they use a benchmark helper. Keep shared helpers outside test modules.
 Run `python -m tools.run_tests verify` to check that both groups cover every
 discovered test ID exactly once. This command lists counts without running tests.
 
+Keep experimental scripts and frozen inputs under [research/](research/README.md).
+Product tests must run without that directory. Shared evaluation helpers live
+in `tools/` and shared samples in `tests/fixtures/`.
+
 Add a regression test for a behavior change or reproduced bug. Preserve the
 root command compatibility entries and packaged resources. Keep the English
 and Chinese README/usage instructions in sync when changing commands. Dependency
@@ -105,6 +109,10 @@ Python/Node/操作系统版本、预期结果和实际结果，尽量用虚构�
 验证已发布分类规则的用例即使调用了评测工具，也留在产品组。共用函数
 放在独立的辅助模块中。运行 `python -m tools.run_tests verify` 可核对
 分组与全量发现结果，确保每个测试 ID 只出现一次。这个命令不执行测试。
+
+实验脚本与研究专用样本放入 [research/](research/README.md)。产品测试应能在
+缺少该目录时独立运行。共享评测工具和共用样本分别保留在 `tools/` 和
+`tests/fixtures/`，两个分组读取同一份数据。
 
 修改行为或修复已复现的问题时，请补相应回归测试，保留根目录旧命令入口
 和包内资源。命令或用法变化需要同步更新中英文说明。PR 应说明问题、

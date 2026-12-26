@@ -4,7 +4,7 @@ from itertools import product
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_role_priority as study, role_feedback
+from research.scripts import benchmark_role_priority as study, role_feedback
 
 
 model = study.model

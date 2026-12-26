@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_reliability as latest, role_history as history
+from research.scripts import benchmark_reliability as latest, role_history as history
 
 
 class RoleHistoryTests(unittest.TestCase):

@@ -9,14 +9,14 @@
 在源码根目录执行，只用项目原有的 Python 环境。
 
 ```powershell
-python tools/benchmark_facets.py
-python tools/benchmark_facets.py --explain 269210
+python research/scripts/benchmark_facets.py
+python research/scripts/benchmark_facets.py --explain 269210
 python -m unittest discover -s tests -p "test_gameplay_facets.py"
 ```
 
-- [复算工具](../../tools/benchmark_facets.py)重新执行原规则、比较排名、试算保护条件和统计。新 40 款的[公开衍生特征和排名](../../tests/fixtures/classification-facets-probe.json)、267 款的[模型与规则信号](../../tests/fixtures/classification-facets-signals.json)、[单次评阅](../../tests/fixtures/classification-facets-ratings.json)分别固定摘要。复算会核对旧搜索窗口是否出现过这些 ID。原始网页、训练输入、模型权重和模型执行环境留在仓库外。复算不重新搜索、训练或运行神经网络。
+- [复算工具](../../research/scripts/benchmark_facets.py)重新执行原规则、比较排名、试算保护条件和统计。新 40 款的[公开衍生特征和排名](../../research/tests/fixtures/classification-facets-probe.json)、267 款的[模型与规则信号](../../research/tests/fixtures/classification-facets-signals.json)、[单次评阅](../../research/tests/fixtures/classification-facets-ratings.json)分别固定摘要。复算会核对旧搜索窗口是否出现过这些 ID。原始网页、训练输入、模型权重和模型执行环境留在仓库外。复算不重新搜索、训练或运行神经网络。
 - `--explain` 返回单款的信号和各种假设，不读取本批评阅。用 `--input 文件名.json` 可以只检查新的英文文案。例子如下，输入只接受这两个字段，可省略其一。结果列出字段、规范化后的句序号、线索和排除标记，不输出原文，不加载历史模型排名。
-- [证据提取](../../tools/gameplay_facets.py)中 `assess` 总是保留原判断，提示只说明复核原因。受保护的记录直接跳过。该参数供测试，尚未接入个人校正系统。缺少模型结果允许用空值表示，冻结对照要求每项均有观察结果。
+- [证据提取](../../research/scripts/gameplay_facets.py)中 `assess` 总是保留原判断，提示只说明复核原因。受保护的记录直接跳过。该参数供测试，尚未接入个人校正系统。缺少模型结果允许用空值表示，冻结对照要求每项均有观察结果。
 
 ```json
 {"short_description":"Dodge and shoot. Gain XP.","about_the_game":"Players can allocate skill points."}

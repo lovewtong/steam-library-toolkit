@@ -7,14 +7,14 @@
 在仓库根目录运行。无需登录 Steam、访问商店或下载权重。分类、个人修正和收藏计划都不会写入。
 
 ```sh
-python tools/benchmark_risk.py --summary
-python tools/benchmark_risk.py --review combined
-python tools/benchmark_risk.py --explain 992870
-python tools/benchmark_risk.py --input examples/id2-risk.json
-python tools/benchmark_risk.py --narrative
+python research/scripts/benchmark_risk.py --summary
+python research/scripts/benchmark_risk.py --review combined
+python research/scripts/benchmark_risk.py --explain 992870
+python research/scripts/benchmark_risk.py --input examples/id2-risk.json
+python research/scripts/benchmark_risk.py --narrative
 ```
 
-- [复算工具](../../tools/benchmark_risk.py)不加参数会列出分组、两位评阅各自的结果、模型和校准信息。`--review` 优先列出第三候选胜出的项目，保留其他有分歧的项目。`--explain` 和复核队列都不读本批答案。模拟标签分开输出，`suggestion` 始终为 `null`。
+- [复算工具](../../research/scripts/benchmark_risk.py)不加参数会列出分组、两位评阅各自的结果、模型和校准信息。`--review` 优先列出第三候选胜出的项目，保留其他有分歧的项目。`--explain` 和复核队列都不读本批答案。模拟标签分开输出，`suggestion` 始终为 `null`。
 - [匿名示例](../../examples/id2-risk.json)沿用[上轮输入格式](CLASSIFICATION_ID2_MULTI.md)。`profile` 只需文案与标签等字段，`combined` 还要提供词频和向量模型的完整八类顺序。调用者应为已人工确认的记录传入 `protected: true`。受保护或原类不在起始二选一内的记录不能改判或进入队列。工具不会替用户查找修正文件或验证外部模型来源。
 - `plausible` 给出门槛内的全部类别，允许空集和并列。集合不受展示三项的限制。`labels` 是各方法的模拟结果，`utility` 是改到新首选的估算收益。`reason` 解释最终暂缓或放行的原因。`--narrative` 单独读取专项评阅和历史答案，输出探索性回放。
 
@@ -25,11 +25,11 @@ python tools/benchmark_risk.py --narrative
 3. 上轮留出集已看过答案，这次只作校准和历史诊断。对其中 55 条去关联、主类明确一致且允许模拟换类的记录，取 1 减参考类别权重的第 51 小值。新样本的类别只要不超过该值就入集合。名义覆盖 90%，样本不足时保留所有类别。这里采用简单的分割保形分数，未复现 [Romano 等，NeurIPS 2020](https://proceedings.neurips.cc/paper_files/paper/2020/hash/244edd7e85dc81602b7615cd705545f5-Abstract.html) 的自适应累积方法。定向抽样、年份与类别分布变化使实际覆盖没有保证。
 4. 新一轮按公开商店英文检索、发行日期升序、截至 2026-11-30，排除前轮搜索记录。53 个窗口内按标签分层和固定 AppID 散列取 40 个冲突、32 个低频类别储备。储备不进入训练、校准或主评测。按历史名称、开头文案和连续词组检查关联，40 款中排除 4 款。该检查不能完全排除同系列或预训练接触。
 5. 保存新预测后，两次独立打乱、匿名的 AI 评阅只读英文简介。36 款中 34 款主类一致且明确，1 款分歧，1 款含未知。可改的 35 款全部原判 RPG，其中 33 款有共同明确主类。主类对照用 34 款，校准只算后者 33 款。动作冲突 28 款，射击冲突 8 款。尚缺独立人工评阅。
-6. [公开特征](../../tests/fixtures/classification-risk-holdout.json)与[评阅](../../tests/fixtures/classification-risk-assessment.json)按摘要和编号顺序绑定，评阅字符串前两位为主类，后两位为是否有明确的剧情或非战斗选择。另有[语义特征](../../tests/fixtures/classification-risk-narrative.json)与[专项读数](../../tests/fixtures/classification-risk-choices.json)。不提交原始商店文字、匿名排序键、模型文件或个人库。仓库可复算排序、预测集合和计分，不能还原当时的商店页面或神经网络推理。
+6. [公开特征](../../research/tests/fixtures/classification-risk-holdout.json)与[评阅](../../research/tests/fixtures/classification-risk-assessment.json)按摘要和编号顺序绑定，评阅字符串前两位为主类，后两位为是否有明确的剧情或非战斗选择。另有[语义特征](../../research/tests/fixtures/classification-risk-narrative.json)与[专项读数](../../research/tests/fixtures/classification-risk-choices.json)。不提交原始商店文字、匿名排序键、模型文件或个人库。仓库可复算排序、预测集合和计分，不能还原当时的商店页面或神经网络推理。
 
 ## 改动代价和实测
 
-[决策代码](../../tools/cost_risk.py)把纠正一次计为 +1，误改原本相符项计为 −λ，错改成另一错误类计为 −0.25，发生改动再计 −0.05。对新首选与原类的权重 p、q，比较 `p − λq − 0.25(1−p−q) − 0.05` 与零。只有严格为正才模拟改动。λ 分别试 1、3、5。代价是研究假设，未测量用户时间。参考 [Charoenphakdee 等，ICML 2021](https://proceedings.mlr.press/v139/charoenphakdee21a.html) 的拒判问题定义，采用已有分类器上的决策规则，没有训练该论文的分类器。
+[决策代码](../../research/scripts/cost_risk.py)把纠正一次计为 +1，误改原本相符项计为 −λ，错改成另一错误类计为 −0.25，发生改动再计 −0.05。对新首选与原类的权重 p、q，比较 `p − λq − 0.25(1−p−q) − 0.05` 与零。只有严格为正才模拟改动。λ 分别试 1、3、5。代价是研究假设，未测量用户时间。参考 [Charoenphakdee 等，ICML 2021](https://proceedings.mlr.press/v139/charoenphakdee21a.html) 的拒判问题定义，采用已有分类器上的决策规则，没有训练该论文的分类器。
 
 所有行统一按 λ=3 计净值。未知改动另列，未计入主分。每个未知改动按最坏 −3.05、最好 +0.95 给出情景范围。复核成本假设每项 0.2，独立列出，未从模拟改判净值扣除。组合队列有 34 项，全部复核估计 6.8 个单位，没有模拟人一定会选对。
 
@@ -53,7 +53,7 @@ python tools/benchmark_risk.py --narrative
 
 首版识别身份、改变任务或结局、非战斗路线。只写“扮演某人”不会阻止改判。主样本有 5 处身份表述，明确选择信号命中 0 次，漏了唯一的共同阳性，另有 31 个共同阴性、4 个未决。因而加语义检查没有改变本次主结果。
 
-[补充提示](../../tools/narrative_review.py)来自回看上轮已知误判，单独报告。用另一批带有选择标签的 24 款游戏检查，排除 2 款关联后，16 款有共同阳性，6 款未决。首版命中 4/16，加入间接交涉、命运选择和分支提示后命中 7/16，仍漏 9 款。没有共同阴性，无法估计该组误报率。这些提示可让历史误判 307210 进入人工复核，同时会拦住原本可改对的 2519220。主样本无额外暂缓。独立复审后补了英文单词边界和 NPC 主语检查，冻结样本信号与预测逐项不变。
+[补充提示](../../research/scripts/narrative_review.py)来自回看上轮已知误判，单独报告。用另一批带有选择标签的 24 款游戏检查，排除 2 款关联后，16 款有共同阳性，6 款未决。首版命中 4/16，加入间接交涉、命运选择和分支提示后命中 7/16，仍漏 9 款。没有共同阴性，无法估计该组误报率。这些提示可让历史误判 307210 进入人工复核，同时会拦住原本可改对的 2519220。主样本无额外暂缓。独立复审后补了英文单词边界和 NPC 主语检查，冻结样本信号与预测逐项不变。
 
 另取 32 条低频检索资料，30 条主类读数一致明确，含策略 9、益智休闲 8、体育竞速 7、模拟经营 5、RPG 1。按实际读数保留，另外 2 条待复核。它们缺少本实验所需的两类冲突，保留给后续通用分类训练，不能作为本轮泛化证据。
 

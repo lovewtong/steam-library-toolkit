@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 
 from steam_library_toolkit.classification import descriptions, tag_preview
 from steam_library_toolkit.classification.overrides import MAIN_TO_PRIMARY

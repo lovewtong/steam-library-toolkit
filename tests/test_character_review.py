@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import character_review as review
+from research.scripts import character_review as review
 
 
 def sample():

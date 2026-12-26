@@ -1,7 +1,7 @@
 """Reproduce successive contrast panels and test private comparisons."""
 import unittest
 
-from tools import benchmark_event_structure as bench
+from research.scripts import benchmark_event_structure as bench
 
 
 class EventBenchmark(unittest.TestCase):

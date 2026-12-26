@@ -9,11 +9,11 @@
 在装好项目依赖的源码目录运行以下命令。回放读取公开样本的冻结分数，不下载模型，不需要账号。省略参数输出完整 JSON。
 
 ```powershell
-python tools/benchmark_bilingual.py --summary
-python tools/benchmark_bilingual.py --review language
-python tools/benchmark_bilingual.py --review sport
-python tools/benchmark_bilingual.py --review reverse
-python tools/benchmark_bilingual.py --explain 1734560
+python research/scripts/benchmark_bilingual.py --summary
+python research/scripts/benchmark_bilingual.py --review language
+python research/scripts/benchmark_bilingual.py --review sport
+python research/scripts/benchmark_bilingual.py --review reverse
+python research/scripts/benchmark_bilingual.py --explain 1734560
 ```
 
 - `--review all` 包含任一原始首选不同于表格的可改项。剔除关联、保护和原类未知项。`language` 检查两个扩充多语头及其均分的跨语言分歧。`sport` 检查涉及体育的分歧。`reverse` 要求原类非 RPG 且至少一个首选为 RPG，按四个多语首选中的 RPG 票数降序，再按 AppID 排序。旧头单独触发时可为零票。各队列有重叠。
@@ -30,7 +30,7 @@ python tools/benchmark_bilingual.py --explain 1734560
 3. 两种语言都遮盖标题和链接，短介优先，去重复段落后取前 900 字符。英文至少 16 个字母、中文至少 30 个汉字。沿用英文系列和文案连通组，中文进一步去除统一标点空格后完全相同的文本。118 对中排除 7 对关联样本。此法仍可能遗漏同系列或局部重复。
 4. 每批先锁定预测，再由两个独立 AI 评阅者分读乱序英文或中文，不看模型、原分类和对方答案。分别判断核心玩法和 RPG 次要玩法。两次主类相同且明确才计分。两位评阅者可能共享模型偏差，语言与读者差异也无法分离。没有玩家实测或人工金标准。
 
-[抽样清单](../../tests/fixtures/classification-bilingual-sampling.json) 依次记录公开 AppID、组别、索引日期、检索标签及偏移或历史索引年份、最终去向。它可以检查分母及排除记录，无法还原会随时间变化的网页。
+[抽样清单](../../research/tests/fixtures/classification-bilingual-sampling.json) 依次记录公开 AppID、组别、索引日期、检索标签及偏移或历史索引年份、最终去向。它可以检查分母及排除记录，无法还原会随时间变化的网页。
 
 | 组别 | 选取 | 双语 | 去关联 | 共同明确 | 两次明确但不同 | 至少一次未决 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -90,7 +90,7 @@ Windows CPU，四线程，单条推断。固定 824 条公开英文文案，同�
 可选试算需要本地已准备的完整模型目录。研究用权重、训练文本和分类头不随仓库发行，仅凭模型卡不能还原分类头。普通回放无需它们。实验环境为 NumPy 2.5.5、ONNX Runtime 1.32.0、tokenizers 0.23.3。主模块目录及 NumPy 动态库约 117 MB，未含所有间接依赖。
 
 ```powershell
-python tools/bilingual_inference.py --models MODEL_DIR --input examples/id2-bilingual.json
+python research/scripts/bilingual_inference.py --models MODEL_DIR --input examples/id2-bilingual.json
 ```
 
-目录下 `english`、`mini`、`e5` 各放 `tokenizer.json`、`model.onnx`、`854.npy`、`983.npy`。按[固定清单](../../tests/fixtures/classification-bilingual-models.json)核验文件字节后才解析。输入仅接受已脱敏的中英介绍、原类和布尔保护标记，缺任一语言即拒绝。入口不自动联网或保存输入。118 对真实文案按 7 位小数复算，1,416 组八类分数和全部决策与冻结版本一致。
+目录下 `english`、`mini`、`e5` 各放 `tokenizer.json`、`model.onnx`、`854.npy`、`983.npy`。按[固定清单](../../research/tests/fixtures/classification-bilingual-models.json)核验文件字节后才解析。输入仅接受已脱敏的中英介绍、原类和布尔保护标记，缺任一语言即拒绝。入口不自动联网或保存输入。118 对真实文案按 7 位小数复算，1,416 组八类分数和全部决策与冻结版本一致。

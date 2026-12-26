@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import player_verbs as pv, benchmark_player_verbs as b, verb_review
+from research.scripts import player_verbs as pv, benchmark_player_verbs as b, verb_review
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,13 +104,13 @@ class ChineseActions(unittest.TestCase):
 
     def test_direct_cli_from_private_directory(self):
         with tempfile.TemporaryDirectory() as folder:
-            data = subprocess.check_output([sys.executable, str(ROOT/'tools/player_verbs.py'), '--input',
+            data = subprocess.check_output([sys.executable, str(ROOT/'research/scripts/player_verbs.py'), '--input',
                                             str(ROOT/'examples/id2-verbs.json')], cwd=folder)
             self.assertEqual(json.loads(data)['rows'][0]['picks']['rules'], [5, 6])
             f = Path(folder)/'null.json'
             f.write_text('null', encoding='utf8')
             for flags in (['--archive-ids', str(f)], ['--a', str(f)], ['--jieba']):
-                r = subprocess.run([sys.executable, str(ROOT/'tools/benchmark_player_verbs.py'), *flags],
+                r = subprocess.run([sys.executable, str(ROOT/'research/scripts/benchmark_player_verbs.py'), *flags],
                                    cwd=folder, capture_output=True)
                 self.assertEqual(r.returncode, 2)
 

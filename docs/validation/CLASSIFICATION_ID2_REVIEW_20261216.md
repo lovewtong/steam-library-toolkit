@@ -9,15 +9,15 @@
 在源码根目录运行。只需 Python 和仓库文件。
 
 ```powershell
-python tools/benchmark_review.py
-python tools/benchmark_review.py --trial extended_short_first
-python tools/benchmark_review.py --explain 4773050 --trial extended_short_first
-python tools/benchmark_review.py --input examples/id2-store-evidence.json
+python research/scripts/benchmark_review.py
+python research/scripts/benchmark_review.py --trial extended_short_first
+python research/scripts/benchmark_review.py --explain 4773050 --trial extended_short_first
+python research/scripts/benchmark_review.py --input examples/id2-store-evidence.json
 python -m unittest discover -s tests -p "test_review_consensus.py"
 ```
 
-- [样本](../../tools/review_sample.py)从仓库的历史窗口复抽新 40 款，按次序核对前五标签和特征，绑定独立存放的单次评阅。[排名](../../tests/fixtures/classification-review-ranks.json)是 227 款公开样本的冻结推理结果，依次为词频、普通向量、量化向量。ASRTPMND 的含义见[类别表](../../tools/review_consensus.py)。排名只记录顺序，没有概率。并列或不可用可用 JSON 空值表示，保守放弃整份排名。
-- [复算工具](../../tools/benchmark_review.py)无参数使用上轮的训练方法和原始截取方式。`--trial` 的可选值在下表列出。仓库可重放抽样、规则、排名比较与计数，未包含商店正文、训练输入、权重和重新拟合过程。
+- [样本](../../research/scripts/review_sample.py)从仓库的历史窗口复抽新 40 款，按次序核对前五标签和特征，绑定独立存放的单次评阅。[排名](../../research/tests/fixtures/classification-review-ranks.json)是 227 款公开样本的冻结推理结果，依次为词频、普通向量、量化向量。ASRTPMND 的含义见[类别表](../../research/scripts/review_consensus.py)。排名只记录顺序，没有概率。并列或不可用可用 JSON 空值表示，保守放弃整份排名。
+- [复算工具](../../research/scripts/benchmark_review.py)无参数使用上轮的训练方法和原始截取方式。`--trial` 的可选值在下表列出。仓库可重放抽样、规则、排名比较与计数，未包含商店正文、训练输入、权重和重新拟合过程。
 - `--explain` 展示原候选、扩展候选、保留理由和比较结果。无评阅标签。`--input` 接受与前一轮相同的[脱敏字段](../../examples/id2-store-evidence.json)，只运行候选规则，不为新输入套用历史排名。
 - `trials` 是用于对照的假设结果。实际返回的 `retained` 一直保留原判断，`suggestion` 仅在严格条件通过时提议复核。程序没有发布或写库入口。`protected=True` 会阻止提示，尚未和正式人工校正流程集成。
 

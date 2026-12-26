@@ -9,10 +9,10 @@
 从源码目录运行，无需联网、Steam 登录或个人库。
 
 ```powershell
-python tools/benchmark_activity.py --explain 4996440
-python tools/benchmark_activity.py --early
-python tools/benchmark_activity.py --summary
-python tools/benchmark_activity.py
+python research/scripts/benchmark_activity.py --explain 4996440
+python research/scripts/benchmark_activity.py --early
+python research/scripts/benchmark_activity.py --summary
+python research/scripts/benchmark_activity.py
 python -m unittest discover -s tests -p "test_*activity*.py"
 ```
 
@@ -44,9 +44,9 @@ python -m unittest discover -s tests -p "test_*activity*.py"
 
 ## 如何判断
 
-[证据提取](../../tools/activity_evidence.py)按语言、来源字段和线索去重，保留玩家任务、明确重心、类型表述和辅助机制。沿用旧版对中英文有效字段的要求，排除能识别出的否定、可选模式、非玩家行为和举例语境。规则只覆盖部分句式，多主语、隐喻、省略和复杂的中英文转折仍可能误判。
+[证据提取](../../research/scripts/activity_evidence.py)按语言、来源字段和线索去重，保留玩家任务、明确重心、类型表述和辅助机制。沿用旧版对中英文有效字段的要求，排除能识别出的否定、可选模式、非玩家行为和举例语境。规则只覆盖部分句式，多主语、隐喻、省略和复杂的中英文转折仍可能误判。
 
-[对照规则](../../tools/core_activity.py)只接收商店类型、标签 ID、描述命中、角色、双语动作、解谜目标和新增证据。AppID、游戏名、抽样组、评阅结果和人工校正均不进入决策。
+[对照规则](../../research/scripts/core_activity.py)只接收商店类型、标签 ID、描述命中、角色、双语动作、解谜目标和新增证据。AppID、游戏名、抽样组、评阅结果和人工校正均不进入决策。
 
 - `cautious` 是 P3-8.11 的保守方案，也是下表的基准。`combined` 是更早的目标判定加标签多数票。
 - `reopened` 是放宽条件的对照。在指定的两类标签组合里，对旧双语证据因范围限制而没有生效的记录，只要线索共同指向一种有标签支持的类别就采纳。
@@ -75,7 +75,7 @@ python -m unittest discover -s tests -p "test_*activity*.py"
 
 ## 新样本单独观察
 
-在查阅新游戏详情之前固定候选规则和抽样方法。[抽样脚本](../../tools/activity_sample.py)排除前 8,666 个历史 ID 及上轮整个搜索窗口额外出现的 1,955 个 ID，共 10,621 个。沿用上轮 12 个标签组合、第一次出现的前五标签、分组顺序和 SHA-256 排序。美区公开商店筛选支持英文的已发行游戏，改用 `Reviews_DESC` 排序，每个组合最多三页，每页 100 项。34 页共 3,268 条单 AppID 记录，去重后 2,437 款，排除历史记录后剩 794 款。每组按原顺序最多取 12 款，动作 RPG 仅 10 款合格，没有补抽。
+在查阅新游戏详情之前固定候选规则和抽样方法。[抽样脚本](../../research/scripts/activity_sample.py)排除前 8,666 个历史 ID 及上轮整个搜索窗口额外出现的 1,955 个 ID，共 10,621 个。沿用上轮 12 个标签组合、第一次出现的前五标签、分组顺序和 SHA-256 排序。美区公开商店筛选支持英文的已发行游戏，改用 `Reviews_DESC` 排序，每个组合最多三页，每页 100 项。34 页共 3,268 条单 AppID 记录，去重后 2,437 款，排除历史记录后剩 794 款。每组按原顺序最多取 12 款，动作 RPG 仅 10 款合格，没有补抽。
 
 34 款的详情页前五标签与搜索记录逐位吻合。7 款有通过筛查的中文字段。打乱顺序后对英文长介绍前 800 字符做一次 AI 评阅，隐藏元数据、预测和 AppID，尝试遮盖标题及链接。部分别名或系列名仍能从原文推断。先固定这次评阅，再关联预测。6 款缺少足够依据，18 款有次类参考。单次评阅与开发工作由同一助手完成，不能当作独立双评或人工实玩，未混入上方历史分数。
 
@@ -100,7 +100,7 @@ python -m unittest discover -s tests -p "test_*activity*.py"
 | --- | --- |
 | 活动证据规则 | `05b6ad187f37eb721b777b5ca245833c24fedbf77662bbbfdbed94d9830a5372` |
 | 主次判断 | `38e51e6d928afe8f667706c005f956ea7db2a6db9d8b6c71ff286ca943dca4c8` |
-| [历史补充](../../tests/fixtures/classification-activity-history.json) | `f71cd40db34f75c1265725b7933fdce7878086090c01c291ddf3e54df1ed4189` |
-| [新样本](../../tests/fixtures/classification-activity.json) | `51578503ed67d31eef6a916d53bd292218819a873432a3d4744dd8758cbacae8` |
-| [单次评阅](../../tests/fixtures/classification-activity-review.json) | `83620221ccadda745195605a3928f331eb4793489449448bc0e6a16768df4671` |
-| [完整评测](../../tools/benchmark_activity.py)默认 JSON 输出 | `3b801b789ad00d5cc05b0a2ee7e76654d4ba232ce178cd71991c87c5ef6820bf` |
+| [历史补充](../../research/tests/fixtures/classification-activity-history.json) | `f71cd40db34f75c1265725b7933fdce7878086090c01c291ddf3e54df1ed4189` |
+| [新样本](../../research/tests/fixtures/classification-activity.json) | `51578503ed67d31eef6a916d53bd292218819a873432a3d4744dd8758cbacae8` |
+| [单次评阅](../../research/tests/fixtures/classification-activity-review.json) | `83620221ccadda745195605a3928f331eb4793489449448bc0e6a16768df4671` |
+| [完整评测](../../research/scripts/benchmark_activity.py)默认 JSON 输出 | `3b801b789ad00d5cc05b0a2ee7e76654d4ba232ce178cd71991c87c5ef6820bf` |

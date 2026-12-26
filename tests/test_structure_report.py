@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools import evidence_review, structure_report
+from research.scripts import evidence_review, structure_report
 
 
 class StructureReportTests(unittest.TestCase):

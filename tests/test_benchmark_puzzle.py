@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_puzzle as b
+from research.scripts import benchmark_puzzle as b
 
 
 A, P, N = b.model.actions.A, b.model.P, b.model.N

@@ -1,8 +1,8 @@
 """Behavioral tests for the bilingual action experiment, independent of the new sample."""
 import unittest
 
-from tools import action_evidence as a
-from tools import gameplay_roles
+from research.scripts import action_evidence as a
+from research.scripts import gameplay_roles
 
 
 def case(tags=(1664, 3799, 19, 21, 492), text=''):

@@ -9,9 +9,9 @@
 请先按[使用说明](../../USAGE.zh.md)安装项目并激活虚拟环境。运行下面的命令不需要 Steam 登录、联网或新增模型。离线复核页必须使用新的输出文件名。
 
 ```powershell
-python tools/inspect_evidence.py --input examples/id2-evidence.json
-python tools/benchmark_evidence.py --json
-python tools/evidence_review.py --input examples/id2-evidence.json --html trial.html
+python research/scripts/inspect_evidence.py --input examples/id2-evidence.json
+python research/scripts/benchmark_evidence.py --json
+python research/scripts/evidence_review.py --input examples/id2-evidence.json --html trial.html
 ```
 
 在浏览器里打开 `trial.html`。选中玩家的行动并摘录，再标记该行动的目的或结果。即使先出现结果，也按语义分别选取。例如 “Defend the castle by training archers” 里的行动是训练，目的是守城。只标第一处明确联系。单纯并列、时间先后、否定和非玩家行为记作 N。拿不准可以选问号。关闭前导出，之后可导入同一份页面恢复进度。
@@ -19,8 +19,8 @@ python tools/evidence_review.py --input examples/id2-evidence.json --html trial.
 将以下命令里的文件名换为实际导出的答卷路径。
 
 ```powershell
-python tools/evidence_review.py --input examples/id2-evidence.json --answers answers.json
-python tools/inspect_evidence.py --input examples/id2-evidence.json --answers answers.json
+python research/scripts/evidence_review.py --input examples/id2-evidence.json --answers answers.json
+python research/scripts/inspect_evidence.py --input examples/id2-evidence.json --answers answers.json
 ```
 
 输入是由 `lang`、`text` 组成的匿名短句数组，每句不超过 360 个 Unicode 码点。仅支持简体中文和英语。请事先去除身份信息。页面会遮蔽常见编号和链接，正文和备注仍需保密。批次摘要绑定材料、顺序和版本，不能证明填表者的身份。校验器拒绝重叠、越界、错序、重复键或错批答卷。未填和问号都不产生校正。

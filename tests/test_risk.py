@@ -4,9 +4,9 @@ import math
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_risk as bench
-from tools import cost_risk as risk
-from tools import narrative_review as narrative
+from research.scripts import benchmark_risk as bench
+from research.scripts import cost_risk as risk
+from research.scripts import narrative_review as narrative
 
 
 def inspect(**extra):

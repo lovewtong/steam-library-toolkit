@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_activity as b
+from research.scripts import benchmark_activity as b
 
 
 sample = b.sample
@@ -124,7 +124,7 @@ class ActivityReplayTests(unittest.TestCase):
     def test_cli_and_api_are_identical(self):
         for args, kwargs in [([], {}), (['--summary'], dict(summary=True)), (['--early'], dict(early=True)),
                              (['--explain', '4996440'], dict(appid=4996440))]:
-            raw = subprocess.check_output([sys.executable, '-B', 'tools/benchmark_activity.py', *args],
+            raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/benchmark_activity.py', *args],
                                           cwd=Path(__file__).resolve().parents[1])
             self.assertEqual(json.loads(raw), b.benchmark(**kwargs))
 

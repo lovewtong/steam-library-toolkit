@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_character_choices as bench, choice_context, character_choices as choices
+from research.scripts import benchmark_character_choices as bench, choice_context, character_choices as choices
 
 
 class BenchmarkTests(unittest.TestCase):

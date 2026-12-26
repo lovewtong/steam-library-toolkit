@@ -8,11 +8,11 @@
 ## 从源码目录试用
 
 ```powershell
-python tools/relation_policy.py --input examples/id2-core.json
-python tools/benchmark_relations.py
-python tools/benchmark_relations.py --json
-python tools/relation_review.py --input examples/id2-core.json --html review.html
-python tools/relation_review.py --input examples/id2-core.json --answers answers.json --compare
+python research/scripts/relation_policy.py --input examples/id2-core.json
+python research/scripts/benchmark_relations.py
+python research/scripts/benchmark_relations.py --json
+python research/scripts/relation_review.py --input examples/id2-core.json --html review.html
+python research/scripts/relation_review.py --input examples/id2-core.json --answers answers.json --compare
 ```
 
 第一条和最后两条命令使用匿名中英文文案数组，每项只有 `en` 和 `zh`。复核页每种语言最多显示开头 900 个 Unicode 码点。分析命令也只用这段内容，沿用[原有文本检查](CLASSIFICATION_ID2_LOOPS.md)，太短或重复的输入会被拒绝。先移除名称、账号、链接和私人信息。页面会遮蔽常见链接和 Steam 编号，正文仍可能透露身份。原文、页面和答卷应保存在仓库外。
@@ -71,7 +71,7 @@ S 的精确率从 16/23 升至 20/27，召回从 16/38 升至 20/38。7 个误�
 
 公开夹具包含编号、抽样分层、排除状态、离散证据、三类分数和评阅选项。脚本校验文件摘要和上游输入，先完成预测再读新评阅。离线复算不需要权重或原文。复原抽样、逐字核对引文、重新抽取或推理需要对应快照和本地权重。
 
-`tools/neural_relations.py` 另接受单个匿名 `en`、`zh` 对象，使用 `--models` 指定现有多语模型目录，或 `--nli` 指定英语推断目录。依赖为 NumPy、tokenizers 和 ONNX Runtime。文件在加载前校验，模型与商店原文不进仓库。每类使用 3 条固定假设，分块推理后按字符数加权。原始分数取最高项。校准版仅在旧 189 款的一致票上按模型和语言分别拟合，用 C−S、N−S 两个差值按开发集标准差缩放，再找最近的类别中心。分数不表示概率。
+`research/scripts/neural_relations.py` 另接受单个匿名 `en`、`zh` 对象，使用 `--models` 指定现有多语模型目录，或 `--nli` 指定英语推断目录。依赖为 NumPy、tokenizers 和 ONNX Runtime。文件在加载前校验，模型与商店原文不进仓库。每类使用 3 条固定假设，分块推理后按字符数加权。原始分数取最高项。校准版仅在旧 189 款的一致票上按模型和语言分别拟合，用 C−S、N−S 两个差值按开发集标准差缩放，再找最近的类别中心。分数不表示概率。
 
 Windows、Python 3.14.2、本机 CPU、同一批 139 款。规则直接处理内存输入，3 次约 1.80、1.93、2.30 秒。三个模型进程并行，各用 4 个计算线程，含读取、加载及推理分别为 13.49 秒（多语 MiniLM，约 122 MiB）、12.31 秒（多语 E5，约 129 MiB）、59.84 秒（仅英语 NLI，约 80 MiB）。文件体积含分词器和配套文件，不含运行库。总墙钟 60.14 秒，未清空系统缓存。这里不比较严格的同机单进程加速比，也未重测私人整库。
 

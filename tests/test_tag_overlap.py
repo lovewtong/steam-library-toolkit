@@ -1,7 +1,7 @@
 """Exercise tag families, uncertain suggestions and blinded, paired scoring."""
 import unittest
 
-from tools import benchmark_overlap as bench
+from research.scripts import benchmark_overlap as bench
 
 
 model = bench.model

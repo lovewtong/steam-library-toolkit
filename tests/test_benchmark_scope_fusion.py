@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_scope_fusion as study
+from research.scripts import benchmark_scope_fusion as study
 
 
 class ScopeReplayTests(unittest.TestCase):

@@ -1,8 +1,8 @@
 """Development cases and minimal pairs. No test title or AppID is a prediction feature."""
 import unittest
 
-from tools import gameplay_roles as roles
-from tools.benchmark_core import FIXTURE, calibration
+from research.scripts import gameplay_roles as roles
+from research.scripts.benchmark_core import FIXTURE, calibration
 
 A, S, P, N = roles.ACTION, roles.SHOOTER, roles.PUZZLE, roles.STORY
 

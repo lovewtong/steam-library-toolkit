@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_facets as bench
+from research.scripts import benchmark_facets as bench
 
 
 f = bench.facets

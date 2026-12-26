@@ -2,10 +2,10 @@ from copy import deepcopy
 import json
 from unittest import TestCase, mock
 
-from tools import benchmark_evidence as bench
-from tools import evidence_metrics as metrics
-from tools import evidence_review, inspect_evidence
-from tools import action_conditions
+from research.scripts import benchmark_evidence as bench
+from research.scripts import evidence_metrics as metrics
+from research.scripts import evidence_review, inspect_evidence
+from research.scripts import action_conditions
 
 
 class EvidenceStudyTests(TestCase):

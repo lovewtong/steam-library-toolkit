@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import action_endpoints as rules, dependency_probe as parse, inspect_endpoints as study
+from research.scripts import action_endpoints as rules, dependency_probe as parse, inspect_endpoints as study
 
 
 class EndpointTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class EndpointTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)/'check.html'
-            args = [sys.executable, '-B', str(root/'tools/inspect_endpoints.py'), '--input',
+            args = [sys.executable, '-B', str(root/'research/scripts/inspect_endpoints.py'), '--input',
                     str(root/'examples/id2-endpoints.json'), '--html', str(path)]
             run = subprocess.run(args, cwd=temp, check=True, capture_output=True)
             result = json.loads(run.stdout)

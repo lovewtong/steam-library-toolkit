@@ -1,7 +1,7 @@
 """Synthetic bilingual minimal pairs. No descriptions or external data required."""
 import unittest
 
-from tools.gameplay_spans import CODES, extract
+from research.scripts.gameplay_spans import CODES, extract
 
 
 class GameplaySpansTests(unittest.TestCase):

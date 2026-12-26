@@ -7,10 +7,10 @@
 ## 在源码目录中试用
 
 ```powershell
-python tools/benchmark_candidates.py --input examples/id2-store-evidence.json
-python tools/benchmark_candidates.py --explain 5281350
-python tools/benchmark_candidates.py --review
-python tools/benchmark_candidates.py
+python research/scripts/benchmark_candidates.py --input examples/id2-store-evidence.json
+python research/scripts/benchmark_candidates.py --explain 5281350
+python research/scripts/benchmark_candidates.py --review
+python research/scripts/benchmark_candidates.py
 python -m unittest discover -s tests -p "test_candidate*.py"
 ```
 
@@ -18,21 +18,21 @@ python -m unittest discover -s tests -p "test_candidate*.py"
 - `--explain` 显示固定样本的一款，`--review` 列出这次的全部条目。两者不附主次类参考。无参数可复算按批次与组合汇总的表格。
 - `visible` 是按来源顺序展示的候选，`remaining` 保留其余类别。顺序不代表概率。`evidence` 保存标签 ID 和原位置、回退结果、描述命中字段与词、支持类别的商店类型。相同依据去重，不累积票数。没有把商店简介全文放进仓库。
 - `retained` 是上一轮实验规则在该输入上的主类，`reason` 是当时作出判断或保留旧值的原因。候选不会替换它。例子 5281350 有第四类策略，仍能在 `remaining` 和 `evidence` 查到。程序不会读写个人库、人工校正或收藏。
-- 中文和英文行为信号沿用旧实验的回退路径，新增描述候选沿用英文介绍命中。类型仅沿用 [GENRES](../../tools/tag_overlap.py) 的六个有限映射。不推断没有出现的类型。
+- 中文和英文行为信号沿用旧实验的回退路径，新增描述候选沿用英文介绍命中。类型仅沿用 [GENRES](../../research/scripts/tag_overlap.py) 的六个有限映射。不推断没有出现的类型。
 
 ## 为什么要设常见类对照
 
-[生成器](../../tools/candidate_evidence.py)先保留标签命中的两个类别，再按回退结果、描述命中、商店类型的顺序保留不同类别。第三项有就展示，没有就只显示两项。所有后续选项均保留，避免截断导致证据丢失。回退结果是以往信号的合成，不能当独立证据再加权。
+[生成器](../../research/scripts/candidate_evidence.py)先保留标签命中的两个类别，再按回退结果、描述命中、商店类型的顺序保留不同类别。第三项有就展示，没有就只显示两项。所有后续选项均保留，避免截断导致证据丢失。回退结果是以往信号的合成，不能当独立证据再加权。
 
-[评测](../../tools/benchmark_candidates.py)只用旧六批的组合外参考分别确定最常见第三类，同频按 Unicode 升序。动作组对应休闲/益智，射击组对应动作/冒险。只在证据方案确实提供第三项的同一款游戏上填入常见类。在 31 款可评游戏中有 17 款得到第三个候选，两种办法都提供 79 项。对照测试第三项的选择质量，无法证明何时触发补位最好。
+[评测](../../research/scripts/benchmark_candidates.py)只用旧六批的组合外参考分别确定最常见第三类，同频按 Unicode 升序。动作组对应休闲/益智，射击组对应动作/冒险。只在证据方案确实提供第三项的同一款游戏上填入常见类。在 31 款可评游戏中有 17 款得到第三个候选，两种办法都提供 79 项。对照测试第三项的选择质量，无法证明何时触发补位最好。
 
 ## 样本与边界
 
-1. 固定上轮[搜索窗口](../../tests/fixtures/classification-player-tasks.json)的摘要 `f8d7cbcaef939887b358758620f206f6a9a91f14e6e7e90562aca43e6c144bc0`。按原顺序保留每个 AppID 首次出现的标签。排除上轮之前的 12,411 个搜索 ID 和上轮已抽的 40 款。剩余 801 款，按实际标签映射，动作组有 117 款，射击组有 22 款。
+1. 固定上轮[搜索窗口](../../research/tests/fixtures/classification-player-tasks.json)的摘要 `f8d7cbcaef939887b358758620f206f6a9a91f14e6e7e90562aca43e6c144bc0`。按原顺序保留每个 AppID 首次出现的标签。排除上轮之前的 12,411 个搜索 ID 和上轮已抽的 40 款。剩余 801 款，按实际标签映射，动作组有 117 款，射击组有 22 款。
 2. 以 `slt-id2-candidates-v1:` 加十进制 AppID 的 SHA-256 升序各取 20 款。未重新抽取搜索窗口，样本来自同一批次的候选池。不可用就记状态，不补位。不是跨时期或跨系列独立抽样。
-3. 40 款公开商店英文页的前五标签都与抽样记录同序，均取到中英文页面，12 款的中文字段通过旧提取器的可用性检查。只保留[结构化信号](../../tests/fixtures/classification-candidates.json)。在上轮 40 款上复用同一过程重新提取，特征逐项一致。
+3. 40 款公开商店英文页的前五标签都与抽样记录同序，均取到中英文页面，12 款的中文字段通过旧提取器的可用性检查。只保留[结构化信号](../../research/tests/fixtures/classification-candidates.json)。在上轮 40 款上复用同一过程重新提取，特征逐项一致。
 4. 按独立顺序混排 40 份英文长介绍，各截取前 900 字符，尽量去掉标题和链接。由同一个 AI 只看这份文本做一次探索性评阅，先记录主次类或未知，再和预测合并。没有提供 ID、分组、标签和预测表，原文仍可能提及作品名或其它游戏 ID。有的文本与模型输入相同。未独立人工复评或实际游玩。
-5. [参考文件](../../tests/fixtures/classification-candidates-review.json)绑定特征摘要，逐款校验 AppID 顺序。9 款没有足够依据，例如只有世界观、战斗目标或下架说明。这些游戏仍参与候选总数和可用率统计，排除在相符率分母之外。
+5. [参考文件](../../research/tests/fixtures/classification-candidates-review.json)绑定特征摘要，逐款校验 AppID 顺序。9 款没有足够依据，例如只有世界观、战斗目标或下架说明。这些游戏仍参与候选总数和可用率统计，排除在相符率分母之外。
 
 ## 复算结果
 

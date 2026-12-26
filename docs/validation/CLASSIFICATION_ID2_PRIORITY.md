@@ -7,18 +7,18 @@
 从源码目录运行，默认命令只依赖仓库内的数值、代码和公开游戏编号。原文和个人库不入库。
 
 ```powershell
-python tools/benchmark_role_priority.py
-python tools/benchmark_role_priority.py --review 20
-python tools/benchmark_role_priority.py --review 20 --include-deferred
-python tools/benchmark_role_priority.py --explain 2774690
-python tools/benchmark_role_priority.py --development
+python research/scripts/benchmark_role_priority.py
+python research/scripts/benchmark_role_priority.py --review 20
+python research/scripts/benchmark_role_priority.py --review 20 --include-deferred
+python research/scripts/benchmark_role_priority.py --explain 2774690
+python research/scripts/benchmark_role_priority.py --development
 ```
 
 - 默认报告包含新样本各任务指标、成本和原 RPG 对照。开发报告重训九折，另列上一轮样本。两个报告不能合并计数。
 - `--review 20` 最多列出 20 款优先项。加 `--include-deferred` 后，先列优先项，剩余名额按其余候选的一致性处理后分数从高到低填充，同分按编号升序。后者方便找回遗漏。每个任务的 `top_hits` 都按该任务各自的原始排序取前 20 名，未决也占名额，和优先队列是不同的统计。
 - `--explain` 给出两种语言的声明、语境、动作对象、证据来源和四组分数。此命令可查看已排除的样本及其状态。解释和排队均不读本轮评阅。查漏队列仅使用原类明确、原类非 RPG、未受保护且无关联的游戏。任一来源后来标记为受保护时，也从复核和计分中移除。
-- 试算新介绍使用 `python tools/role_priority.py --input examples/id2-role.json --models MODEL_DIR`，需已下载的[两种本地编码器](CLASSIFICATION_ID2_GAMEPLAY.md)。按[六字段示例](../../examples/id2-role.json)提供匿名中英文。调用方负责识别与历史游戏的关联。分数、优先级只供观察，所有 `suggestion` 为空。
-- 持有本轮匿名复核页导出的文件时，用 `python tools/role_feedback.py --study 319 --answers PATH` 与一致性处理后的分数比较。文件须包含该批全部匿名号，可留空。318 和 319 都按问题区分未填、明确未决和已选择。若主类选 RPG 却回答没有 RPG 玩法，记录矛盾并跳过计分。
+- 试算新介绍使用 `python research/scripts/role_priority.py --input examples/id2-role.json --models MODEL_DIR`，需已下载的[两种本地编码器](CLASSIFICATION_ID2_GAMEPLAY.md)。按[六字段示例](../../examples/id2-role.json)提供匿名中英文。调用方负责识别与历史游戏的关联。分数、优先级只供观察，所有 `suggestion` 为空。
+- 持有本轮匿名复核页导出的文件时，用 `python research/scripts/role_feedback.py --study 319 --answers PATH` 与一致性处理后的分数比较。文件须包含该批全部匿名号，可留空。318 和 319 都按问题区分未填、明确未决和已选择。若主类选 RPG 却回答没有 RPG 玩法，记录矛盾并跳过计分。
 
 ## 研究问题与方法
 

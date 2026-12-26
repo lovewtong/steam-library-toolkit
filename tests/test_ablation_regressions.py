@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools import benchmark_ablation as b
+from research.scripts import benchmark_ablation as b
 
 
 class HistoricalAblations(unittest.TestCase):

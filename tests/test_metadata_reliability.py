@@ -1,8 +1,8 @@
 """Source isolation, decision boundaries and historical coefficient replay."""
 import unittest
 
-from tools import fit_reliability as training, gameplay_calibration as cal
-from tools import metadata_reliability as model, play_contrasts
+from research.scripts import fit_reliability as training, gameplay_calibration as cal
+from research.scripts import metadata_reliability as model, play_contrasts
 
 
 def evidence(choice):

@@ -7,11 +7,11 @@
 从源码目录运行。下面的命令不需要 Steam 登录、网络或模型文件。
 
 ```powershell
-python tools/character_review.py --input examples/id2-core.json --html reading.html
-python tools/character_choices.py --input examples/id2-core.json
-python tools/benchmark_character_choices.py
-python tools/benchmark_character_choices.py --replication
-python tools/benchmark_character_choices.py --explain 2761490
+python research/scripts/character_review.py --input examples/id2-core.json --html reading.html
+python research/scripts/character_choices.py --input examples/id2-core.json
+python research/scripts/benchmark_character_choices.py
+python research/scripts/benchmark_character_choices.py --replication
+python research/scripts/benchmark_character_choices.py --explain 2761490
 ```
 
 第一条生成阅读页。若希望先独立作答，请在查看其余结果前，用浏览器打开 `reading.html`。每次选择“明确”时，选中原文并点“摘录选段”。不确定可以选“有歧义”，也可以跳过。**关闭前请导出进度**。再次打开页面可导入同批 JSON。遇到已有内容冲突时，页面会拒绝整次导入，保留当前记录。
@@ -21,7 +21,7 @@ python tools/benchmark_character_choices.py --explain 2761490
 将导出的文件命名为 `answers.json`，可以用下列命令与两个规则版本做本地比较。未填和有歧义分别计数，都不计负例。只打印汇总数字。
 
 ```powershell
-python tools/character_review.py --input examples/id2-core.json --answers answers.json
+python research/scripts/character_review.py --input examples/id2-core.json --answers answers.json
 ```
 
 有两位评阅者时，分别用 `--arm a` 和 `--arm b` 生成两个文件。两人对同一游戏会看到不同的语言。评分也应传入生成时的分组。默认 `--arm both` 在同一文件里打乱两侧顺序，适合个人试读。复核文件不会修改实验答案、分类器或收藏。

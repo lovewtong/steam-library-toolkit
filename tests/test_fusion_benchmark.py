@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_fusion as fusion
+from research.scripts import benchmark_fusion as fusion
 
 
 def search_windows():

@@ -11,15 +11,15 @@
 在源码目录执行，无需登录 Steam、访问网络或提供个人库。
 
 ```powershell
-python tools/benchmark_ablation.py --summary
-python tools/benchmark_ablation.py --explain 1073870
-python tools/benchmark_ablation.py --explain 1786930
-python tools/benchmark_ablation.py --locales
-python tools/benchmark_ablation.py
+python research/scripts/benchmark_ablation.py --summary
+python research/scripts/benchmark_ablation.py --explain 1073870
+python research/scripts/benchmark_ablation.py --explain 1786930
+python research/scripts/benchmark_ablation.py --locales
+python research/scripts/benchmark_ablation.py
 python -m unittest discover -s tests -p "*ablation*.py"
 ```
 
-[评测脚本](../../tools/benchmark_ablation.py)按开发集和新样本分组输出。无参数时，`changes` 列出至少有一项方案给出不同主类的游戏，`vs_full` 按 AppID 配对。单款解释显示标签顺序、命中字段、触发原因和各方案建议，不显示参考类别。`--locales` 固定预测和 AppID，仅切换参考标注。
+[评测脚本](../../research/scripts/benchmark_ablation.py)按开发集和新样本分组输出。无参数时，`changes` 列出至少有一项方案给出不同主类的游戏，`vs_full` 按 AppID 配对。单款解释显示标签顺序、命中字段、触发原因和各方案建议，不显示参考类别。`--locales` 固定预测和 AppID，仅切换参考标注。
 
 ## 先固定规则，再看新样本
 
@@ -34,7 +34,7 @@ python -m unittest discover -s tests -p "*ablation*.py"
 
 ## 新样本怎样选出
 
-[离线重放抽样](../../tools/ablation_sample.py)使用美区 Steam 公开搜索，英文界面，筛选支持简体中文的已发行游戏，按 `Reviews_DESC` 排序。每对标签最多取三页，每页 100 项。窗口号为查询序号乘 1,000 加分页偏移量。三组均以搜索结果前五标签的玩法映射为准。
+[离线重放抽样](../../research/scripts/ablation_sample.py)使用美区 Steam 公开搜索，英文界面，筛选支持简体中文的已发行游戏，按 `Reviews_DESC` 排序。每对标签最多取三页，每页 100 项。窗口号为查询序号乘 1,000 加分页偏移量。三组均以搜索结果前五标签的玩法映射为准。
 
 | 分组 | 按查询顺序排列的标签 ID 对 | 入选条件 | 候选 | 抽中 | 可用 | 低置信度 | 主类分歧 | 计分 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -117,7 +117,7 @@ python -m unittest discover -s tests -p "*ablation*.py"
 
 下一轮优先区分“玩家反复找差异、找物件或解谜”和“故事中存在谜团”，同时用新的独立样本验证多数票，保留遇到冲突时交给用户的路径。对语言分歧和误改样本安排人工复核。
 
-[主样本](../../tests/fixtures/classification-ablation.json)保留窗口、标签顺序、规范化证据和盲评标签。[中文参考](../../tests/fixtures/classification-ablation-locales.json)绑定主样本摘要和完整可用 ID 集。仓库不含原始网页、个人库或认证信息。离线可复现抽样和计分，不能还原当时的动态网页或重新生成相同的盲评意见。
+[主样本](../../research/tests/fixtures/classification-ablation.json)保留窗口、标签顺序、规范化证据和盲评标签。[中文参考](../../research/tests/fixtures/classification-ablation-locales.json)绑定主样本摘要和完整可用 ID 集。仓库不含原始网页、个人库或认证信息。离线可复现抽样和计分，不能还原当时的动态网页或重新生成相同的盲评意见。
 
 | 按 LF 换行计算 | SHA-256 |
 | --- | --- |

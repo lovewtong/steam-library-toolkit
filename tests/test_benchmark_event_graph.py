@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_event_graph as bench
-from tools import edge_models, edge_review
+from research.scripts import benchmark_event_graph as bench
+from research.scripts import edge_models, edge_review
 
 
 class EventGraphBenchmark(unittest.TestCase):

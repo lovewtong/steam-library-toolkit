@@ -9,22 +9,22 @@
 从源码根目录运行，无需 Steam 账号、网络或个人游戏库。
 
 ```powershell
-python tools/benchmark_puzzle.py --summary
-python tools/benchmark_puzzle.py --explain 2653790
-python tools/benchmark_puzzle.py --explain 4584180
-python tools/benchmark_puzzle.py --locales
-python tools/benchmark_puzzle.py
+python research/scripts/benchmark_puzzle.py --summary
+python research/scripts/benchmark_puzzle.py --explain 2653790
+python research/scripts/benchmark_puzzle.py --explain 4584180
+python research/scripts/benchmark_puzzle.py --locales
+python research/scripts/benchmark_puzzle.py
 python -m unittest discover -s tests -p "*puzzle*.py"
 ```
 
-[评测程序](../../tools/benchmark_puzzle.py)分别列出旧开发集和两个新组。无参数时，`examples` 显示至少一种方案改变主类的游戏，以及新目标发生冲突的游戏。`--explain` 只给出证据及决策，不显示参考主类。`--locales` 仅对中英文均可评分的相同 AppID 切换参考语言。
+[评测程序](../../research/scripts/benchmark_puzzle.py)分别列出旧开发集和两个新组。无参数时，`examples` 显示至少一种方案改变主类的游戏，以及新目标发生冲突的游戏。`--explain` 只给出证据及决策，不显示参考主类。`--locales` 仅对中英文均可评分的相同 AppID 切换参考语言。
 
 ## 玩家做什么，如何判断
 
 Lee 等人的 [Facet Analysis of Video Game Genres](https://cpb-us-e1.wpmucdn.com/sites.uw.edu/dist/2/3760/files/2019/09/Facet-analysis-of-video-game-genres.pdf#page=7) 将玩法作为区分游戏的一项独立维度。本轮把这一思路用于商店介绍的短语识别。我们分别记录操作对象、信息来源和是否存在冲突。参照[选择性分类对覆盖与错误的讨论](https://jmlr.org/papers/volume11/el-yaniv10a/el-yaniv10a.pdf)，同时报告有多少建议发生变化、多少可评分、改对和改错多少。本轮没有训练模型或估计置信概率。
 
 - `full` 与[上一轮](CLASSIFICATION_P3_8_9_20261213.md)的完整双语基线相同。实验只涉及此前允许判断且旧描述和主次玩法规则都没有明确结论的混合类别。
-- `objective` 是叙事组的主方案。[识别规则](../../tools/puzzle_objectives.py)要求前五标签同时含解谜与叙事。识别找异常、比较画面、搜索隐藏物品、解题推进、对话选择影响结局五类具体目标。仅有“谜团”“多结局”或“观察”不够。每项记录保留语言、长短字段、匹配规则和支持的主类。
+- `objective` 是叙事组的主方案。[识别规则](../../research/scripts/puzzle_objectives.py)要求前五标签同时含解谜与叙事。识别找异常、比较画面、搜索隐藏物品、解题推进、对话选择影响结局五类具体目标。仅有“谜团”“多结局”或“观察”不够。每项记录保留语言、长短字段、匹配规则和支持的主类。
 - `majority` 是多数票组的主方案，直接复用上一轮算法。仅在没有新增线索时才用前五标签中可识别玩法的严格多数，不重复计同一标签。首位不一定获胜。排位靠前或同类标签很多都不能覆盖已出现的证据冲突。
 - `combined` 只作探索。优先采用明确任务，缺少任务时保留多数票方案。任务之间或与既有动作冲突时不靠票数裁决。唯一可让位的既有短语是描述步行模拟风格的 `walking_sim`。
 
@@ -32,7 +32,7 @@ Lee 等人的 [Facet Analysis of Video Game Genres](https://cpb-us-e1.wpmucdn.co
 
 ## 独立抽样
 
-[抽样脚本](../../tools/puzzle_sample.py)从此前所有搜索窗口排除 6,053 个 AppID。美区 Steam 商店，英文界面，已发行游戏，按 `Reviews_DESC` 排序。本轮取消对支持简体中文的筛选，避免只观察本地化较完整的商品。每对标签最多取四页，每页 100 个搜索结果。窗口编号为从 1 开始的查询序号乘 1,000 加分页偏移量。一次限流后保留已取窗口，降低频率并从断点继续。
+[抽样脚本](../../research/scripts/puzzle_sample.py)从此前所有搜索窗口排除 6,053 个 AppID。美区 Steam 商店，英文界面，已发行游戏，按 `Reviews_DESC` 排序。本轮取消对支持简体中文的筛选，避免只观察本地化较完整的商品。每对标签最多取四页，每页 100 个搜索结果。窗口编号为从 1 开始的查询序号乘 1,000 加分页偏移量。一次限流后保留已取窗口，降低频率并从断点继续。
 
 | 查询顺序 | 标签 ID 对 | 前五标签资格 | 候选 | 抽取 |
 | --- | --- | --- | ---: | ---: |
@@ -54,7 +54,7 @@ Lee 等人的 [Facet Analysis of Video Game Genres](https://cpb-us-e1.wpmucdn.co
 
 ### 开发集的得分不可外推
 
-[仅含新增目标记录的补充文件](../../tests/fixtures/classification-puzzle-development.json)与上一轮的 108 款原记录按摘要和顺序绑定，保留 10 款缺资料记录。98 款可用，90 款有一致参考。双语基线命中 41 款，目标规则 51 款，多数票 46 款，组合 56 款。目标规则改变 11 项，其中 10 项纠正、1 项无参考。9 次纠正属于寻找或报告异常，1 次属于解题推进。这些案例参与了规则设计。
+[仅含新增目标记录的补充文件](../../research/tests/fixtures/classification-puzzle-development.json)与上一轮的 108 款原记录按摘要和顺序绑定，保留 10 款缺资料记录。98 款可用，90 款有一致参考。双语基线命中 41 款，目标规则 51 款，多数票 46 款，组合 56 款。目标规则改变 11 项，其中 10 项纠正、1 项无参考。9 次纠正属于寻找或报告异常，1 次属于解题推进。这些案例参与了规则设计。
 
 ## 新样本的结果
 
@@ -117,7 +117,7 @@ Lee 等人的 [Facet Analysis of Video Game Genres](https://cpb-us-e1.wpmucdn.co
 
 抽样约束、主比较和首版预测脚本在访问新的详情页前固定。采集期间用合成句复审，修正了守卫报告异常、禁止玩家报告异常、“异常美丽”等误触和复数结局的漏识别，也恢复了开发集缺失行计数。保留首版后重放，新旧两版在 98 条开发资料和 93 条本轮资料上，目标记录和四种预测逐项相同。发现命令行传参错误后，修复了 `--explain` 到 `appid` 的映射，并用真实子进程对照四个命令入口和 Python 接口。
 
-93 个可用详情页的标签顺序均与首次搜索窗口一致。另复取 11 款改类游戏的中英文页面和 3 款缺资料游戏的英文页面，关键字段及缺失状态与首次一致。[主样本](../../tests/fixtures/classification-puzzle.json)包括规范化的搜索窗口和判断依据，[中文补充标注](../../tests/fixtures/classification-puzzle-locales.json)绑定主样本摘要。离线重放能校验抽样、判断和计分，不能重建历史页面，也不能独立复现 AI 评阅的过程。
+93 个可用详情页的标签顺序均与首次搜索窗口一致。另复取 11 款改类游戏的中英文页面和 3 款缺资料游戏的英文页面，关键字段及缺失状态与首次一致。[主样本](../../research/tests/fixtures/classification-puzzle.json)包括规范化的搜索窗口和判断依据，[中文补充标注](../../research/tests/fixtures/classification-puzzle-locales.json)绑定主样本摘要。离线重放能校验抽样、判断和计分，不能重建历史页面，也不能独立复现 AI 评阅的过程。
 
 | 文件 | 按 LF 换行计算的 SHA-256 |
 | --- | --- |

@@ -4,8 +4,8 @@ from math import log
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_calibration as bench
-from tools import evidence_weights as model
+from research.scripts import benchmark_calibration as bench
+from research.scripts import evidence_weights as model
 from steam_library_toolkit.classification import descriptions
 
 

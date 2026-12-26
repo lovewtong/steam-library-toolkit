@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import relation_review as review
+from research.scripts import relation_review as review
 
 
 def sample():

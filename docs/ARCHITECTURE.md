@@ -15,7 +15,8 @@ Python 源码采用 `src` 包结构。根目录命令保留为兼容入口，whe
 | `src/steam_library_toolkit/resources/` | HTML, schemas, built-in rules and production Node bridge / 页面、Schema、内置规则和生产 Node 桥接 |
 | `examples/` | Public configuration and correction templates / 可公开的配置与校正模板 |
 | Root npm manifests | Runtime Node dependencies for the packaged bridge / 生产 Node 桥接依赖，旧工具使用 `legacy/` 下的独立锁文件 |
-| `tools/`, `tests/` | Developer checks, benchmarks and offline regressions / 开发检查、基准与离线回归 |
+| `tools/`, `tests/` | Delivery checks, shared evaluation helpers, Python and Node tests / 交付检查、共享评测工具、Python 和 Node 测试 |
+| [research/](../research/README.md) | Offline experiments, templates and frozen inputs / 离线研究脚本、评审模板和固定样本 |
 | [tests/research_modules.txt](../tests/research_modules.txt) | Offline experiment tests, separate from the default product group / 离线研究测试清单，未列入的测试默认归产品组 |
 | [docs/research/](research/README.md) | Experiment commands and reports / 研究命令和评测报告 |
 | `docs/guides/`, `docs/validation/` | Current guides and version-specific evidence / 当前说明与具体版本的验收证据 |

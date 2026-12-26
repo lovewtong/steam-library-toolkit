@@ -1,7 +1,7 @@
 """Synthetic sentences only. No library, classification or network fixtures."""
 import unittest
 
-from tools.role_evidence import CODES, cues, strip_mentions
+from research.scripts.role_evidence import CODES, cues, strip_mentions
 
 
 class RoleEvidenceTests(unittest.TestCase):

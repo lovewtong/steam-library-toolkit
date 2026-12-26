@@ -9,18 +9,18 @@
 在源码目录执行，无需网络、账号或个人库。
 
 ```powershell
-python tools/benchmark_actions.py --summary
-python tools/benchmark_actions.py --explain 1859280
-python tools/benchmark_actions.py --explain 2293640
-python tools/benchmark_actions.py
-python tools/compare_action_locales.py
+python research/scripts/benchmark_actions.py --summary
+python research/scripts/benchmark_actions.py --explain 1859280
+python research/scripts/benchmark_actions.py --explain 2293640
+python research/scripts/benchmark_actions.py
+python research/scripts/compare_action_locales.py
 ```
 
-[评测程序](../../tools/benchmark_actions.py)输出 29 款开发缺口、完整开发集和两个新样本组。无参数时每组的 `examples` 列出逐款判断、证据和参考。单款解释不显示参考类别。缺页保留缺失状态。`vs_roles` 对照上一轮，`vs_english` 对照仅用英文新增线索的方案。`assigned` 包括所有改类，`changed` 仅包括可评分的改类。
+[评测程序](../../research/scripts/benchmark_actions.py)输出 29 款开发缺口、完整开发集和两个新样本组。无参数时每组的 `examples` 列出逐款判断、证据和参考。单款解释不显示参考类别。缺页保留缺失状态。`vs_roles` 对照上一轮，`vs_english` 对照仅用英文新增线索的方案。`assigned` 包括所有改类，`changed` 仅包括可评分的改类。
 
 ## 规则与设计
 
-[动作提取](../../tools/action_evidence.py)复用 23 个动作代号，增加 12 个动作和 5 个独立的玩法短语类别。前者描述玩家做什么，例如推断词义、比较证词、给物体排序。后者只说明作者如何称呼这种玩法，例如步行模拟器或横版射击。分开计数。同一代号在每个字段中最多计一次，重复提及不会增加权重。局部过滤否定、仅限某种模式、旁观和部分敌方行为。复杂并列、隐含主语和跨句关系仍可能影响结果。
+[动作提取](../../research/scripts/action_evidence.py)复用 23 个动作代号，增加 12 个动作和 5 个独立的玩法短语类别。前者描述玩家做什么，例如推断词义、比较证词、给物体排序。后者只说明作者如何称呼这种玩法，例如步行模拟器或横版射击。分开计数。同一代号在每个字段中最多计一次，重复提及不会增加权重。局部过滤否定、仅限某种模式、旁观和部分敌方行为。复杂并列、隐含主语和跨句关系仍可能影响结果。
 
 1. 始终保留上一轮的商店类型、英文页面前五位标签、英文描述类型命中和主次线索作为固定基准。只在原有可评估冲突中、类型判断为 `no_signal` 且没有主次线索时尝试补充。
 2. `english` 只用英文动作及短语。`bilingual` 合并两种语言的类别集合。仅出现一个候选且该类受到前五位标签支持时允许采用。遇到不同候选、缺少标签支持或没有线索时保留上一轮判断。两个语言版本不作两份独立投票。
@@ -99,7 +99,7 @@ python tools/compare_action_locales.py
 
 ## 中文参考会改变结论吗
 
-发现英文参考下的一次退步后，另请两位独立 AI 标注者只看重新打乱顺序的 54 款中文说明。每款优先使用长说明，最长 1,300 个字符。这是**事后敏感性分析**，保留原始英文评分。用[对照脚本](../../tools/compare_action_locales.py)固定预测，严格限制在中英文各自都有一致且非低置信度主类的共同 AppID 上。
+发现英文参考下的一次退步后，另请两位独立 AI 标注者只看重新打乱顺序的 54 款中文说明。每款优先使用长说明，最长 1,300 个字符。这是**事后敏感性分析**，保留原始英文评分。用[对照脚本](../../research/scripts/compare_action_locales.py)固定预测，严格限制在中英文各自都有一致且非低置信度主类的共同 AppID 上。
 
 | 分组 | 两种语言均可评分 | 以英文参考计，上一轮 → 双语 | 以中文参考计，上一轮 → 双语 |
 | --- | ---: | ---: | ---: |
@@ -110,7 +110,7 @@ python tools/compare_action_locales.py
 - [Geometry raid](https://store.steampowered.com/app/2766600/) 的中英文参考均选择动作/冒险。新建议射击只命中英文参考次类，旧结果模拟经营也没命中。后续应检验混合短语和近战侧重表述。
 - [Out of Bounds](https://store.steampowered.com/app/1787100/) 有改类，主类参考不足，保留未评分。
 
-[主样本](../../tests/fixtures/classification-bilingual-actions.json)只给开发集增加字段证据，通过 AppID 和原顺序连接，不覆盖旧参考。[中文补充标注](../../tests/fixtures/classification-action-locales.json)单独保存，与主样本摘要绑定。所有来源仅保留规范化证据和编号，不含网页原文、个人库或凭据。公开文件可回放选取和计分，不能完全重现历史网页和盲评过程。
+[主样本](../../research/tests/fixtures/classification-bilingual-actions.json)只给开发集增加字段证据，通过 AppID 和原顺序连接，不覆盖旧参考。[中文补充标注](../../research/tests/fixtures/classification-action-locales.json)单独保存，与主样本摘要绑定。所有来源仅保留规范化证据和编号，不含网页原文、个人库或凭据。公开文件可回放选取和计分，不能完全重现历史网页和盲评过程。
 
 | 按 LF 换行计算的 SHA-256 | 摘要 |
 | --- | --- |

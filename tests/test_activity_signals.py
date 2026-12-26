@@ -1,7 +1,7 @@
 """Synthetic bilingual contrasts for player activities, independent of library data."""
 from unittest import TestCase
 
-from tools.activity_signals import ACTIVITY_CODES, extract
+from research.scripts.activity_signals import ACTIVITY_CODES, extract
 
 
 class ActivitySignalTests(TestCase):

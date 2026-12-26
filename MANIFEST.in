@@ -9,7 +9,9 @@ recursive-include examples *.json
 recursive-include docs *.md
 recursive-include releases *.json
 recursive-include tools *.py
-include tools/*_review.html
+include research/__init__.py research/README.md
+include research/scripts/*.py research/scripts/*_review.html
+include research/tests/fixtures/classification-*.json
 include tests/research_modules.txt
 recursive-include tests *.py *.cjs *.json
 include legacy/README.md legacy/package.json legacy/package-lock.json

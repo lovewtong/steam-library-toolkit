@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_puzzle as b
+from research.scripts import benchmark_puzzle as b
 
 
 class PuzzleHoldout(unittest.TestCase):
@@ -20,7 +20,7 @@ class PuzzleHoldout(unittest.TestCase):
                                (['--explain', '2653790'], {'appid': 2653790}),
                                (['--locales'], {'locales': True})):
             with self.subTest(flags=flags):
-                raw = subprocess.check_output([sys.executable, '-B', 'tools/benchmark_puzzle.py', *flags], cwd=root)
+                raw = subprocess.check_output([sys.executable, '-B', 'research/scripts/benchmark_puzzle.py', *flags], cwd=root)
                 self.assertEqual(json.loads(raw), b.benchmark(**options))
 
     def test_draw_and_all_frozen_predictions(self):

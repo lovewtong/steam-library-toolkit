@@ -3,7 +3,7 @@ from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_priority as b
+from research.scripts import benchmark_priority as b
 
 
 model = b.model

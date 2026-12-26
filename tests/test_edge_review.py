@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import edge_review as er, evidence_review, verb_review
+from research.scripts import edge_review as er, evidence_review, verb_review
 
 
 def samples(n=6):

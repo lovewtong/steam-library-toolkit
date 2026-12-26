@@ -4,8 +4,8 @@ import math
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_confidence as bench, gameplay_calibration as cal, gameplay_entailment as nli
-from tools import selective_gameplay as model
+from research.scripts import benchmark_confidence as bench, gameplay_calibration as cal, gameplay_entailment as nli
+from research.scripts import selective_gameplay as model
 
 
 def decide(current='A', games='SSSS', signals=(), protected=False):

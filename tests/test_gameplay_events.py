@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from tools import benchmark_gameplay_events as bench, event_report, gameplay_events as ev
+from research.scripts import benchmark_gameplay_events as bench, event_report, gameplay_events as ev
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,7 +112,7 @@ class Events(unittest.TestCase):
     def test_private_cli_no_overwrite_or_raw_text(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)/'events.html'
-            args = [sys.executable, str(ROOT/'tools/gameplay_events.py'), '--input', str(EXAMPLE), '--html', str(p)]
+            args = [sys.executable, str(ROOT/'research/scripts/gameplay_events.py'), '--input', str(EXAMPLE), '--html', str(p)]
             data = json.loads(subprocess.check_output(args, cwd=d))
             self.assertNotIn('text', data['rows'][0])
             self.assertFalse(data['production_enabled'])
@@ -163,7 +163,7 @@ class Benchmark(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)/'archive.json'
             path.write_text('null', encoding='utf8')
-            args = [sys.executable, '-B', str(ROOT/'tools/benchmark_gameplay_events.py'), '--archive-ids', str(path)]
+            args = [sys.executable, '-B', str(ROOT/'research/scripts/benchmark_gameplay_events.py'), '--archive-ids', str(path)]
             result = subprocess.run(args, cwd=d, capture_output=True)
             self.assertEqual(result.returncode, 2)
             self.assertIn(b'Expected a list of archive identifiers', result.stderr)

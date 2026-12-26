@@ -1,7 +1,7 @@
 from itertools import product
 import unittest
 
-from tools.paired_reliability import stratified
+from research.scripts.paired_reliability import stratified
 
 
 class PairedReliabilityTests(unittest.TestCase):

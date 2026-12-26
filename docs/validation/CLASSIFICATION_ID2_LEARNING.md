@@ -5,16 +5,16 @@
 ## 如何复查
 
 ```powershell
-python tools/benchmark_learning.py --summary
-python tools/benchmark_learning.py --review
-python tools/benchmark_learning.py --explain APPID
-python tools/benchmark_learning.py --challenge
+python research/scripts/benchmark_learning.py --summary
+python research/scripts/benchmark_learning.py --review
+python research/scripts/benchmark_learning.py --explain APPID
+python research/scripts/benchmark_learning.py --challenge
 ```
 
 - 省略参数可查看各层的类别支持数、宏平均 F1、每个策略相对原表和 3.11 的得失、从非 RPG 找回 RPG 的计数、两种语言分别计分的结果。所有试算都在内存中，`suggestion` 为空。没有 Steam 登录、写回或新增正式依赖。
 - `--review` 优先列出改变了上一版判断、涉及 RPG 分歧的项目，同时保留难负例与随机配对的分歧。它与 `--explain` 不读取本轮评阅。输出含各方案的判断、模型首选和次选、分差、行为线索、票数及保留原因。队列排除关联游戏、保护项和未知原类。
-- 重放需安装项目的常规依赖，使用仓库中的数值与标记，无需 NumPy 或模型。新文案推理另需 NumPy、ONNX Runtime、tokenizers、[上一期](CLASSIFICATION_ID2_GAMEPLAY.md)的两个固定编码器目录和本期四个分类头打包的 `heads.npy`。运行 `python tools/benchmark_learning.py --models MODEL_DIR --heads HEADS_FILE --input examples/id2-bilingual.json`。输入只有匿名双语文本、原类和保护标记。先验 SHA-256 再解析，权重、原始文案和训练向量不随仓库分发。
-- [训练模块](../../tools/gameplay_learning.py)的 `cohort()` 按顺序重建历史 ID 及主类、RPG 反例资格。持有历史脱敏文案时，按该顺序组织字典，前 983 款只用英文，其余用中英文。`x, _ = encode(texts, models)` 后调用 `train(dict(zip(texts, x, strict=True)))`。模型文件为 NumPy float64 数组，形状为 4 × 768 × 9。每组首列是训练均值，随后为 A 动作冒险、S 射击、R 角色扮演、T 策略、P 休闲益智、M 模拟经营、N 其他、D 体育竞速的权重。新训练结果可直接传给 `scores` 做实验。命令行只加载本期固定权重。
+- 重放需安装项目的常规依赖，使用仓库中的数值与标记，无需 NumPy 或模型。新文案推理另需 NumPy、ONNX Runtime、tokenizers、[上一期](CLASSIFICATION_ID2_GAMEPLAY.md)的两个固定编码器目录和本期四个分类头打包的 `heads.npy`。运行 `python research/scripts/benchmark_learning.py --models MODEL_DIR --heads HEADS_FILE --input examples/id2-bilingual.json`。输入只有匿名双语文本、原类和保护标记。先验 SHA-256 再解析，权重、原始文案和训练向量不随仓库分发。
+- [训练模块](../../research/scripts/gameplay_learning.py)的 `cohort()` 按顺序重建历史 ID 及主类、RPG 反例资格。持有历史脱敏文案时，按该顺序组织字典，前 983 款只用英文，其余用中英文。`x, _ = encode(texts, models)` 后调用 `train(dict(zip(texts, x, strict=True)))`。模型文件为 NumPy float64 数组，形状为 4 × 768 × 9。每组首列是训练均值，随后为 A 动作冒险、S 射击、R 角色扮演、T 策略、P 休闲益智、M 模拟经营、N 其他、D 体育竞速的权重。新训练结果可直接传给 `scores` 做实验。命令行只加载本期固定权重。
 
 ## 比较方法
 

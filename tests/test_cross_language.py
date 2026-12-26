@@ -3,7 +3,7 @@ from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_cross_language as bench, cross_language as model
+from research.scripts import benchmark_cross_language as bench, cross_language as model
 
 
 class Direction:

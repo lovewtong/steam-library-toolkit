@@ -7,17 +7,17 @@
 从源码目录运行。固定评测使用匿名数值和公开游戏编号，无需登录或加载模型。
 
 ```powershell
-python tools/benchmark_core_gameplay.py --summary
-python tools/benchmark_core_gameplay.py --json
-python tools/benchmark_core_gameplay.py --review actions --budget 20
-python tools/benchmark_core_gameplay.py --explain APPID
-python tools/fit_core_gameplay.py --cross-validate
-python tools/fit_core_gameplay.py
+python research/scripts/benchmark_core_gameplay.py --summary
+python research/scripts/benchmark_core_gameplay.py --json
+python research/scripts/benchmark_core_gameplay.py --review actions --budget 20
+python research/scripts/benchmark_core_gameplay.py --explain APPID
+python research/scripts/fit_core_gameplay.py --cross-validate
+python research/scripts/fit_core_gameplay.py
 ```
 
 - 将 APPID 换为复核队列里的数字。`actions` 按主 RPG 分数排序，另有 `baseline`、`semantic`、`secondary` 和 `any_role`。只对原主类明确且非 RPG、未受保护、非关联的游戏排队，同分按编号升序。未决游戏也占复核名额。排序与解释均不加载评阅结果。
-- 若持有这批匿名盲评表导出的 JSON，运行 `python tools/role_feedback.py --study 316 --answers PATH`。它比较普通重训、缺失训练等策略与已填主类的命中数，并列出与缺失训练主类或纯文案 RPG 有无判断不同的编号。省略研究编号时仍使用 3.15。批次和顺序由输入摘要绑定，空白、未决、相互矛盾的记录不会自动用于训练。
-- 新游戏试算用 `python tools/core_gameplay.py --input examples/id2-core.json --models MODEL_DIR`，见[双语示例](../../examples/id2-core.json)和[本地模型说明](CLASSIFICATION_ID2_GAMEPLAY.md)。每行只接受去名、去链接的 `en` 和 `zh`。两个语言字段都要达到门槛。校验覆盖完整输入和截取的 900 字符窗口，拒绝只差空格、常规标点、大小写或下划线的副本。
+- 若持有这批匿名盲评表导出的 JSON，运行 `python research/scripts/role_feedback.py --study 316 --answers PATH`。它比较普通重训、缺失训练等策略与已填主类的命中数，并列出与缺失训练主类或纯文案 RPG 有无判断不同的编号。省略研究编号时仍使用 3.15。批次和顺序由输入摘要绑定，空白、未决、相互矛盾的记录不会自动用于训练。
+- 新游戏试算用 `python research/scripts/core_gameplay.py --input examples/id2-core.json --models MODEL_DIR`，见[双语示例](../../examples/id2-core.json)和[本地模型说明](CLASSIFICATION_ID2_GAMEPLAY.md)。每行只接受去名、去链接的 `en` 和 `zh`。两个语言字段都要达到门槛。校验覆盖完整输入和截取的 900 字符窗口，拒绝只差空格、常规标点、大小写或下划线的副本。
 - 返回值中 `winner` 是 3.15 八类模型在纯文案上的首选，`scores.actions` 是独立估计的主 RPG 概率。两者可能不同。`suggestion` 恒为空。脚本没有写回或下载入口。
 
 ## 为什么需要分开测

@@ -1,8 +1,8 @@
 """Replay public development cases. AppIDs select rows, never model inputs."""
 import unittest
 
-from tools import benchmark_calibration as calibration
-from tools import benchmark_core as core
+from research.scripts import benchmark_calibration as calibration
+from research.scripts import benchmark_core as core
 
 
 class CoreCounterexamples(unittest.TestCase):

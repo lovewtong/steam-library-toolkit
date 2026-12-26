@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import puzzle_sample as sample
+from research.scripts import puzzle_sample as sample
 
 
 def windows():

@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import call, patch
 
-from tools import fit_role_model as training, role_inference as local, role_model as model
+from research.scripts import fit_role_model as training, role_inference as local, role_model as model
 
 
 EN = 'A tactical RPG. Complete side quests to save the city.'

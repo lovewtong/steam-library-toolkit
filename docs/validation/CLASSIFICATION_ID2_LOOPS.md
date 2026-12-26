@@ -7,8 +7,8 @@
 从源码目录运行，需要项目的 Python 环境，额外模型和 Steam 登录都可以省去。
 
 ```powershell
-python tools/gameplay_loops.py --input examples/id2-core.json
-python tools/benchmark_gameplay_loops.py --refit
+python research/scripts/gameplay_loops.py --input examples/id2-core.json
+python research/scripts/benchmark_gameplay_loops.py --refit
 ```
 
 第一个命令读取匿名中英文文案数组。每条只接受 `en` 和 `zh`，先截取各自开头的 900 个 Unicode 码点，再遮蔽链接、完整引文和标记。跨越截断处的引文可能会被当成正文。不要传标题、标签、账号或库记录。输入过短、两份文字重复或附带多余字段时会报错。输出中的区间左闭右开，按 Python 字符串计数。

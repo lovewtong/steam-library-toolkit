@@ -4,11 +4,13 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-from tools import overlap_history as history
+from research.scripts import overlap_history as history
 
 
 def fixture(name):
-    return json.loads((history.FIXTURES / f'classification-{name}.json').read_bytes())
+    folder = (history.REVIEW_FIXTURES if name == 'store-tags' or name in history._REVIEWS
+              else history.puzzle_sample.FIXTURE.parent)
+    return json.loads((folder / f'classification-{name}.json').read_bytes())
 
 
 def digest(ids):
@@ -59,9 +61,9 @@ class OverlapHistoryTests(unittest.TestCase):
 
     def test_invalid_duplicate_or_replaced_review_ids_fail_closed(self):
         data = fixture('batch-01')
-        original = history.FIXTURES
+        original = history.REVIEW_FIXTURES
         first = Mock()
-        with patch.object(history, 'FIXTURES') as paths:
+        with patch.object(history, 'REVIEW_FIXTURES') as paths:
             def lookup(name):
                 return first if name == 'classification-batch-01.json' else original / name
 

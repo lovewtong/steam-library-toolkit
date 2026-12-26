@@ -9,9 +9,9 @@
 在已安装项目的仓库根目录运行。默认使用本地规则或已保存的模型输出，不下载模型，不连接 Steam，不改分类。
 
 ```console
-python tools/benchmark_event_graph.py
-python tools/event_graph.py --input examples/id2-structure.json
-python tools/benchmark_event_graph.py --input examples/id2-structure.json --html preview.html
+python research/scripts/benchmark_event_graph.py
+python research/scripts/event_graph.py --input examples/id2-structure.json
+python research/scripts/benchmark_event_graph.py --input examples/id2-structure.json --html preview.html
 ```
 
 第一条命令复算公开指标，第二条打印候选动作、词义分组、关系、方向与依据区间，第三条生成尚未填写参考的对照页。HTML 和目录都要指定新路径。
@@ -21,8 +21,8 @@ python tools/benchmark_event_graph.py --input examples/id2-structure.json --html
 输入格式见[短句示例](../../examples/id2-structure.json)。每句最多 360 个 Unicode 码点。请先人工去除姓名、标识和链接，内置遮罩只能识别部分形式。页面有原句，材料、页面及答卷均应留在私人目录。
 
 ```console
-python tools/edge_review.py --input ../review/input.json --html-dir ../review/blank
-python tools/benchmark_event_graph.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --html ../review/check.html
+python research/scripts/edge_review.py --input ../review/input.json --html-dir ../review/blank
+python research/scripts/benchmark_event_graph.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --html ../review/check.html
 ```
 
 1. 把 A、B 页分给不同读者，在看候选之前独立作答。两席顺序不同。选中首个明确、具体、能主动执行的动词，含紧连的补语，不含对象。
@@ -74,7 +74,7 @@ python tools/benchmark_event_graph.py --input ../review/input.json --a ../review
 
 在隔离环境使用 Jieba 0.42.1、ufal.udpipe 1.4.0.1、NumPy 2.5.5、tokenizers 0.23.3、ONNX Runtime 1.32.0。分词接口沿用[动词边界实验](CLASSIFICATION_ID2_VERBS.md)。在私有对照命令中加 `--tag-models 目录 --method pairs_jieba` 可对照独立动词对，需要同时备好 Jieba 和本地中文 UDPipe 文件。两个分词器取交集在预留批得到 13 次命中和 13 次误报，两者共享规则，不能视为独立确认。
 
-句向量用现有 [MiniLM 与 E5 模型清单](../../tests/fixtures/classification-bilingual-models.json)。中文推断使用[多语言 MiniLM XNLI 的 ONNX 版本](https://huggingface.co/onnx-community/multilingual-MiniLMv2-L6-mnli-xnli-ONNX/tree/ca5daf3d11b6c4b3143b1f4602a2edfb64c3ad7e)，本地目录放 `config.json`、`tokenizer.json` 和 `onnx/model_quantized.onnx` 的文件本身，三者在同一层。只加载摘要匹配的文件。
+句向量用现有 [MiniLM 与 E5 模型清单](../../research/tests/fixtures/classification-bilingual-models.json)。中文推断使用[多语言 MiniLM XNLI 的 ONNX 版本](https://huggingface.co/onnx-community/multilingual-MiniLMv2-L6-mnli-xnli-ONNX/tree/ca5daf3d11b6c4b3143b1f4602a2edfb64c3ad7e)，本地目录放 `config.json`、`tokenizer.json` 和 `onnx/model_quantized.onnx` 的文件本身，三者在同一层。只加载摘要匹配的文件。
 
 三个模型分别从六类关系和无关系中选一个整句标签，只保留 graph 中同类型的边。预留批 MiniLM、E5、XNLI 各保留 1、4、4 条正确关系，多提均为零。筛选很严，无法补回缺失的动作对。整句单标签会抑制多关系句，这个结果只适用于当前用法。
 

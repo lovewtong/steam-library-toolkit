@@ -7,18 +7,18 @@
 在源码目录中运行。下面的固定样本重放、训练和交叉验证只用本地数值、代码和公开游戏编号，无需访问 Steam。交叉验证会重训九次。
 
 ```powershell
-python tools/benchmark_role_recovery.py --summary
-python tools/benchmark_role_recovery.py --json
-python tools/benchmark_role_recovery.py --review any_role --method paired --budget 20
-python tools/benchmark_role_recovery.py --explain APPID
-python tools/fit_role_recovery.py
-python tools/fit_role_recovery.py --cross-validate
+python research/scripts/benchmark_role_recovery.py --summary
+python research/scripts/benchmark_role_recovery.py --json
+python research/scripts/benchmark_role_recovery.py --review any_role --method paired --budget 20
+python research/scripts/benchmark_role_recovery.py --explain APPID
+python research/scripts/fit_role_recovery.py
+python research/scripts/fit_role_recovery.py --cross-validate
 ```
 
 用队列中的编号替换 APPID。排序和解释均不读取本轮评阅结果。三个任务为含有 RPG 玩法（`any_role`）、主类为 RPG（`main`）、其他主类中含有 RPG（`secondary`）。三个分数分别拟合，不能相加。前 20 名按分数降序、同分按编号升序，未决仍占名额。
 
-- 试算未见过的游戏可用 `python tools/role_recovery.py --input examples/id2-role.json --models MODEL_DIR`，见[六字段示例](../../examples/id2-role.json)及[本地模型说明](CLASSIFICATION_ID2_GAMEPLAY.md)。必须同时提供去名去链接的中文和英文，已有保护或原类未知时不进队列。每种模拟状态中的 `eligible` 只表示原类明确且未锁定。实际查漏还排除原 RPG 和关联项，以解释页顶层的 `eligible` 为准。模拟数据不能替换真实输入。
-- 若持有本轮匿名表导出的 JSON，运行 `python tools/role_feedback.py --study 318 --answers PATH`。批次和顺序由固定输入摘要绑定。未填、未决分别保留，主 RPG 同时答无 RPG 玩法会单列矛盾并跳过该条计分。返回值只列复核结果。所有 `suggestion` 为空，不改个人分类和收藏。
+- 试算未见过的游戏可用 `python research/scripts/role_recovery.py --input examples/id2-role.json --models MODEL_DIR`，见[六字段示例](../../examples/id2-role.json)及[本地模型说明](CLASSIFICATION_ID2_GAMEPLAY.md)。必须同时提供去名去链接的中文和英文，已有保护或原类未知时不进队列。每种模拟状态中的 `eligible` 只表示原类明确且未锁定。实际查漏还排除原 RPG 和关联项，以解释页顶层的 `eligible` 为准。模拟数据不能替换真实输入。
+- 若持有本轮匿名表导出的 JSON，运行 `python research/scripts/role_feedback.py --study 318 --answers PATH`。批次和顺序由固定输入摘要绑定。未填、未决分别保留，主 RPG 同时答无 RPG 玩法会单列矛盾并跳过该条计分。返回值只列复核结果。所有 `suggestion` 为空，不改个人分类和收藏。
 
 ## 研究设计
 
@@ -160,7 +160,7 @@ python tools/fit_role_recovery.py --cross-validate
 个人库复核暴露出两类容易混淆的证据。获奖文案里的 “Best RPG” 可以触发直接类型声明。明确描述两种玩法混合的句子，也可能被当成单一类型声明。用独立命令对照两种解读。
 
 ```powershell
-python tools/audit_role_context.py --input examples/id2-role.json --models MODEL_DIR
+python research/scripts/audit_role_context.py --input examples/id2-role.json --models MODEL_DIR
 ```
 
 `channels` 保留各语言的原线索、复查线索以及 award 和 blend 标记。奖项需要奖项语境和紧邻的最佳类别表述，单独的 best 不会被删除。显式混合措辞按混合玩法处理。其他句子仍可提供独立声明。始终使用同一份遮蔽文案向量和 paired 权重。`scores.original` 与 `scores.contextual` 是复查前后的分数，均不写回。

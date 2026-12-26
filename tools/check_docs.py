@@ -14,7 +14,8 @@ def documents():
         names = subprocess.check_output(command + ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
         return [ROOT / name.decode('utf-8') for name in sorted(set(names.split(b'\0'))) if name]
     # The extracted archive has no Git metadata. Only inspect packaged documents.
-    return [*ROOT.glob('*.md'), *(ROOT / 'docs').rglob('*.md'), *(ROOT / 'legacy').glob('*.md')]
+    return [*ROOT.glob('*.md'), *(ROOT / 'docs').rglob('*.md'), *(ROOT / 'legacy').glob('*.md'),
+            *(ROOT / 'research').glob('*.md')]
 
 
 def main():

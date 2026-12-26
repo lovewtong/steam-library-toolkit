@@ -9,19 +9,19 @@
 在源码目录使用原有 Python 环境。首次启动会从 185 条固定的历史衍生特征拟合四个小型线性模型。排名来自已完成的离线试验，复算不用下载神经网络。
 
 ```powershell
-python tools/benchmark_priority.py
-python tools/benchmark_priority.py --table-review strict
-python tools/benchmark_priority.py --review generic
-python tools/benchmark_priority.py --explain 492860
-python tools/benchmark_priority.py --input examples/id2-priority.json
+python research/scripts/benchmark_priority.py
+python research/scripts/benchmark_priority.py --table-review strict
+python research/scripts/benchmark_priority.py --review generic
+python research/scripts/benchmark_priority.py --explain 492860
+python research/scripts/benchmark_priority.py --input examples/id2-priority.json
 python -m unittest discover -s tests -p "test_priority_ranking.py"
 ```
 
-- [复算工具](../../tools/benchmark_priority.py)无参数分别给出标签基线 `panels` 和[内置表格基线](../../tools/priority_table.py) `table`。两个基线的分母和复核次序可能不同。
+- [复算工具](../../research/scripts/benchmark_priority.py)无参数分别给出标签基线 `panels` 和[内置表格基线](../../research/scripts/priority_table.py) `table`。两个基线的分母和复核次序可能不同。
 - `--table-review` 按复核内置表格类的优先级输出编号。当前类在候选之外、已知名称或内置主类校正受保护时跳过。`--review` 检查先出现的候选标签。两个命令及 `--explain` 不读取新样本的评阅答案。排序越靠前，越值得核对。即使列表没有填满预算也应尊重保护条件。
 - `--explain` 输出候选、证据、各方法的假设、当前表格类和分数组成。A、S、R 代表动作/冒险、射击、角色扮演。正分倾向动作或射击伙伴，负分倾向 RPG，零分回退标签顺序。分数没有概率含义。始终不下发自动改类建议。
 - `--input` 只接受[示例](../../examples/id2-priority.json)中的五个标签及可选的两段英文文案。没有预先计算的向量或词频排名，只展示文案与标签方案。字段定位按短介、长介开头、长介末尾分别计句序。不会把首尾相隔的内容拼成一句。
-- [训练](../../tests/fixtures/classification-priority-train.json)、[评测特征](../../tests/fixtures/classification-priority-probe.json)、[公开类型](../../tests/fixtures/classification-priority-genres.json)和[评阅](../../tests/fixtures/classification-priority-ratings.json)分别绑定文件摘要。项目能复算拟合、排名、各预算结果和表格分类。原始文案、搜索快照和向量模型留在实验目录，仓库不能从零重抓原页面或重做原评阅。
+- [训练](../../research/tests/fixtures/classification-priority-train.json)、[评测特征](../../research/tests/fixtures/classification-priority-probe.json)、[公开类型](../../research/tests/fixtures/classification-priority-genres.json)和[评阅](../../research/tests/fixtures/classification-priority-ratings.json)分别绑定文件摘要。项目能复算拟合、排名、各预算结果和表格分类。原始文案、搜索快照和向量模型留在实验目录，仓库不能从零重抓原页面或重做原评阅。
 
 ## 数据和方法
 
@@ -30,8 +30,8 @@ python -m unittest discover -s tests -p "test_priority_ranking.py"
 3. 扩展条件允许前五标签含 122、排除 4231，其余已有强标签只指向动作或只指向射击。122 是研究用通用 RPG 条件。正式标签映射保持原样。按 `SHA-256("slt-id2-priority-v1:" + 十进制编号)` 升序，原条件每组至多 12 款，扩展条件每组至多 24 款。商店身份、前五标签次序和英语文本核验全部通过。未依据预测换样。
 4. 第一批为 7 款原条件动作游戏和扩展组各 24 款。第二批在看到第一批构筑漏检后，预先冻结修订规则，再取同一搜索池中余下的动作、射击各 13 款。两批都先打乱顺序，隐藏标签、编号和预测，尽量遮名，分别评主类与三种玩法信号。部分作品名仍在正文中出现。每款只有一次 AI 评阅，尚无独立人工或实际游玩验证。
 5. 按上轮规则自动单列第一批 1 款、第二批 2 款。解盲后又发现[重制版本](https://store.steampowered.com/app/1297390/Inexistence_Rebirth/)和[同一系列套装](https://store.steampowered.com/app/263360/3089__Futuristic_Action_RPG/)可能与第一批有关。额外去掉 1297390 和 259620，另报 `strict` 敏感性分析。没有覆盖原分组。仍可能存在未识别的系列关系，第二批也不能代替未来时间留出。
-6. [证据层](../../tools/priority_evidence.py)分别记录射击、近战或平台、角色构筑、成长、装备、探索、叙事、视角及多人等信息。用英文短介，另取长介头 850 和未重复尾部至多 360 字符。只对前三种玩法做逐款评阅。否定、附带模式和主体不清的证据另记。整句排除可能同时压掉有效信息。无命中表示未观察到。
-7. [排序模型](../../tools/priority_model.py)把候选伙伴优先编码为 +1，RPG 优先为 −1。最小化平方残差之和加 10 倍系数平方和，截距不惩罚。使用同一历史集比较仅文案、文案加标签、仅双模型的排名差、三者合并。模型间的排名差按八类名次差除以 7。旧模型沿用上轮的单词 TF-IDF 和普通 MiniLM，短介优先至多 900 字符。独立最小二乘求解核对系数，最大绝对差小于 2×10⁻¹⁵。第二批没有重训。
+6. [证据层](../../research/scripts/priority_evidence.py)分别记录射击、近战或平台、角色构筑、成长、装备、探索、叙事、视角及多人等信息。用英文短介，另取长介头 850 和未重复尾部至多 360 字符。只对前三种玩法做逐款评阅。否定、附带模式和主体不清的证据另记。整句排除可能同时压掉有效信息。无命中表示未观察到。
+7. [排序模型](../../research/scripts/priority_model.py)把候选伙伴优先编码为 +1，RPG 优先为 −1。最小化平方残差之和加 10 倍系数平方和，截距不惩罚。使用同一历史集比较仅文案、文案加标签、仅双模型的排名差、三者合并。模型间的排名差按八类名次差除以 7。旧模型沿用上轮的单词 TF-IDF 和普通 MiniLM，短介优先至多 900 字符。独立最小二乘求解核对系数，最大绝对差小于 2×10⁻¹⁵。第二批没有重训。
 8. 复核队列看偏好分数与当前类相反的程度。基线为标签中先出现的候选。比较固定散列、词频及向量反对基线的数量、模型最犹豫、文案加标签反向分数、组合反向分数。并列按编号散列，另给出边界并列随机打破时的期望。未知项占用预算，不能记成改对。散列仅用于打破并列或建立对照，不进模型。
 
 ## 主类与一次评阅相符的款数
@@ -67,7 +67,7 @@ strict 的 8 个不符中，组合给出的替代类有 7 个与参考相符。�
 
 ## 构筑漏检
 
-第一批 generic 有 14 个明确构筑参考，原规则命中 0。补充时间状语开头的选择、技能点分配、选择范围和能力配置表达后，[修订检查](../../tools/build_choices.py)命中 7。修订只作为并行诊断，未反馈到排名中。
+第一批 generic 有 14 个明确构筑参考，原规则命中 0。补充时间状语开头的选择、技能点分配、选择范围和能力配置表达后，[修订检查](../../research/scripts/build_choices.py)命中 7。修订只作为并行诊断，未反馈到排名中。
 
 第二批 followup 的 5 个明确参考中，修订只命中 1 款，恰好是后来排除的重制版本。strict 剩余 4 个，修订后全部漏检，原规则反而命中 1。把弱线索也算作复核提示可找到 2 个，漏掉混合元素和组合随机祝福。其余 11 个无支持片段未误报，7 个不确定单列。代码测试后来补了一种通用点数分配句式，81 款的信号和判断已逐条核对，结果不变。
 

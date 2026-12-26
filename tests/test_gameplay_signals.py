@@ -1,6 +1,6 @@
 import unittest
 
-from tools.gameplay_signals import ACTIONS, signals
+from research.scripts.gameplay_signals import ACTIONS, signals
 
 
 class GameplaySignalTests(unittest.TestCase):

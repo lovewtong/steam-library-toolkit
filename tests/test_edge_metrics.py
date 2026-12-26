@@ -4,7 +4,7 @@ import json
 from random import Random
 import unittest
 
-from tools import edge_metrics as metrics
+from research.scripts import edge_metrics as metrics
 
 
 METHODS = ('old', 'new')

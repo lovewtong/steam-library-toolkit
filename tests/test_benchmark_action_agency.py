@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import benchmark_action_agency as bench, verb_review
+from research.scripts import benchmark_action_agency as bench, verb_review
 
 
 class AgencyEvaluation(unittest.TestCase):

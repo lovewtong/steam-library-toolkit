@@ -79,6 +79,15 @@ class Example(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('other group', result.stderr)
 
+    def test_product_cannot_depend_on_offline_research_code(self):
+        package = self.tests.parent / 'research'
+        package.mkdir()
+        (package / '__init__.py').touch()
+        self.module('test_product', self.sample.replace('pass', 'import research'))
+        result = self.invoke('product')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('imported offline research code', result.stderr)
+
     def test_verify_checks_discovery_and_execution_propagates_failure(self):
         self.module('testhelpers', 'raise RuntimeError("outside test_*.py")\n')
         self.module('test_experiment', self.sample.replace('pass', 'self.fail("expected failure")'))

@@ -9,8 +9,8 @@
 在仓库根目录运行以下命令，输出路径须尚未使用。
 
 ```console
-python tools/relation_fusion.py --input examples/id2-fusion.json --html scope-demo.html
-python tools/benchmark_scope_fusion.py
+python research/scripts/relation_fusion.py --input examples/id2-fusion.json --html scope-demo.html
+python research/scripts/benchmark_scope_fusion.py
 ```
 
 第一条生成十条原创样例的本地页面，同时向标准输出写入 JSON。第二条重算下文的两组指标，另对 32 组中英文对照题实际执行代码。页面按“多条待比较、可复核、暂不采用、未提取”分组。正文中的绿色标记为行动，黄色为目的或结果。箭头始终从行动出发，原文可以先说结果。
@@ -18,8 +18,8 @@ python tools/benchmark_scope_fusion.py
 自己准备的 JSON 是只含 `lang`、`text` 的数组，每段最多 360 个 Unicode 码点，语言选 `zh` 或 `en`。以下示例把材料和答卷放在仓库外，运行前先创建对应目录并准备材料。
 
 ```console
-python tools/human_panels.py --input ../review/input.json --html-dir ../review/blind
-python tools/relation_fusion.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --html ../review/after.html
+python research/scripts/human_panels.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/relation_fusion.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --html ../review/after.html
 ```
 
 将 A.html 和 B.html 分别交给两位读者，互相独立判断，保存答卷，用实际路径代替示例。先判断第一处明确关系，再看候选页。G 表示玩家为了什么而行动，R 表示行动带来了什么变化。没有明示关系选 N，拿不准选问号。答卷绑定材料、顺序和席位，程序无法证明人员独立。不要把包含原文的页面、笔记、答卷或真实账号数据提交到版本库。

@@ -9,28 +9,28 @@
 从源码目录运行。命令只读固定样本，不需要访问 Steam 或个人库。
 
 ```powershell
-python tools/benchmark_player_tasks.py --explain 3936450
-python tools/benchmark_player_tasks.py --review
-python tools/benchmark_player_tasks.py --summary
-python tools/benchmark_player_tasks.py
+python research/scripts/benchmark_player_tasks.py --explain 3936450
+python research/scripts/benchmark_player_tasks.py --review
+python research/scripts/benchmark_player_tasks.py --summary
+python research/scripts/benchmark_player_tasks.py
 python -m unittest discover -s tests -p "test_player*.py"
 ```
 
 - `--explain` 展开单款游戏的旧判断路径、描述、实际标签、双语证据、主类建议和次类提示。`--review` 列出新样本里有详情但仍未决的游戏。两者都隐藏参考答案，也不读取单次评阅文件。
 - `--summary` 分批次和标签组合报告各方案覆盖、相符数、退步、未计分变化和分歧分布。默认输出另含逐款判断及参考。`mismatch` 在预测完成后计算。
-- 旧结果保留在 [P3-8.13](CLASSIFICATION_P3_8_13_20261215.md)。可直接运行 `python tools/benchmark_rpg_pairs.py` 复现。
+- 旧结果保留在 [P3-8.13](CLASSIFICATION_P3_8_13_20261215.md)。可直接运行 `python research/scripts/benchmark_rpg_pairs.py` 复现。
 
 ## 为什么会出现两种判断
 
 旧流程在部分类型词命中后提前返回，另一些措辞会继续检查双语证据。当射击类型和角色升级都出现时，后一路径可能把它们视作两个相互竞争的主类。另一个问题是，描述中含有职业选择和加点动词时，旧规则可能把 NPC 的操作也算给玩家。
 
-[判断代码](../../tools/player_decisions.py)在相同输入上对照三个方案。
+[判断代码](../../research/scripts/player_decisions.py)在相同输入上对照三个方案。
 
 | 方案 | 判定方式 |
 | --- | --- |
 | `previous` | 原样回放 P3-8.13，保留当时的主类、建议和复核提示。 |
 | `uniform` | 沿用旧输入，从头检查动作、类型、辅助关系和语言分歧。旧路径名称只用于解释。角色升级不参与主类竞争，职业和技能选择仍参与。 |
-| `player` | 在统一检查上加入[中英文玩家行为](../../tools/player_tasks.py)。职业和技能选择需要能归给玩家才可支持 RPG。主体不明的旧信号仍可阻止有冲突的建议。 |
+| `player` | 在统一检查上加入[中英文玩家行为](../../research/scripts/player_tasks.py)。职业和技能选择需要能归给玩家才可支持 RPG。主体不明的旧信号仍可阻止有冲突的建议。 |
 
 直接指令、玩家主语或明确的目标句可以支持玩家任务。近战或移动、指向目标的射击、职业选择、点数分配、升级、辅助机制和类型描述分别记录。撞见首领或成群敌人不足以确认玩法，另有近战类型证据才将这类遭遇计作动作任务。单纯升级可在已确认动作或射击主类时支持 RPG 次类。重复措辞和翻译不能产生额外的构筑决策。
 
@@ -65,7 +65,7 @@ python -m unittest discover -s tests -p "test_player*.py"
 
 ## 新样本如何取得
 
-1. 美国区公开商店，英文界面，支持英文的已发行游戏，按发行时间倒序查询。每组指定 4231 和另一个标签。[抽样代码](../../tools/player_sample.py)记录 16 组查询和实际取得的 32 个窗口，编号为查询序号乘以 1000 再加起始位置。每页最多 100 条，1743 查询首屏已到末尾。
+1. 美国区公开商店，英文界面，支持英文的已发行游戏，按发行时间倒序查询。每组指定 4231 和另一个标签。[抽样代码](../../research/scripts/player_sample.py)记录 16 组查询和实际取得的 32 个窗口，编号为查询序号乘以 1000 再加起始位置。每页最多 100 条，1743 查询首屏已到末尾。
 2. 共记录 2,586 条单一 AppID 结果。按查询顺序保留首次出现的标签，去重后为 1,881 款。排除截至 P3-8.13 全部历史搜索中出现过的 12,411 个 ID，余 841 款。与上轮相同，要求前五个不同标签中含 4231，且只映射到指定的两类。
 3. 动作与 RPG 组合有 137 款，射击与 RPG 组合有 42 款。各组按 `SHA256("slt-p3-8.14-v1:" + 十进制 AppID)` 升序取 20 款，缺页不补位。读取详情前已固定抽样和判断代码。两组都取得 20 款的中英文页面，英文详情页标签与搜索前五项逐项同序。通过中文字段可用性检查的分别只有 6 款和 2 款。
 4. 将 40 款英文长介绍混排，每款最多 900 个字符。尽量遮盖游戏名及链接，同一 AI 在看不到 AppID、组别、预测、商店类型和标签的情况下做一次评阅，先记录主类、可选次类或未知，再关联结果。文字中仍可能出现名称或类型。没有独立复评或实际游玩。
@@ -109,10 +109,10 @@ python -m unittest discover -s tests -p "test_player*.py"
 
 | 文件或命令 | SHA-256 |
 | --- | --- |
-| [玩家行为提取](../../tools/player_tasks.py) | `7eba1b526f8db8bd48966accefdcc8a6aabb4d8023ac9abf4e54ad4d6f8e6c7f` |
-| [判断规则](../../tools/player_decisions.py) | `bd5a69e599ab3cd14198426e062b029587936d35c868da5e412fa1bc6f8868a8` |
-| [历史证据](../../tests/fixtures/classification-player-history.json) | `09195795ae8d38d4964aca217675fec8508d27f818536ab33e9bb592f9a50a01` |
-| [新样本](../../tests/fixtures/classification-player-tasks.json) | `f8d7cbcaef939887b358758620f206f6a9a91f14e6e7e90562aca43e6c144bc0` |
-| [单次评阅](../../tests/fixtures/classification-player-review.json) | `0114fab0b41b7ea53444aaf2f9f06f94189da151d4c0fcd145d2838e9ecac45b` |
-| [本轮评测](../../tools/benchmark_player_tasks.py)默认输出 | `22323777920bc1585df70d51d72505ed9593890896edb2782413ed08c68dcd9d` |
-| [上轮评测](../../tools/benchmark_rpg_pairs.py)默认输出 | `c1315923a110d7fd478197a1b8d65a666f3a8d30fcd8cfbb73f5a6c6466342d1` |
+| [玩家行为提取](../../research/scripts/player_tasks.py) | `7eba1b526f8db8bd48966accefdcc8a6aabb4d8023ac9abf4e54ad4d6f8e6c7f` |
+| [判断规则](../../research/scripts/player_decisions.py) | `bd5a69e599ab3cd14198426e062b029587936d35c868da5e412fa1bc6f8868a8` |
+| [历史证据](../../research/tests/fixtures/classification-player-history.json) | `09195795ae8d38d4964aca217675fec8508d27f818536ab33e9bb592f9a50a01` |
+| [新样本](../../research/tests/fixtures/classification-player-tasks.json) | `f8d7cbcaef939887b358758620f206f6a9a91f14e6e7e90562aca43e6c144bc0` |
+| [单次评阅](../../research/tests/fixtures/classification-player-review.json) | `0114fab0b41b7ea53444aaf2f9f06f94189da151d4c0fcd145d2838e9ecac45b` |
+| [本轮评测](../../research/scripts/benchmark_player_tasks.py)默认输出 | `22323777920bc1585df70d51d72505ed9593890896edb2782413ed08c68dcd9d` |
+| [上轮评测](../../research/scripts/benchmark_rpg_pairs.py)默认输出 | `c1315923a110d7fd478197a1b8d65a666f3a8d30fcd8cfbb73f5a6c6466342d1` |

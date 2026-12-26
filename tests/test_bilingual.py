@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from tools import benchmark_bilingual as bench, bilingual_inference as cli, bilingual_model as model
+from research.scripts import benchmark_bilingual as bench, bilingual_inference as cli, bilingual_model as model
 
 
 def scores(c):

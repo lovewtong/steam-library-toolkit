@@ -1,7 +1,7 @@
 """Synthetic scope contrasts. No game identifiers or reference panels."""
 import unittest
 
-from tools import local_scope as scope
+from research.scripts import local_scope as scope
 
 
 def span(source, words):

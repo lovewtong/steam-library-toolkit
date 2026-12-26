@@ -9,10 +9,10 @@
 在仓库根目录运行。前两条无需下载任何模型。输入须为非空 JSON 数组，每项仅含 `lang` 和 `text`，语言限 zh，每条不超过 360 个 Unicode 码点。预测区间从 0 开始，左闭右开。规则输出给出主体位置（未知时为 null）、动作位置、候选来源和是否在旧动词表内。建议先完成独立阅读，再检查预测。
 
 ```console
-python tools/player_verbs.py --input examples/id2-verbs.json
-python tools/benchmark_player_verbs.py
-python tools/verb_review.py --input ../review/input.json --html-dir ../review/blind
-python tools/benchmark_player_verbs.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
+python research/scripts/player_verbs.py --input examples/id2-verbs.json
+python research/scripts/benchmark_player_verbs.py
+python research/scripts/verb_review.py --input ../review/input.json --html-dir ../review/blind
+python research/scripts/benchmark_player_verbs.py --input ../review/input.json --a ../review/A.json --b ../review/B.json
 ```
 
 两位读者各打开新目录中的一份 HTML，选中第一个明确可以由玩家执行的动作，或选择“无动作”“存疑”。排除剧情、宣传、单纯扮演身份、否定及其他主体的动作。取核心动词及紧连的结果或趋向补语，去掉宾语、介词、助动词和时态助词。重新打开页面时可导入自己的导出文件再修改。材料、顺序、席位不一致或答案冲突会被拒绝。只交一份时可以看进度。两份须选择相同的完整区间或均为无动作才能计分。请同时查看一致数量和总数，少量一致项不能代表整批。工具无法验证人员独立性。
@@ -59,8 +59,8 @@ python tools/benchmark_player_verbs.py --input ../review/input.json --a ../revie
 可在隔离环境中使用 `jieba==0.42.1`，或按 [3.27 本机句法实验](CLASSIFICATION_ID2_ENDPOINTS.md)准备 `ufal.udpipe==1.4.0.1` 和经过摘要校验的中文模型。模型使用须遵循原许可。仅需一种时只传对应参数。下列命令不会自动下载权重。
 
 ```console
-python tools/player_verbs.py --input examples/id2-verbs.json --jieba --models ../models
-python tools/benchmark_player_verbs.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --jieba
+python research/scripts/player_verbs.py --input examples/id2-verbs.json --jieba --models ../models
+python research/scripts/benchmark_player_verbs.py --input ../review/input.json --a ../review/A.json --b ../review/B.json --jieba
 ```
 
 Windows Python 3.14 对 608 段历史中文和首轮 180 段进行一次预热，三轮交错测量中位数。规则和词表合计 0.025 秒，附加 Jieba 和合并判断后 0.537 秒，附加 UDPipe 和合并判断后 6.385 秒。初次加载分别另计约 2.67 秒、0.59 秒。Jieba 包目录约 38.26 MB，UDPipe Python 包约 2.39 MB、中文模型约 11.86 MB，不含字节码。计时使用冻结时的实现，只测短句推理，不含商店采集、浏览或人工校正。
