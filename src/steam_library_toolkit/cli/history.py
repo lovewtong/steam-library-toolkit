@@ -192,17 +192,25 @@ def prune(source, backup, apply=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose'):
         action = actions.add_parser(name)
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
+        if name == 'diagnose':
+            action.add_argument('--attempt', required=True, help='Run ID from the failed-runs directory')
         if name == 'prune':
             action.add_argument('--backup', required=True, type=Path, help='Independent backup current pointer')
             action.add_argument('--apply', action='store_true', help='Remove the eligible backed-up run (default: preview)')
     args = parser.parse_args()
     try:
-        if args.action == 'list':
+        if args.action == 'diagnose':
+            from steam_library_toolkit.storage.failures import diagnose
+            # Optimistic pointer verification in diagnose keeps even a mistyped path read-only.
+            if linked(args.input):
+                raise ValueError('Use the original library or pointer')
+            print(json.dumps(diagnose(library_target(args.input), args.attempt), ensure_ascii=False))
+        elif args.action == 'list':
             source = input_target(args.input)
             with collection_lock(source):
                 current, _, _ = checked_manifest(source)

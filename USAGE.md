@@ -20,6 +20,35 @@ contain the selected run and its audit, account and snapshot data.
 
 Run commands from the project root. Examples use the Windows virtual environment created in the README and the current `main` branch. Replace account and machine placeholders before use. Features absent from older releases are marked separately.
 
+### Does a failed collection still describe this library? (development version)
+
+The failure message gives a path like `.games.failed-runs/<attempt-id>/diagnostic.json`.
+Replace the example ID below with the 32-character directory name. Use the original
+output path. This command reads local files only.
+
+```sh
+steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23bac167df10e06
+```
+
+Check `error_code` and `stage`, then read `relation`.
+
+- `same_baseline` means the account and requested scope matched at failure and the same membership observation is still active. If you edited a category after a family service failure, `run_changed` is `true` and `collected_at` still gives the original collection time. The failure says nothing about games being removed.
+- `different_baseline` means another collection is active. The old failure cannot explain the current membership.
+- `unknown` means the link could not be established. Check `association` for an authentication failure, an account or scope conflict, or missing evidence.
+
+For a publication failure, check `publication_target` too. `candidates` means a
+separate fallback file. Automatic updates require an existing candidate with a
+valid manifest and the same nonempty account ID. For anonymous imports, use a
+new output path. `--allow-candidates` explicitly permits
+candidate data at the requested target and can replace its current library.
+
+New verified collections store `collection_baseline` in the audit. Candidates have no
+verified baseline. File dates cannot fill gaps in older libraries. An enriched or
+reclassified copy, or a restored edit without the original collection, may carry
+only inherited evidence (`inherited`). Diagnostics exclude Steam account IDs and
+tokens and stay in the original directory when you back up a single generation.
+These checks cover local consistency. Live entitlements require a new collection.
+
 ## Installed commands and data directories
 
 The eight root scripts still work from a checkout. After `python -m pip install .`, the same handlers are available through `steam-library`:

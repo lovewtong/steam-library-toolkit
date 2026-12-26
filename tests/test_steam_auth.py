@@ -4,6 +4,8 @@ import json
 import queue
 import time
 import sys
+import tempfile
+from pathlib import Path
 import types
 import unittest
 from unittest.mock import Mock, patch
@@ -73,7 +75,9 @@ class AuthenticationTests(unittest.TestCase):
 
     def test_cli_interrupt_exits_cleanly_without_publishing(self):
         stderr = io.StringIO()
-        with patch.object(sys, "argv", ["steam_collect.py", "--local-session", "--no-store"]), \
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(sys, "argv", ["steam_collect.py", "--local-session", "--no-store",
+                                           "-o", str(Path(tmp) / "out.json")]), \
                 patch("steam_library_toolkit.cli.collect.collect", side_effect=KeyboardInterrupt()), \
                 patch("steam_library_toolkit.storage.runs.publish_run") as publish, redirect_stderr(stderr), \
                 self.assertRaises(SystemExit) as result:

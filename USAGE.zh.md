@@ -16,6 +16,28 @@
 
 在项目根目录运行命令。示例使用 README 中创建的 Windows 虚拟环境和当前 `main` 分支，账号和机器名占位符需自行替换。旧版本没有的功能另行标注。
 
+### 这次失败影响了正在看的库吗？（开发版）
+
+采集失败时，终端会打印 `.games.failed-runs/<尝试编号>/diagnostic.json` 的路径。
+复制其中的 32 位目录名，替换下面的示例编号。用原来的输出路径查询，命令只读本地文件。
+
+```sh
+steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23bac167df10e06
+```
+
+先看 `error_code` 和 `stage`，再看 `relation`。
+
+- `same_baseline` 表示失败时已确认账号和采集范围，当前仍沿用同一次成员采集。比如家庭服务出错后又改过分类，`run_changed` 为 `true`，`collected_at` 仍是原来的采集时间。不能据此推断家庭游戏已移除。
+- `different_baseline` 表示当前已是另一次采集，不能用这条旧诊断解释当前成员。
+- `unknown` 表示无法确认关联。看 `association` 了解原因，例如未认证、账号冲突、范围变更或缺少原始审计。
+
+发布失败时再看 `publication_target`。`candidates` 表示另存候选文件，自动更新要求已有候选库通过清单校验，且新旧账号编号都已提供并一致。匿名导入请换新输出路径。
+显式使用 `--allow-candidates` 会允许候选数据替换指定路径上的正式库，请选独立路径。
+
+新采集的 `collection_baseline` 随审计保存。候选库没有可信基线。旧库不会按文件时间补造记录。
+另存的补全或重分类结果、只恢复了校正运行的单代备份，可能仅继承来源信息（`inherited`）。
+诊断文件不含 Steam 账号或令牌，也不随单代备份复制。请保留原目录。校验只能检查本地记录的一致性，不能证明实时权益。
+
 ## 安装后的命令与数据目录
 
 八个根目录脚本仍可从源码运行。执行 `python -m pip install .` 后，同一套处理函数也可通过 `steam-library` 调用：

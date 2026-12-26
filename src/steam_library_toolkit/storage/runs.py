@@ -13,11 +13,13 @@ import re
 
 from steam_library_toolkit.sources.reconcile import AccountMismatchError, atomic_json, select_for_classification, utc_now
 from steam_library_toolkit.sources.membership import trusted_current_membership
+from steam_library_toolkit.storage.failures import save_failed_run  # existing public import
 
 
 def new_run_metadata():
     from steam_library_toolkit.paths import SOURCE_ROOT
     from steam_library_toolkit.build_identity import producer_package_info
+    started = utc_now()
     root = SOURCE_ROOT
     from steam_library_toolkit.diagnostics import environment_report
     try:
@@ -30,32 +32,9 @@ def new_run_metadata():
         dirty = bool(status_result.stdout) if status_result.returncode == 0 else None
     except (OSError, subprocess.TimeoutExpired):
         commit, dirty = None, None
-    return {"run_id": uuid.uuid4().hex, "started_at": utc_now(),
+    return {"run_id": uuid.uuid4().hex, "started_at": started,
             "producer": {"git_commit": commit, "dirty": dirty, **producer_package_info()},
             "environment": environment_report()}
-
-
-def save_failed_run(output, audit, code):
-    """Persist only allowlisted diagnostics. Never serialize an exception or credentials."""
-    import re
-    if not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", code):
-        code = "COLLECTION_FAILED"
-    metadata = new_run_metadata()
-    failed = {"schema_version": 1, **metadata, "status": "failed", "error_code": code,
-              "finished_at": utc_now(), "sources": {}}
-    for name, source in audit.get("sources", {}).items():
-        if name not in {"client_library", "family_library", "licenses", "web_api", "license_file", "client_last_played_times"}:
-            continue
-        state = source.get("state")
-        error = source.get("error_code")
-        failed["sources"][name] = {
-            "state": state if state in {"complete", "partial", "unavailable", "invalid", "account_mismatch"} else "unavailable",
-            "count": source.get("count") if type(source.get("count")) is int else 0,
-            "error_code": error if isinstance(error, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", error) else None}
-    output = Path(output)
-    path = output.parent / ("." + output.stem + ".failed-runs") / metadata["run_id"] / "diagnostic.json"
-    atomic_json(path, failed)
-    return path
 
 
 def manifest_path(output):
@@ -165,24 +144,30 @@ def load_library(output):
     return rows
 
 
-def check_previous(output, rows, audit, max_removal_ratio=.20):
+def check_previous(output, rows, audit, max_removal_ratio=.20, *, observed=None):
     """A threshold is a guardrail, not proof that any particular removal is wrong."""
     output = Path(output)
     if not output.exists() and not manifest_path(output).exists():
         return
-    previous_path = resolve_artifact(output)
-    previous_audit = previous_path.with_name("steam_library.audit.json") if previous_path != output else output.with_suffix(".audit.json")
-    if not previous_audit.exists():
-        audit["warnings"].append("旧库缺少账号审计，无法作为缩减检查基线")
-        return
-    old_audit = json.loads(previous_audit.read_text(encoding="utf-8"))
+    if observed is not None:
+        # Collection has already checked the entire generation under the output lock.
+        old_audit = observed.audit
+    else:
+        previous_path = resolve_artifact(output)
+        previous_audit = previous_path.with_name("steam_library.audit.json") if previous_path != output else output.with_suffix(".audit.json")
+        if not previous_audit.exists():
+            audit["warnings"].append("旧库缺少账号审计，无法作为缩减检查基线")
+            return
+        old_audit = json.loads(previous_audit.read_text(encoding="utf-8"))
+        if not isinstance(old_audit, dict) or not isinstance(old_audit.get('sources', {}), dict):
+            raise ValueError('GENERATION_INVALID：旧库审计格式无效')
     if old_audit.get("steam_id") != audit.get("steam_id"):
         raise AccountMismatchError("ACCOUNT_MISMATCH：现有输出属于其他账号，请使用独立输出路径")
     if old_audit.get('membership') == 'accessible_snapshot' and audit.get('membership') == 'client_snapshot':
         raise ValueError('MEMBERSHIP_SCOPE_CHANGED：家庭库不能被客户端限定结果覆盖，请使用独立输出路径')
     if not trusted_current_membership(old_audit) or not trusted_current_membership(audit):
         return
-    previous = {r["appid"] for r in load_library(output)}
+    previous = observed.appids if observed is not None else {r["appid"] for r in load_library(output)}
     current = {r["appid"] for r in rows}
     removed = sorted(previous - current)
     audit["previous_run"] = {"run_id": old_audit.get("run_id"), "previous_count": len(previous),
@@ -196,17 +181,36 @@ def check_previous(output, rows, audit, max_removal_ratio=.20):
         audit["warnings"].append("SUSPICIOUS_REMOVAL：库成员缩减超过保护阈值；未切换当前运行")
 
 
-def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None, allow_candidates=False, overrides=None):
+def _check_candidate_target(output, audit):
+    """An automatic fallback may only refresh an existing candidate for the same account."""
+    from steam_library_toolkit.sources.auth import valid_steam_id64
+    if manifest_path(output).exists():
+        _, previous = read_generation(output)
+        old = previous['steam_library.audit.json']
+        if old['steam_id'] != audit['steam_id']:
+            raise AccountMismatchError('ACCOUNT_MISMATCH：候选输出属于其他账号')
+        if valid_steam_id64(old['steam_id']) and old['membership'] == 'candidate_union':
+            return
+    elif not output.exists() and not output.with_suffix('.audit.json').exists():
+        return
+    raise ValueError('CANDIDATE_TARGET_CONFLICT：候选路径已有正式库或未核验文件，请使用独立输出路径')
+
+
+def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None, allow_candidates=False, overrides=None, attempt=None):
     """Write and validate all files first. current.json is the sole authoritative commit point."""
     from steam_library_toolkit.classification.tables import write_csv, write_md_table
     from steam_library_toolkit.classification.pipeline import classify_run
     output = Path(output)
     candidate = not trusted_current_membership(audit)
+    if attempt:
+        attempt.publication_target = ('requested_candidates' if allow_candidates else 'candidates') if candidate else 'current'
     if candidate and not allow_candidates:
         output = output.with_suffix(".candidates.json")
     from steam_library_toolkit.storage.output_paths import validate_publication_paths
     validate_publication_paths(output, audit_export=audit_export if not candidate else None,
                                snapshot_export=snapshot_export)
+    if candidate and not allow_candidates:
+        _check_candidate_target(output, audit)
     run_id = audit["run_id"]
     if (not isinstance(run_id, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', run_id) is None
             or run_id.endswith('.')):
@@ -300,7 +304,12 @@ def publish_run(output, rows, audit, *, audit_export=None, snapshot_export=None,
                 "steam_id": audit["steam_id"], "status": "complete", "library_status": audit["status"],
                 "path": directory.relative_to(output.parent).as_posix(), "files": files}
     # Every artifact is durable before publishing the pointer. Failure here leaves the old pointer intact.
+    if attempt:
+        attempt.check_pointer()
+        attempt.publishing = output
     atomic_json(manifest_path(output), manifest)
+    if attempt:
+        attempt.published = True
     warnings = []
     # Legacy exports are conveniences. Readers in this project use the verified generation.
     exports = [(output, rows), (audit_export if audit_export and not candidate else output.with_suffix(".audit.json"), audit)]

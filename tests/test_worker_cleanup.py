@@ -53,7 +53,7 @@ class ClientCleanupTests(unittest.TestCase):
             args = ["collect", "--source", "client", "--no-store", "-o", str(output)]
             with patch.object(sys, "argv", args), patch.object(collect, "load_config", return_value={}), \
                     patch.object(auth.subprocess, "Popen", return_value=process), \
-                    patch("steam_library_toolkit.storage.runs.new_run_metadata", return_value={"run_id": "test"}), \
+                    patch("steam_library_toolkit.storage.runs.new_run_metadata", return_value={"run_id": "00000000000040008000000000000001"}), \
                     redirect_stderr(console), redirect_stdout(console), self.assertRaises(SystemExit) as error:
                 collect.main()
             self.assertEqual(error.exception.code, 1)
