@@ -2,10 +2,12 @@
 import json
 from pathlib import Path
 import re
+import stat
 
+from steam_library_toolkit.classification.overrides import unique_object
 from steam_library_toolkit.sources.reconcile import atomic_json, utc_now
 from steam_library_toolkit.sources.observation import utc_timestamp
-from steam_library_toolkit.storage.collection import RUN_ID, SCOPES, STAGES, _current, _pointer
+from steam_library_toolkit.storage.collection import BROWSER, RUN_ID, SCOPES, STAGES, _current, _pointer
 
 CODES = frozenset("""
 ACCOUNT_MISMATCH AUTH_REQUIRED BROWSER_RULES_CONFLICT CANDIDATE_TARGET_CONFLICT CLASSIFICATION_INVARIANT_FAILED
@@ -83,11 +85,54 @@ def save_failed_run(output, audit, code, *, attempt=None):
     return path
 
 
-def diagnose(output, attempt_id):
-    """Compare one explicit local report to a checked current. Never select by modification time."""
-    report = json.loads(_path(output, attempt_id).read_bytes())
+def _read_file(path, limit):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > limit:
+        raise ValueError('Invalid diagnostic input')
+    with path.open('rb') as stream:
+        raw = stream.read(info.st_size + 1)
+    if len(raw) != info.st_size:
+        raise ValueError('Diagnostic input changed')
+    return json.loads(raw, object_pairs_hook=unique_object)
+
+
+def _record(output, attempt_id):
+    report = _read_file(_path(output, attempt_id), 64 * 1024)
     if not isinstance(report, dict) or report.get('run_id') != attempt_id or report.get('status') != 'failed':
         raise ValueError('Invalid collection diagnostic')
+    return report
+
+
+def _same_baseline(output, report, audit, active, *, checked=None):
+    """Compare a plausible match to an already checked collection or its browser edits."""
+    if report['baseline_run_id'] != active or report['requested_membership'] != audit['membership']:
+        return False
+    start = report['start_run_id']
+    if start in (active, audit['run_id']):
+        return True
+    if checked is not None and start in checked:
+        return checked[start]
+    # The attempt may predate a subsequent browser edit or undo. Check only
+    # the intermediate audit, never re-read the whole library for each failure.
+    root = output.parent / ('.' + output.stem + '.runs')
+    directory = root / start
+    if any(p.is_symlink() or p.is_junction() for p in (root, directory)):
+        return False
+    previous = _read_file(directory / 'steam_library.audit.json', 64 * 1024 * 1024)
+    valid = (isinstance(previous, dict) and previous.get('run_id') == start
+             and previous.get('operation') in BROWSER
+             and previous.get('publication') == {'kind': 'current_library', 'generation': start}
+             and previous.get('steam_id') == audit['steam_id']
+             and previous.get('membership') == audit['membership']
+             and previous.get('collection_baseline') == audit['collection_baseline'])
+    if checked is not None:
+        checked[start] = valid
+    return valid
+
+
+def diagnose(output, attempt_id):
+    """Compare one explicit local report to a checked current. Never select by modification time."""
+    report = _record(output, attempt_id)
     result = {'association': 'unverified', 'relation': 'unknown',
               'error_code': _code(report.get('error_code')) or 'COLLECTION_FAILED', 'stage': 'unknown'}
     if report.get('schema_version') != 2 or report.get('stage') not in STAGES:
@@ -115,21 +160,12 @@ def diagnose(output, attempt_id):
     comparison = result.copy()
     if active != origin:
         comparison['relation'] = 'different_baseline'
-    elif audit['membership'] == scope:
-        # An intervening browser edit changes the run, not the underlying observation.
-        if start not in (active, audit['run_id']):
-            directory = output.parent / ('.' + output.stem + '.runs') / start
-            path = directory / 'steam_library.audit.json'
-            try:
-                if directory.is_symlink() or directory.is_junction() or path.is_symlink():
-                    return result
-                previous = json.loads(path.read_bytes())
-            except (ValueError, OSError):
+    else:
+        try:
+            if not _same_baseline(output, report, audit, active):
                 return result
-            if (not isinstance(previous, dict) or previous.get('run_id') != start
-                    or previous.get('steam_id') != audit['steam_id']
-                    or previous.get('collection_baseline') != audit['collection_baseline']):
-                return result
+        except (OSError, ValueError, RecursionError):
+            return result
         comparison.update(association='matched', relation='same_baseline', baseline_run_id=origin,
                           run_changed=start != audit['run_id'],
                           collected_at=utc_timestamp(audit['collection_baseline']['generated_at']), membership=scope)
@@ -137,3 +173,63 @@ def diagnose(output, attempt_id):
         return comparison if _pointer(output) == pointer else result
     except OSError:
         return result
+
+
+def _failure_time(report, collected, now):
+    if (report.get('schema_version') != 2 or report.get('association') != 'matched' or 'steam_id' in report
+            or report.get('publication_target') not in ('current', 'not_reached')
+            or (report.get('stage') == 'family' and report.get('requested_membership') != 'accessible_snapshot')
+            or not _plausible_match(report, report.get('start_run_id'), report.get('baseline_run_id'))):
+        return None
+    sources = report.get('sources')
+    if not isinstance(sources, dict) or any(
+            not isinstance(source, dict) or source.get('state') == 'account_mismatch'
+            or source.get('error_code') == 'ACCOUNT_MISMATCH' for source in sources.values()):
+        return None
+    # Compare canonical UTC ISO strings, including explicit offsets normalized to UTC.
+    started = utc_timestamp(report.get('started_at'))
+    finished = utc_timestamp(report.get('finished_at'))
+    if started and finished and collected <= started <= finished <= now and finished > collected:
+        return finished
+    return None
+
+
+def latest_failure(output, audit, origin):
+    """Return only the latest attributable failure for a checked local collection.
+
+    The caller checks the current pointer around this read. No inference from
+    directory order, mtime or a diagnostic without a verified association.
+    """
+    if not origin or origin != audit.get('collection_baseline', {}).get('run_id'):
+        return None
+    collected = utc_timestamp(audit['collection_baseline'].get('generated_at'))
+    if not collected:
+        return None
+    root = output.parent / ('.' + output.stem + '.failed-runs')
+    now = utc_now()
+    latest = None
+    ambiguous = False
+    checked = {}
+    try:
+        if root.is_symlink() or root.is_junction():
+            return None
+        for folder in root.iterdir():
+            try:
+                if folder.name == audit['run_id'] or not RUN_ID.fullmatch(folder.name):
+                    continue
+                report = _record(output, folder.name)
+                finished = _failure_time(report, collected, now)
+                if not finished or (latest and latest['finished_at'] > finished):
+                    continue
+                if not _same_baseline(output, report, audit, origin, checked=checked):
+                    continue
+                item = {'finished_at': finished, 'stage': report['stage'], 'error_code': report['error_code']}
+                if latest and latest['finished_at'] == finished:
+                    ambiguous |= latest != item
+                else:
+                    latest, ambiguous = item, False
+            except (OSError, ValueError, RecursionError):
+                continue
+    except OSError:
+        return None
+    return None if ambiguous else latest
