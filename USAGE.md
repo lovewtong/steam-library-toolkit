@@ -192,6 +192,20 @@ The bridge checks package evidence separately from application details. With `st
 
 The audit records durations in milliseconds under `client_timing`. Check `cm_ms` for connection time and `authenticated_ms` for total time after authentication. Web session, web requests, playtime and PICS durations can overlap. Do not add them. `PICS_LIST_TIMEOUT` means the license list did not arrive in time. `PICS_CACHE_TIMEOUT` means the list arrived but the cache was not ready. The presence of `pics_idle_cutoff_ms` indicates an early stop based on sampled progress. If strict collection fails, the local diagnostic retains source error codes and available timings.
 
+## Where missing names and types come from
+
+Use the same output path for successive collections. This example reads the local Steam cache on Windows and shows the latest five published observations.
+
+```powershell
+$cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo'
+steam-library collect --local-session --no-store --strict-membership --appinfo "$cache" -o games.json
+steam-library history quality --input games.json --limit 5 --summary
+```
+
+- `collect --appinfo` accepts the [v42 shard directory](https://github.com/xPaw/SteamAppInfo#shard-files-version-42) or the older `appcache/appinfo.vdf` file (v41). Omit it to skip the cache. Only verified members with missing fields are looked up. A valid record must match its AppID and binary digest, with an entry timestamp in the past 30 days. This local freshness policy uses the entry time, independent of file modification time. Missing, stale or invalid records leave gaps open. The collector never changes existing names, types, membership, ownership or the exported client snapshot with this cache. Check `provenance` and `evidence.local_appinfo` for the fields used and the cache timestamp. The separate tag preview still requires a v41 file.
+- For the original collection, `source_quality.pics.details` groups all unique licensed apps by final cache state. A later valid record wins over an earlier empty reply. Empty-body hints describe observed flags only. The collector skips changelist polling and does not follow host hints or retry the full library. `retained_apps` counts the overlap with the output. Within that group, `missing_types` counts raw gaps and `resolved_types` counts those supplied elsewhere. Check `types_from` for the breakdown. The same fields exist for names. `source_quality.types` and `source_quality.names` cover the whole output, including `unresolved` when present.
+- `history quality` follows verified, same-account and same-scope references, newest first. It excludes failed attempts and avoids counting browser edits twice. The result cannot measure the success rate of all attempts. Omit `--summary` for JSON. Missing measurements are `null`. The default limit is 5, the maximum is 20, and the file budget is 256 MiB. A broken older link truncates the report. A changed pointer or unverifiable current observation yields no samples.
+
 ## Candidate data and completeness
 
 `GetClientAppList` is checked for response shape, account, machine session and two matching AppID sets. It has no protocol completion marker that proves semantic completeness. An unexplained removal above 20% of the previous same-account client or client-and-family library blocks publication; only adjust `--max-unexplained-removal-ratio` after checking the change.

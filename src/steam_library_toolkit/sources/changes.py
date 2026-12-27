@@ -4,7 +4,7 @@ from steam_library_toolkit.sources.reconcile import app_type
 
 
 _TYPE_SOURCES = ('client_library', 'family_library', 'licenses', 'license_file', 'web_api',
-                 'store_api', 'store_cache')
+                 'store_api', 'store_cache', 'local_appinfo')
 _EVENTS = ('added', 'absent', 'shared_to_account', 'account_to_shared', 'ownership_unknown',
            'ownership_conflict', 'ownership_incomparable', 'member_source_changed', 'app_type_changed',
            'app_type_resolved', 'app_type_unavailable', 'app_type_source_changed',

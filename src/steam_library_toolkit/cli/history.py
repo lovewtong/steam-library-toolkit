@@ -1,4 +1,4 @@
-"""Inspect library changes and failed attempts, list runs, back up, restore or prune."""
+"""Inspect library changes, source quality and failed attempts, list runs, back up, restore or prune."""
 import argparse
 from contextlib import ExitStack, suppress
 import hashlib
@@ -11,13 +11,8 @@ import tempfile
 
 from steam_library_toolkit.paths import library_target
 from steam_library_toolkit.storage.lock import collection_lock
+from steam_library_toolkit.storage.quality import DEFAULT_LIMIT, MAX_LIMIT, PUBLISHED_FILES, quality
 from steam_library_toolkit.storage.runs import manifest_path, read_generation
-
-PUBLISHED_FILES = frozenset({
-    'steam_library.json', 'steam_library.audit.json', 'classified.json', 'classified.csv',
-    'classified.md', 'steam_library_classified.json', 'classification_overrides.json', 'summary.json',
-    'missing_from_web_api.json', 'playtime_probe.json', 'client.snapshot.json',
-})
 
 
 def linked(path):
@@ -239,6 +234,32 @@ def changes_summary(report, appid=None):
                f"分类覆盖变化 {saved['classification_coverage_changed']}。")
 
 
+def quality_summary(report):
+    """Describe the verified prefix, without treating failed attempts as observations."""
+    if not report['samples']:
+        yield '没有可核验的已发布采集。请检查当前指针与原始采集文件。'
+        return
+    scope = '客户端与家庭库' if report['membership'] == 'accessible_snapshot' else '仅客户端'
+    yield f"仅统计最近 {report['sample_count']} 次已发布采集（{scope}，时间为 UTC），不含失败尝试。"
+    labels = {'client_library': '客户端', 'family_library': '家庭库', 'licenses': '许可',
+              'client_last_played_times': '游玩记录', 'web_api': 'Web API', 'license_file': '导入文件'}
+    states = {'complete': '完整', 'partial': '部分', 'unavailable': '不可用', 'invalid': '无效',
+              'account_mismatch': '账号不符'}
+    for row in report['samples']:
+        sources = '，'.join(label + states.get(row['sources'][key], '未知') for key, label in labels.items())
+        yield f"{row['collected_at'][:19].replace('T', ' ')}  库内 {row['library_apps']} 个应用。{sources}。"
+        pics = row['pics']
+        wait = '未知' if pics['wait_ms'] is None else f"{pics['wait_ms'] / 1000:g} 秒"
+        timeout = {'list': '，许可列表超时', 'cache': '，缓存超时'}.get(pics['timeout'], '')
+        values = {key: '未知' if value is None else value for key, value in pics.items()}
+        yield (f"  PICS 等待 {wait}{timeout}。许可应用数 {values['license_apps']}，缺 common {values['missing_appinfo']}。"
+               f"库内有许可 {values['retained_apps']}，缺类型 {values['missing_types']}，已补 {values['resolved_types']}。")
+    if report['state'] == 'truncated':
+        yield '更早的记录无法核验，已截断。'
+    elif report['reason'] == 'limit_reached':
+        yield '已达到本次查询上限。'
+
+
 def diagnosis_summary(report):
     """Describe one selected attempt without attributing an old failure to the current library."""
     from steam_library_toolkit.storage.recovery import recovery_hint
@@ -271,13 +292,16 @@ def diagnosis_summary(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality'):
         action = actions.add_parser(name)
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
-        if name in ('changes', 'diagnose'):
+        if name in ('changes', 'diagnose', 'quality'):
             action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
+        if name == 'quality':
+            action.add_argument('--limit', type=int, default=DEFAULT_LIMIT, metavar='N',
+                                help=f'Recent published collections only (1–{MAX_LIMIT}, default {DEFAULT_LIMIT})')
         if name == 'changes':
             action.add_argument('--previous', type=Path, help='Earlier verified library or backup (default: pinned prior collection)')
             action.add_argument('--appid', help='Show one AppID. Counts still cover the entire library.')
@@ -288,7 +312,10 @@ def main():
             action.add_argument('--apply', action='store_true', help='Remove the eligible backed-up run (default: preview)')
     args = parser.parse_args()
     try:
-        if args.action == 'changes':
+        if args.action == 'quality':
+            report = quality(args.input, limit=args.limit)
+            print('\n'.join(quality_summary(report)) if args.summary else json.dumps(report, indent=2))
+        elif args.action == 'changes':
             from steam_library_toolkit.storage.changes import changes
             value = args.appid
             if value is not None and not (value.isascii() and value.isdigit() and len(value) <= 10

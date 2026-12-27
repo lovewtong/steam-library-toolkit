@@ -10,7 +10,7 @@ from steam_library_toolkit.sources import appinfo_tags
 
 
 KEYS = [b'appinfo', b'appid', b'common', b'type', b'store_tags', b'other', b'01',
-        *(str(i).encode() for i in range(21))]
+        *(str(i).encode() for i in range(21)), b'name']
 
 
 def field(key, value):
@@ -23,8 +23,12 @@ def field(key, value):
     return struct.pack('<BI', kind, KEYS.index(key)) + data
 
 
-def payload(tags=((0, 8), (1, 44)), *, inner=10, kind=b'Game', extra=()):
-    common = [field(b'type', kind)]
+def payload(tags=((0, 8), (1, 44)), *, inner=10, kind=b'Game', name=None, extra=()):
+    common = []
+    if kind is not None:
+        common.append(field(b'type', kind))
+    if name is not None:
+        common.append(field(b'name', name))
     if tags is not None:
         common.append(field(b'store_tags', [field(str(k).encode(), v) for k, v in tags]))
     return field(b'appinfo', [field(b'appid', inner), field(b'common', common), *extra]) + b'\x08'
@@ -126,3 +130,69 @@ class AppinfoTagsTests(unittest.TestCase):
         with patch.object(Path, 'open', side_effect=PermissionError('private details')):
             result = appinfo_tags.read_appinfo_tags(self.path, {10})
         self.assertEqual(result, {10: {'state': 'invalid', 'tag_ids': [], 'updated_at': None}})
+
+
+class AppinfoDetailsTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / 'appinfo.vdf'
+
+    def read(self, *entries, ids=(10,), now=100):
+        self.path.write_bytes(cache(*entries))
+        return appinfo_tags.read_appinfo_details(self.path, set(ids), now=now)
+
+    def test_only_requested_names_and_normalized_types_leave_the_reader(self):
+        private = field(b'other', [field(b'name', b'private'), field(b'type', b'Game')])
+        data = payload([(20, 99)], name='  工具  '.encode(), kind=b'Software', extra=[private])
+        rows = self.read(entry(data), entry(payload(inner=11, name=b'hidden'), outer=11), ids=(10, 12))
+        self.assertEqual(rows, {
+            10: {'state': 'present', 'updated_at': 90, 'name': '工具', 'app_type': 'application'},
+            12: {'state': 'missing', 'updated_at': None}})
+        self.assertEqual(appinfo_tags.read_appinfo_tags(self.path, {10}, now=100)[10]['state'], 'invalid')
+
+    def test_fields_are_checked_independently(self):
+        for name in (None, b'', b' ', b' UNKNOWN ', b'Unknown App 10 ', b'\xff', b'x\n',
+                     'ab\u202ecd'.encode(), b'x' * 513, '广'.encode() * 513):
+            with self.subTest(name=name):
+                row = self.read(entry(payload(name=name, kind=b'DLC')))[10]
+                self.assertEqual(row, {'state': 'present', 'updated_at': 90, 'name': None, 'app_type': 'dlc'})
+        for kind in (None, b'', b'unknown', b'Unsupported', b'Game\x7f', b'\xff', b'Game' + b' ' * 65):
+            with self.subTest(kind=kind):
+                row = self.read(entry(payload(name=b'Title', kind=kind)))[10]
+                self.assertEqual(row, {'state': 'present', 'updated_at': 90, 'name': 'Title', 'app_type': None})
+        self.assertEqual(self.read(entry(payload(None, name=b'Unknown App 10', kind=b'unknown'))),
+                         {10: {'state': 'missing', 'updated_at': 90}})
+
+    def test_stamp_limit_only_applies_to_details(self):
+        record = entry(payload(name=b'Title'))
+        boundary = 90 + 30 * 86400
+        self.assertEqual(self.read(record, now=boundary)[10]['state'], 'present')
+        self.assertEqual(self.read(record, now=boundary + 1), {10: {'state': 'stale', 'updated_at': 90}})
+        self.assertEqual(appinfo_tags.read_appinfo_tags(self.path, {10}, now=boundary + 1)[10]['tag_ids'], [8, 44])
+        for stamp in (0, 101):
+            self.assertEqual(self.read(entry(payload(name=b'Title'), stamp=stamp)),
+                             {10: {'state': 'invalid', 'updated_at': None}})
+
+    def test_identity_digest_and_state_block_unverified_values(self):
+        damaged = bytearray(entry(payload(name=b'Title')))
+        damaged[-8] ^= 1
+        for record, state, stamp in (
+                (damaged, 'invalid', None), (entry(payload(inner=11)), 'identity_mismatch', None),
+                (entry(payload(name=b'Title'), state=1), 'missing', 90),
+                (entry(payload(name=b'Title'), state=3), 'invalid', None),
+                (entry(payload(name=77)), 'invalid', None)):
+            with self.subTest(state=state):
+                rows = self.read(record, entry(payload(inner=11), outer=11), ids=(10, 11))
+                self.assertEqual(rows[10], {'state': state, 'updated_at': stamp})
+                self.assertEqual(rows[11]['app_type'], 'game')
+
+    def test_file_guard_and_empty_selection(self):
+        read = appinfo_tags.read_appinfo_details
+        self.assertEqual(read(self.path, {10}), {10: {'state': 'missing', 'updated_at': None}})
+        self.path.write_bytes(cache(entry(payload(name=b'Title'))))
+        with patch.object(Path, 'stat', side_effect=AssertionError('unnecessary read')):
+            self.assertEqual(read(self.path, set()), {})
+        with patch.object(Path, 'stat', side_effect=[self.path.stat(), FileNotFoundError()]):
+            rows = read(self.path, {10, 11}, now=100)
+        self.assertEqual(rows, {i: {'state': 'invalid', 'updated_at': None} for i in (10, 11)})

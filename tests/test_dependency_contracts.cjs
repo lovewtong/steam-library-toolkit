@@ -166,6 +166,53 @@ test('PICS guard completes a multipart SDK request despite missing app details',
   assert.equal(user.picsCache.apps[20].appinfo.common.name, 'Fixture');
 });
 
+test('missing PICS bodies report one hint per licensed app, final cache wins across frames', async t => {
+  const {Promises} = sdkRequire('@doctormckay/stdlib');
+  const original = Promises.timeoutCallbackPromise;
+  t.mock.method(Promises, 'timeoutCallbackPromise', (_, ...args) => original(1000, ...args));
+  const common = Buffer.from('"appinfo"\n{\n"common"\n{\n"name" "Fixture"\n}\n}\0');
+  const proto = schema.CMsgClientPICSProductInfoResponse;
+  const frames = [
+    {apps: [{appid: 10}, {appid: 20}, {appid: 30}], response_pending: true, meta_data_only: true},
+    {apps: [{appid: 10, buffer: common}, {appid: 20, missing_token: true}, {appid: 40, size: 32},
+      {appid: 50}, {appid: 99}], http_host: 'private.invalid', http_min_size: 24,
+      unknown_appids: [60], response_pending: false},
+  ];
+  let sent = 0;
+  class OfflineUser extends SteamUser {
+    _send(message, payload, callback) {
+      assert.equal(message, EMsg.ClientPICSProductInfoRequest);
+      assert.equal(++sent, 1);
+      for (const frame of frames) {
+        callback.call(this, SteamUser._decodeProto(proto, proto.encode(frame).finish()));
+      }
+    }
+  }
+  const User = withPicsMetadataGuard(OfflineUser);
+  const user = new User({dataDirectory: null, enablePicsCache: true, changelistUpdateInterval: 0});
+  const ids = [10, 20, 30, 40, 50, 60];
+  await user.getProductInfo(ids, [], true);
+  assert.equal(sent, 1);
+  assert.equal(user.picsAppGaps.has(99), false);
+  user.licenses = [{package_id: 1}];
+  user.getOwnedPackages = () => [1];
+  user.picsCache.packages[1] = {packageinfo: {appids: [...ids, 10, 70, 80, 90]}};
+  user.picsCache.apps[70] = {appinfo: {common: {}}};
+  user.picsCache.apps[80] = {appinfo: {}};
+  user.picsCache.ownershipModified = Date.now();
+  const {waitForPics} = require('../src/steam_library_toolkit/resources/node_bridge/steam_licenses.cjs');
+  const result = await waitForPics(user, {started: performance.now(), timing: {}, timeout: 1000, progress() {}});
+  assert.equal(result.license_status, 'ok');
+  assert.equal(result.missing_appinfo, 7);
+  assert.equal(result.licenses[0].name, 'Fixture');
+  assert.equal(result.licenses[1].name, '');
+  assert.deepEqual(result.licenses.map(r => r.pics_detail), ['present', 'empty_body_token',
+    'empty_body_metadata', 'empty_body_http', 'empty_body', 'server_unknown', 'empty_common',
+    'missing_common', 'no_cache']);
+  assert.deepEqual(result.licenses.filter(r => r.pics_final_empty).map(r => r.appid), [20, 40, 50]);
+  assert.equal(JSON.stringify(result).includes('private.invalid'), false);
+});
+
 test('PICS guard preserves package data, callback context and non-PICS RPCs', () => {
   const header = {msg: EMsg.ClientPICSProductInfoResponse};
   const reply = {apps: [{appid: 10, buffer: null}], packages: [{packageid: 42}], response_pending: true};

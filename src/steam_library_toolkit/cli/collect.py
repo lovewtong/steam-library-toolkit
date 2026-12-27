@@ -16,11 +16,12 @@ from collections import Counter
 import socket
 
 from steam_library_toolkit.sources.reconcile import (AccountMismatchError, SourceResult, app_type,
-                           read_snapshot, reconcile, utc_now, validate_records)
+                           read_snapshot, reconcile, update_difference_types, utc_now, validate_records)
 from steam_library_toolkit.sources.auth import AuthError, collect_client, valid_steam_id64
 from steam_library_toolkit.sources.client_diagnostics import (PICS_ERRORS, check_pics_timeout, client_timing,
                                                                license_payload)
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_family_source, family_evidence_valid
+from steam_library_toolkit.sources.field_quality import collection_quality
 from steam_library_toolkit.sources.http import get_response
 from steam_library_toolkit.sources.metadata import apply_observation, coverage
 
@@ -94,10 +95,12 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
             *, use_client=False, login=False, local_session=False, account=None, machine=None,
             strict=False, audit=None, cache_dir=None, refresh_metadata=False, snapshot_output=None,
             strict_membership=False, require_sources=(), allow_candidate_membership=False, include_family=True,
-            attempt=None, pics_timeout=None):
+            attempt=None, pics_timeout=None, appinfo=None):
     # The wait policy and the publication check must see the same requirements.
     require_sources = tuple(require_sources)
     check_pics_timeout(pics_timeout)
+    if appinfo is not None and not use_client:
+        raise ValueError("--appinfo 仅适用于客户端采集")
     if pics_timeout is not None and not use_client:
         raise ValueError("--pics-timeout 仅适用于客户端采集")
     if use_client and pics_timeout is None and (strict or "licenses" in require_sources or allow_candidate_membership):
@@ -144,7 +147,7 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
                                     error_code=payload.get("error_code"), completeness=payload.get("completeness", {}),
                                     attempts=payload.get("attempts") if type(payload.get("attempts")) is int else 0)
             results.append(native_source("licenses", license_payload(native), "account_and_shared_entitlements"))
-            results.append(native_source("client_last_played_times", {"records": native.get("playtimes", []),
+            results.append(native_source("client_last_played_times", {"records": native.get("playtimes"),
                            "state": "complete" if native.get("playtime_status") == "ok" else "unavailable"}, "personal_playtime"))
             results.append(native_source("client_library", native.get("client"), "current_desktop"))
             if include_family:
@@ -254,6 +257,9 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
                     evidence['field_actions']['app_type'] = {
                         'action': 'updated', 'reason': 'observed', 'value': row['app_type']}
         library.append(row)
+    report["source_quality"] = collection_quality(library, results, report, appinfo)
+    if any(old["app_type"] != new["app_type"] for old, new in zip(raw, library, strict=True)):
+        update_difference_types(report, library, results)
     report["metadata"]["coverage_after"] = coverage(library)
     report["summary"]["types"] = dict(Counter(r["app_type"] for r in library))
     report["summary"].update(
@@ -322,6 +328,8 @@ def main():
     parser.add_argument("--history-from", type=Path, help="从同账号已核验运行继承首次观察历史")
     parser.add_argument("--refresh-metadata", action="store_true")
     parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--appinfo", type=Path, metavar="PATH",
+                        help="只读本机 appinfo 目录或 appinfo.vdf，补充已核验成员缺少的名称与类型")
     parser.add_argument("-o", "--output", type=Path, default=OUTPUT_FILE)
     parser.add_argument("--audit", type=Path, help="默认 <output>.audit.json")
     args = parser.parse_args()
@@ -338,6 +346,8 @@ def main():
     # Explicit offline file mode never reads credentials or starts the helper.
     if args.no_api and args.apps_file and not (args.login or args.local_session or args.source == "client"):
         use_client = False
+    if args.appinfo is not None and not use_client:
+        parser.error("--appinfo 仅适用于客户端采集")
     if args.pics_timeout is not None and (not use_client or not 1 <= args.pics_timeout <= 110):
         parser.error("--pics-timeout 只适用于客户端采集，范围为 1 到 110 秒")
     if (args.login or args.local_session) and not use_client:
@@ -358,6 +368,17 @@ def main():
     from steam_library_toolkit.storage.output_paths import validate_publication_paths
     from steam_library_toolkit.paths import library_target
     protected_inputs = [args.apps_file] if args.apps_file else []
+    if args.appinfo is not None:
+        from steam_library_toolkit.storage.output_paths import protect_input_file
+        locks = [p.with_suffix('.collect.lock') for p in paths]
+        locks.append(paths[0].with_suffix('.candidates.collect.lock'))
+        try:
+            protect_input_file(args.appinfo, locks)
+            if not args.no_store:
+                protect_input_file(args.appinfo, [args.cache_dir or OUTPUT_FILE.parent / '.steam_cache'])
+        except (OSError, ValueError):
+            parser.error("--appinfo 不能与采集锁或商店缓存目录重合")
+        protected_inputs.append(args.appinfo)
     if args.history_from and library_target(args.history_from) != library_target(args.output):
         protected_inputs.append(args.history_from)
     try:
@@ -383,7 +404,7 @@ def main():
                               cache_dir=args.cache_dir, refresh_metadata=args.refresh_metadata, snapshot_output=args.snapshot_out,
                               strict_membership=args.strict_membership, require_sources=args.require_source,
                               allow_candidate_membership=args.allow_candidate_membership, include_family=not args.no_family,
-                              attempt=attempt, pics_timeout=args.pics_timeout)
+                              attempt=attempt, pics_timeout=args.pics_timeout, appinfo=args.appinfo)
             if not library and not trusted_current_membership(report):
                 raise RuntimeError("未确认空库，保留原输出")
             attempt.stage = 'comparison'
@@ -443,7 +464,18 @@ def main():
     licenses = report["sources"].get("licenses", {})
     missing = licenses.get("completeness", {}).get("missing_appinfo")
     if missing:
-        print(f"提示：许可来源有 {missing} 个应用缺少 PICS 详情。许可包仍有效，名称与类型优先沿用其他来源。")
+        print(f"提示：{licenses['count']} 个许可应用中有 {missing} 个缺少 PICS 详情，可能包含库外应用。")
+    quality = report.get("source_quality", {})
+    pics = quality.get("pics", {})
+    if pics.get("state") == "complete":
+        print(f"库内有许可的应用 {pics['retained_apps']} 个。PICS 缺名称 {pics['missing_names']} 个，"
+              f"其他来源补足 {pics['resolved_names']} 个；缺类型 {pics['missing_types']} 个，"
+              f"其他来源补足 {pics['resolved_types']} 个。")
+    local = quality.get("local_appinfo", {})
+    if "requested" in local:
+        print(f"本地 appinfo：尝试 {local['requested']} 个，补足名称 {local['names']} 个、类型 {local['types']} 个。")
+    if quality:
+        print(f"全库仍缺名称 {quality['names'].get('unresolved', 0)} 个、类型 {quality['types'].get('unresolved', 0)} 个。")
     pics_error = licenses.get("error_code")
     if pics_error in PICS_ERRORS:
         print(f"提示：{PICS_ERRORS[pics_error]}。如需完整许可，请用 --require-source licenses 重试。")
