@@ -85,7 +85,8 @@ def enrich(source, output, *, cache_dir=None, refresh=False, appids=(), workers=
     source, output = library_target(source), library_target(output)
     if source == output:
         raise ValueError('ENRICH_OUTPUT_CONFLICT：补全结果必须使用独立输出路径')
-    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    from steam_library_toolkit.storage.output_paths import validate_cache_path, validate_publication_paths
+    validate_cache_path(cache_dir or CACHE_DIR)
     validate_publication_paths(output, sources=[source], error_code='ENRICH_OUTPUT_CONFLICT')
     with collection_lock(output, extra_paths=(source,)):
         if not manifest_path(source).exists():

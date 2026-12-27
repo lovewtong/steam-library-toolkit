@@ -20,8 +20,9 @@ from support import run_bundle
 class HTTPDeadlineTests(unittest.TestCase):
     def setUp(self):
         self.received = threading.Event()
+        self.first_byte = threading.Event()
         self.stopped = threading.Event()
-        received, stopped = self.received, self.stopped
+        received, first_byte, stopped = self.received, self.first_byte, self.stopped
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
@@ -35,11 +36,13 @@ class HTTPDeadlineTests(unittest.TestCase):
                         self.wfile.write(b'x' * 8192)
                         self.wfile.flush()
                         return
-                    for _ in range(150):
+                    for index in range(300):
                         if stopped.wait(.04):
                             break
                         self.wfile.write(b'x')
                         self.wfile.flush()
+                        if index == 0:
+                            first_byte.set()
                 except (ConnectionError, OSError):
                     pass
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
@@ -53,20 +56,40 @@ class HTTPDeadlineTests(unittest.TestCase):
         self.server.server_close()
         self.thread.join(timeout=2)
 
-    def test_slow_drip_obeys_total_deadline_and_reaps_worker(self):
+    def _assert_worker_deadline(self, budget, *, delay_start=False):
         processes = []
         popen = subprocess.Popen
-        def launch(*args, **kwargs):
-            process = popen(*args, **kwargs)
+
+        def launch(command, **kwargs):
+            if delay_start:
+                # Delay the real child before it imports the HTTP worker, never the parent.
+                executable, flag, module = command
+                self.assertEqual(flag, '-m')
+                command = [executable, '-c', 'import runpy, sys, time; time.sleep(10); '
+                           'runpy.run_module(sys.argv[1], run_name="__main__")', module]
+            process = popen(command, **kwargs)
             processes.append(process)
             return process
+
         started = time.monotonic()
         with patch('steam_library_toolkit.sources.http.subprocess.Popen', side_effect=launch):
-            with self.assertRaises(requests.Timeout):
-                get_response(self.url, params={}, timeout=1, total_timeout=2)
+            with self.assertRaisesRegex(requests.Timeout, 'HTTP_DEADLINE_EXCEEDED'):
+                get_response(self.url, params={}, timeout=1, total_timeout=budget)
+        elapsed = time.monotonic() - started
+        self.assertEqual(len(processes), 1)
+        self.assertIsNotNone(processes[0].poll())
+        self.assertGreaterEqual(elapsed, budget - .1)
+        self.assertLess(elapsed, budget + 1.5)
+
+    def test_cold_start_consumes_total_deadline_and_reaps_worker(self):
+        self._assert_worker_deadline(2, delay_start=True)
+        self.assertFalse(self.received.is_set())
+
+    def test_slow_drip_obeys_total_deadline_and_reaps_worker(self):
+        # Allow for cold imports on hosted runners. The body drips for up to 12 seconds.
+        self._assert_worker_deadline(5)
         self.assertTrue(self.received.is_set())
-        self.assertLess(time.monotonic() - started, 3.5)
-        self.assertTrue(all(p.poll() is not None for p in processes))
+        self.assertTrue(self.first_byte.is_set())
 
     def test_cancel_terminates_a_receiving_request(self):
         cancel = threading.Event()

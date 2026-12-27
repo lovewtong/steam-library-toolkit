@@ -24,7 +24,7 @@ class QualityHistoryTests(unittest.TestCase):
         self.output, self.publish = case.output, case.publish
         self.pointer = runs.manifest_path(self.output)
 
-    def publish_modified(self, modify):
+    def publish_modified(self, modify, *, legacy=False):
         """Change synthetic diagnostics before the publisher computes hashes."""
         write = runs.atomic_json
 
@@ -32,6 +32,10 @@ class QualityHistoryTests(unittest.TestCase):
             if path.name == 'steam_library.audit.json':
                 data = deepcopy(data)
                 modify(data)
+            elif legacy and path.name == 'steam_library.json':
+                data = deepcopy(data)
+                for row in data:
+                    row.pop('playtime_quality', None)
             write(path, data)
 
         with patch.object(runs, 'atomic_json', side_effect=writer):
@@ -103,7 +107,7 @@ class QualityHistoryTests(unittest.TestCase):
             audit['sources']['PRIVATE'] = {'state': 'complete', 'count': 10}
             audit['sources']['web_api']['error'] = 'PRIVATE'
 
-        self.publish_modified(legacy)
+        self.publish_modified(legacy, legacy=True)
         # The fourth license is a DLC outside the selected library. The
         # other three carry no names or types, resolved by client and Family.
         self.publish(dict(fixtures.payload(), missing_appinfo=3, client_timing={'pics_ms': 110000}))
@@ -120,8 +124,8 @@ class QualityHistoryTests(unittest.TestCase):
     def test_invalid_or_stale_diagnostics_cannot_create_counts_or_a_timeout(self):
         def corrupt(audit):
             audit['client_timing'] = {'pics_ms': True, 'pics_idle_cutoff_ms': 420001}
-            audit['source_quality'] = {'pics': {'retained_apps': 3, 'missing_names': True, 'resolved_names': 0,
-                                                'missing_types': 1, 'resolved_types': 2}}
+            audit['source_quality']['pics'] = {'retained_apps': 3, 'missing_names': True, 'resolved_names': 0,
+                                               'missing_types': 1, 'resolved_types': 2}
             audit['sources']['licenses']['completeness'] = {'missing_appinfo': 100}
 
         def unavailable(audit):

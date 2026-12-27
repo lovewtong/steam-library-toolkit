@@ -38,7 +38,10 @@ def play_facets(row, fields=None):
             result.update(playtime_minutes=None, playtime_state='unknown', playtime_reason='inconsistent')
         else:
             result['playtime_source'] = detail['source']
-            if 'reason' in detail:
+            # Older collections already recorded conflicts, before quality reasons existed.
+            if detail['conflict']:
+                result['playtime_reason'] = 'conflict'
+            elif 'reason' in detail:
                 result['playtime_reason'] = detail['reason']
     for key in ('is_multiplayer', 'is_controller'):
         proof = fields.get(key) if isinstance(fields, dict) else None
