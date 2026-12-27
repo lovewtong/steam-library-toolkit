@@ -67,6 +67,23 @@ test('real protobuf decoding distinguishes absent, zero and positive time', () =
   const bytes = type.encode({games: [{appid: 10}, {appid: 20, playtime_forever: 0}, {appid: 30, playtime_forever: 3}]}).finish();
   assert.deepEqual(decodePlaytime(bytes, type).map(g => g.playtime_forever), [null, 0, 3]);
 });
+test('playtime RPC accepts empty lists but rejects unrecognized, duplicate and invalid observations', () => {
+  const type = schema.CPlayer_GetLastPlayedTimes_Response;
+  const encode = games => type.encode({games}).finish();
+  assert.deepEqual(decodePlaytime(encode([]), type), []);
+  assert.throws(() => decodePlaytime(Buffer.from([0x10, 1]), type), /PLAYTIME_RESPONSE_INVALID/);
+  for (const games of [[{}], [{appid: 0}], [{appid: -1}], [{appid: 1, playtime_forever: -1}],
+    [{appid: 1, playtime_2weeks: -1}], [{appid: 1, playtime_forever: 0}, {appid: 1, playtime_forever: 20}]]) {
+    assert.throws(() => decodePlaytime(encode(games), type), /PLAYTIME_RESPONSE_INVALID/);
+  }
+});
+test('owned games requires an array when games is present and rejects duplicate IDs', async () => {
+  const owned = body => ownedGames('fixture', account, true, fetchSequence([body]));
+  assert.deepEqual((await owned({game_count: 0})).records, []);
+  await assert.rejects(() => owned({games: null, game_count: 0}), {code: 'RESPONSE_INVALID'});
+  await assert.rejects(() => owned({games: [{appid: 1}, {appid: 1, playtime_forever: 5}]}),
+    {code: 'RESPONSE_INVALID'});
+});
 test('Web API count mismatch is partial and values are whitelisted', async () => {
   await assert.rejects(() => ownedGames('secret', account, true, fetchSequence([{game_count: 3, games: []}])), {state: 'partial'});
   const r = await ownedGames('secret', account, true, fetchSequence([{game_count: 1, games: [{appid: 10, name: 'Game', playtime_forever: 0, token: 'leak'}]}]));

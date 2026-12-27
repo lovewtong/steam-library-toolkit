@@ -35,6 +35,9 @@ def validate_artifacts(rows, audit, snapshot=None):
                 or sum(r['membership']['source'] == 'client_library' for r in rows) != audit['sources']['client_library']['count']
                 or sum('family_evidence' in r for r in rows) != audit['sources']['family_library']['count']):
             raise ValueError('SCHEMA_INVALID：家庭成员与来源证据不一致')
+    if audit.get('operation') in (None, 'collection'):
+        from steam_library_toolkit.sources.playtime_quality import validate_playtime
+        validate_playtime(rows, audit)
     if 'collection_baseline' in audit:
         from steam_library_toolkit.storage.collection import validate_baseline
         validate_baseline(rows, audit)

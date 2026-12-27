@@ -51,8 +51,13 @@ async function run(mode, request = {}) {
     }
     getProductInfo() { throw Error('duplicate app download'); }
     _send(header, bytes, callback) {
-      if (mode === 'no-playtime') return;
+      if (mode === 'no-playtime') {
+        this.latePlaytime = () => callback(Buffer.from('late'), {proto: {eresult: 1}});
+        return;
+      }
       if (mode === 'unsupported') throw Error('unsupported protocol');
+      if (mode === 'denied') return callback(Buffer.from('private-access'), {proto: {eresult: 15}});
+      if (mode === 'missing-eresult') return callback(Buffer.from('private-access'), {});
       callback(Buffer.from('response'), {proto: {eresult: 1}});
     }
   }
@@ -119,12 +124,15 @@ async function run(mode, request = {}) {
 }
 
 test('unavailable experimental playtime protocol still returns license membership', async () => {
-  for (const mode of ['unsupported', 'bad-protobuf']) {
+  for (const [mode, code] of [['unsupported', 'PLAYTIME_REQUEST_FAILED'], ['denied', 'PLAYTIME_REQUEST_FAILED'],
+    ['missing-eresult', 'PLAYTIME_RESPONSE_INVALID'], ['bad-protobuf', 'PLAYTIME_RESPONSE_INVALID']]) {
     const {events, options} = await run(mode);
     const result = events.find(e => e.event === 'result');
     assert.equal(result.license_status, 'ok');
     assert.equal(result.licenses[0].appid, 10);
     assert.equal(result.playtime_status, 'failed');
+    assert.equal(result.playtime_error_code, code);
+    assert.doesNotMatch(JSON.stringify(result), /private-access|bad wire|unsupported protocol/);
     assert.equal(result.playtimes.length, 0);
     assert.equal(Object.hasOwn(result, 'access_token'), false);
     assert.equal(options[0].dataDirectory, null);
@@ -137,6 +145,7 @@ test('client playtime preserves missing fields as null', async () => {
   const {events} = await run('ok');
   const result = events.find(e => e.event === 'result');
   assert.equal(result.playtime_status, 'ok');
+  assert.equal(Object.hasOwn(result, 'playtime_error_code'), false);
   assert.equal(result.missing_appinfo, 0);
   assert.equal(result.playtimes[0].playtime_forever, 5);
   assert.equal(result.playtimes[0].playtime_2weeks, null);
@@ -300,6 +309,10 @@ test('playtime expires independently and never delays an already finished web ch
   assert.equal(r.events.at(-1).stage, 'waiting_playtimes');
   await r.advanceTo(15000);
   assert.equal(r.result().playtime_status, 'failed');
+  assert.equal(r.result().playtime_error_code, 'PLAYTIME_TIMEOUT');
+  r.user.latePlaytime();
+  assert.equal(r.events.filter(e => e.event === 'result').length, 1);
+  assert.equal(r.result().playtimes.length, 0);
   assert.equal(r.result().license_status, 'ok');
   assert.equal(r.result().client_timing.playtime_ms, 15000);
 });

@@ -139,7 +139,7 @@ async function ownedGames(token, account, expanded, fetcher, policy) {
   const body = await call('IPlayerService', 'GetOwnedGames', token, {steamid: account, include_appinfo: 'true',
     include_played_free_games: String(expanded), include_free_sub: String(expanded), skip_unvetted_apps: String(!expanded)}, fetcher, policy);
   if (!Object.hasOwn(body, 'games') && !Object.hasOwn(body, 'game_count')) throw new SourceError('WEB_API_PRIVATE', 'invalid');
-  const games = records(body.games ?? []);
+  const games = records(Object.hasOwn(body, 'games') ? body.games : []);
   if (Object.hasOwn(body, 'game_count') && body.game_count !== games.length) throw new SourceError('WEB_API_COUNT_MISMATCH', 'partial');
   return {state: 'complete', records: games};
 }

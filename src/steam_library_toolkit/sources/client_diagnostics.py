@@ -8,6 +8,13 @@ PICS_ERRORS = {
     "PICS_CACHE_INVALID": "无法读取本次 PICS 缓存",
 }
 
+PLAYTIME_ERRORS = {
+    "PLAYTIME_TIMEOUT": "等待个人游玩记录超时",
+    "PLAYTIME_REQUEST_FAILED": "个人游玩记录请求失败",
+    "PLAYTIME_RESPONSE_INVALID": "个人游玩记录响应无效",
+    "PLAYTIME_UNAVAILABLE": "个人游玩记录暂不可用",
+}
+
 # Monotonic durations in milliseconds. The parallel stages overlap.
 TIMING_KEYS = ("cm_ms", "authenticated_ms", "web_session_ms", "web_sources_ms",
                "license_list_ms", "pics_ms", "pics_limit_ms", "pics_idle_cutoff_ms", "playtime_ms")
@@ -19,6 +26,21 @@ def client_timing(source):
         return {}
     return {key: raw[key] for key in TIMING_KEYS
             if type(raw.get(key)) is int and 0 <= raw[key] <= 420_000}
+
+
+def playtime_payload(native):
+    """Keep a successful empty list distinct from failures, including older helpers."""
+    status = native.get("playtime_status")
+    records = native.get("playtimes")
+    code = native.get("playtime_error_code")
+    if status == "ok" and isinstance(records, list) and code is None:
+        return {"state": "complete", "records": records}
+    if status not in (None, "failed") or records not in (None, []):
+        code = "PLAYTIME_RESPONSE_INVALID"
+    elif not isinstance(code, str) or code not in PLAYTIME_ERRORS:
+        code = "PLAYTIME_UNAVAILABLE"
+    state = "invalid" if code == "PLAYTIME_RESPONSE_INVALID" else "unavailable"
+    return {"state": state, "error_code": code}
 
 
 def license_payload(native):

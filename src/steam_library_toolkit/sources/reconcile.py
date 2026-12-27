@@ -131,10 +131,12 @@ def read_snapshot(path, expected_account=None):
     return SourceResult("license_file", validate_records(records), scope="unbound_snapshot", freshness={"state": "unknown"})
 
 
+PLAYTIME_SOURCES = ("web_api", "client_last_played_times", "client_library", "licenses", "license_file")
+
+
 def resolve_playtime(found, providers, field_name):
     evidence = {}
-    order = ("web_api", "client_last_played_times", "client_library", "licenses", "license_file")
-    for name in order:
+    for name in PLAYTIME_SOURCES:
         value = found.get(name, {}).get(field_name)
         if value is not None:
             evidence[name] = {"value": value, "observed_at": providers[name].fetched_at,

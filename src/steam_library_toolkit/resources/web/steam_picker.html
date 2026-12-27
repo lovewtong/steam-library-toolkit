@@ -239,7 +239,16 @@
       const tri = value => value === true ? '是' : value === false ? '否' : '未知';
       const prefix = {historical: '历史 ', unverified: '旧格式未核验 '}[game.playtime_state] || '';
       const duration = timeBand(game) === 'unknown' ? '未知' : prefix + game.playtime_minutes + ' 分钟';
-      return `<div class="meta">时长：${escapeHtml(duration)} · 手柄：${tri(game.is_controller)} · 多人：${tri(game.is_multiplayer)}</div>`;
+      const reasons = {no_personal_record:'个人来源均无记录', field_unreported:'记录缺总时长',
+        incomplete_lookup:'个人来源未全部可用', not_requested:'未查询个人来源',
+        inconsistent:'证据不一致', conflict:'来源冲突'};
+      const sources = {web_api:'Web API', client_last_played_times:'个人游玩记录',
+        client_library:'客户端', license_file:'历史快照', licenses:'许可'};
+      const reason = Object.hasOwn(reasons, game.playtime_reason) ? reasons[game.playtime_reason] : '';
+      const source = Object.hasOwn(sources, game.playtime_source) ? sources[game.playtime_source] : '';
+      const note = [reason, source].filter(Boolean).join(' · ');
+      const total = note ? duration + '（' + note + '）' : duration;
+      return `<div class="meta">时长：${escapeHtml(total)} · 手柄：${tri(game.is_controller)} · 多人：${tri(game.is_multiplayer)}</div>`;
     }
 
     function distinct(arr) {

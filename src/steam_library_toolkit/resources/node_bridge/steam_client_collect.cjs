@@ -129,14 +129,16 @@ process.stdin.on('end', async () => {
         finish();
       });
       startWeb();
-      function recordPlaytime(rows) {
+      function recordPlaytime(rows, errorCode) {
         if (done || playtimes) return;
         clearTimeout(timer);
         timing.playtime_ms = elapsed();
-        playtimes = {playtimes: rows ?? [], playtime_status: rows == null ? 'failed' : 'ok'};
+        playtimes = errorCode
+          ? {playtimes: [], playtime_status: 'failed', playtime_error_code: errorCode}
+          : {playtimes: rows, playtime_status: 'ok'};
         finish();
       }
-      const timer = setTimeout(() => recordPlaytime(null), 15000);
+      const timer = setTimeout(() => recordPlaytime(null, 'PLAYTIME_TIMEOUT'), 15000);
       try {
         // steam-user does not register this RPC in _sendUnified; encode/decode explicitly.
         const schema = require('steam-user/protobufs/generated/_load.js');
@@ -145,13 +147,15 @@ process.stdin.on('end', async () => {
           proto: {target_job_name: 'Player.ClientGetLastPlayedTimes#1'}},
         schema.CPlayer_GetLastPlayedTimes_Request.encode({min_last_played: 0}).finish(), (raw, header) => {
           if (done || playtimes) return;
-          let rows = null;
+          if (!Number.isInteger(header?.proto?.eresult)) return recordPlaytime(null, 'PLAYTIME_RESPONSE_INVALID');
+          if (header.proto.eresult !== 1) return recordPlaytime(null, 'PLAYTIME_REQUEST_FAILED');
+          let rows;
           try {
-            if (header.proto?.eresult === 1) rows = decodePlaytime(raw, schema.CPlayer_GetLastPlayedTimes_Response);
-          } catch (_) { /* malformed optional response */ }
+            rows = decodePlaytime(raw, schema.CPlayer_GetLastPlayedTimes_Response);
+          } catch (_) { return recordPlaytime(null, 'PLAYTIME_RESPONSE_INVALID'); }
           recordPlaytime(rows);
         });
-      } catch (_) { recordPlaytime(null); }
+      } catch (_) { recordPlaytime(null, 'PLAYTIME_REQUEST_FAILED'); }
     });
     // A distinct session ID avoids replacing the desktop session on the same IP.
     emit({event: 'progress', stage: 'connecting_cm'});

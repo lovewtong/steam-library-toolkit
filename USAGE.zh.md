@@ -170,6 +170,19 @@ steam-library history quality --input games.json --limit 5 --summary
 - 原始采集审计中的 `source_quality.pics.details` 按最终缓存状态统计全部许可应用，每个 AppID 只算一次。后续收到的有效详情优先于先前的空响应。空正文标记只说明观察到了什么。采集器关闭变更列表轮询，不跟随响应中的主机提示，也不重拉整库。`retained_apps` 是许可应用与输出库的交集。其中 `missing_types` 是 PICS 原本缺类型的数量，`resolved_types` 是其他来源补足的数量，`types_from` 列出补足来源。名称也有对应统计。查看全库最终情况时，用 `source_quality.types` 和 `source_quality.names`，仍缺的字段记为 `unresolved`。
 - `history quality` 从新到旧沿已校验的历史引用查看同账号、同范围的采集。失败尝试不计入样本，网页校正和撤回也不会重复计数，因此无法据此计算全部尝试的成功率。去掉 `--summary` 可读 JSON，缺失指标为 `null`。默认 5 次，最多 20 次，文件预算 256 MiB。遇到断链时只返回已核验部分，当前指针变动或当前采集无法核验时不返回样本。
 
+### 查询缺失时长和采集稳定性
+
+```sh
+steam-library history stability --input games.json --limit 10 --summary
+steam-library history stability --input games.json --appid 123 --summary
+```
+
+只有个人来源明确返回 0，时长才是零。拥有许可或可从家庭库借用都无法说明你玩过多久。来源正常返回时，也可能没有这款应用或没有总时长字段。如果来源被关闭或请求失败，查询就不完整。页面会解释这些情况，审计文件按来源分别记录。两个个人来源数值冲突时优先显示 Web API，同时保留两份观测。历史快照单独标记。
+
+第一条命令沿用 `history quality` 的核验范围和读取上限，统计覆盖的 UTC 日期、正常及降级发布次数。只有能关联到原采集和对应时间段的本地失败记录才会计入。诊断缺失、损坏或目录项超过 256 个时，统计会注明限制。最近一次匹配失败后恢复正常发布，只能说明采集流程恢复，无法证明所有字段都已恢复，也无法计算全部尝试的成功率。
+
+第二条命令可把 `123` 换成要查的 AppID。去掉 `--summary` 可读 JSON。应用新增和本次未见单独统计，不能据此断定失去许可。来源冲突、历史值和证据不一致的记录不参与分钟数增减比较。程序不会把过去的时长填入本次缺失的记录。两条命令只读，不会启动定时采集。
+
 ## 候选数据与完整性
 
 `GetClientAppList` 会检查响应结构、账号、机器会话和两次相同的 AppID 集合，但没有能证明语义完整性的协议完成标记。相对同账号上次客户端库或客户端与家庭合并库，未解释的移除比例超过 20% 会阻止发布；应核对变化后再调整 `--max-unexplained-removal-ratio`。
