@@ -23,7 +23,9 @@ class StabilityTests(unittest.TestCase):
         case.setUp()
         self.output, self.publish = case.output, case.publish
         self.pointer = runs.manifest_path(self.output)
-        self.root = case.root / '.games.failed-runs'
+        # library_target resolves the parent (e.g. /var -> /private/var on macOS).
+        # Match that path when simulating a linked root, attempt or file.
+        self.root = case.root.resolve() / '.games.failed-runs'
 
     def cli(self, *flags):
         args = ['history', 'stability', '--input', str(self.pointer), *flags]
@@ -34,7 +36,7 @@ class StabilityTests(unittest.TestCase):
             self.assertNotIn(value, out.getvalue())
         return out.getvalue() if '--summary' in flags else json.loads(out.getvalue())
 
-    def fail(self, **changes):
+    def publish_failure(self, **changes):
         before = self.pointer.read_bytes()
         existing = set(self.root.glob('*/diagnostic.json'))
         data = dict(fixtures.observation(), license_status='failed', license_error_code='PICS_CACHE_TIMEOUT')
@@ -107,11 +109,11 @@ class StabilityTests(unittest.TestCase):
                     patch('steam_library_toolkit.sources.reconcile.utc_now', return_value=stamp):
                 self.publish(data)
         publish(1, dict(fixtures.observation(), client_timing={'pics_ms': 0}))
-        first = self.fail(started_at='2024-01-02T08:00:00Z', finished_at='2024-01-02T08:30:00Z')
+        first = self.publish_failure(started_at='2024-01-02T08:00:00Z', finished_at='2024-01-02T08:30:00Z')
         os.utime(first, (1, 1))
         publish(2, dict(fixtures.observation(), license_status='failed'))
         self.assertIsNone(self.cli()['latest_recovery_at'])
-        self.fail(started_at='2024-01-04T01:00:00Z', finished_at='2024-01-04T02:30:00Z')
+        self.publish_failure(started_at='2024-01-04T01:00:00Z', finished_at='2024-01-04T02:30:00Z')
         data = fixtures.observation()
         data['playtimes'] = [{'appid': fixtures.REFS[0], 'playtime_forever': 19}]
         publish(4, data)
@@ -138,7 +140,7 @@ class StabilityTests(unittest.TestCase):
 
     def test_first_normal_publication_after_latest_failure_can_follow_a_degraded_one(self):
         self.publish(fixtures.observation())
-        self.fail()
+        self.publish_failure()
         self.publish(dict(fixtures.observation(), license_status='failed'))
         self.publish(fixtures.observation())
         self.publish(fixtures.observation())
@@ -146,7 +148,7 @@ class StabilityTests(unittest.TestCase):
         self.assertEqual(report['latest_recovery_at'], report['samples'][1]['collected_at'])
         # The failure lies before this narrower window.
         self.assertIsNone(self.cli('--limit', '3')['latest_recovery_at'])
-        self.fail()
+        self.publish_failure()
         self.assertIsNone(self.cli()['latest_recovery_at'])
         self.publish(dict(fixtures.observation(), license_status='failed'))
         self.assertIsNone(self.cli()['latest_recovery_at'])
@@ -156,7 +158,7 @@ class StabilityTests(unittest.TestCase):
 
     def test_future_collection_cannot_extend_history_or_count_as_recovery(self):
         self.publish(fixtures.observation())
-        self.fail()
+        self.publish_failure()
         self.publish(fixtures.observation())
         with patch.object(stability, 'utc_now', return_value='2000-01-01T00:00:00Z'), \
                 patch.object(stability, '_scan', side_effect=AssertionError('unverified time window')):
@@ -170,7 +172,7 @@ class StabilityTests(unittest.TestCase):
 
     def test_only_valid_failure_source_projections_count_toward_recovery(self):
         self.publish(fixtures.observation())
-        path = self.fail()
+        path = self.publish_failure()
         sources = json.loads(path.read_bytes())['sources']
         self.publish(fixtures.observation())
         client = sources['client_library']
@@ -201,8 +203,8 @@ class StabilityTests(unittest.TestCase):
             {'started_at': '1999-01-01T00:00:01Z'}, {'finished_at': '9999-01-01T00:00:00Z'},
         )
         for changes in cases:
-            self.fail(**changes)
-        late = self.fail()
+            self.publish_failure(**changes)
+        late = self.publish_failure()
         self.publish(fixtures.observation())
         self.change(late, finished_at=datetime.now(timezone.utc).isoformat())
         report = self.cli()
@@ -215,8 +217,8 @@ class StabilityTests(unittest.TestCase):
         self.publish(fixtures.observation())
         correct(self.output, 1, '策略')
         edit, _ = runs.read_generation(self.output)
-        self.fail()
-        self.fail()
+        self.publish_failure()
+        self.publish_failure()
         correct(self.output, 1)
         self.publish(fixtures.observation())
         report = self.cli()
@@ -232,14 +234,16 @@ class StabilityTests(unittest.TestCase):
         self.publish(fixtures.observation())
         self.assertEqual(self.cli()['diagnostics']['state'], 'missing')
         self.assertFalse(self.root.exists())
-        path = self.fail()
+        path = self.publish_failure()
         for linked in (self.root, path.parent, path):
             with self.subTest(link=linked.name), patch.object(Path, 'is_junction', lambda p: p == linked):
-                self.assertIsNone(self.cli()['diagnostics']['matched'])
+                diagnostics = self.cli()['diagnostics']
+                self.assertEqual(diagnostics['state'], 'unavailable' if linked == self.root else 'partial')
+                self.assertIsNone(diagnostics['matched'])
         (self.output.parent / 'alias.json').hardlink_to(path)
-        self.fail().write_bytes(b'{' + b' ' * 65536)
-        self.fail().write_bytes(b'PRIVATE')
-        self.fail()
+        self.publish_failure().write_bytes(b'{' + b' ' * 65536)
+        self.publish_failure().write_bytes(b'PRIVATE')
+        self.publish_failure()
         report = self.cli()
         self.assertEqual(report['diagnostics']['state'], 'partial')
         self.assertEqual(report['diagnostics']['matched'], 1)
@@ -255,7 +259,7 @@ class StabilityTests(unittest.TestCase):
         self.publish(fixtures.observation())
         old, _ = runs.read_generation(self.output)
         self.publish(fixtures.observation())
-        self.fail()
+        self.publish_failure()
         (old / 'classified.json').unlink()
         self.assertEqual(self.cli()['state'], 'truncated')
         raw = self.pointer.read_bytes()
