@@ -132,15 +132,19 @@ def record_attempt(attempt, report):
                   post_publish_issue=attempt.published and (error is not None or attempt.export_warning)), previous=first)
 
 
-def attempts(path, *, days=30, limit=10):
-    """Count by start time across this output path, never infer an account from a failed login."""
+def _window(days, limit):
     if type(days) is not int or not 1 <= days <= 365 or type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError('Use --days 1–365 and --limit 1–100')
-    path = Path(path)
     now = datetime.now(timezone.utc)
     earliest = (now - timedelta(days=days)).isoformat()
-    result = dict(scope='output_path', days=days, since=earliest, as_of=now.isoformat(),
-                  counts=None, errors=None, by_scope=None, invalid=None, samples=[])
+    return dict(scope='output_path', days=days, since=earliest, as_of=now.isoformat(),
+                counts=None, errors=None, by_scope=None, invalid=None, samples=[])
+
+
+def attempts(path, *, days=30, limit=10):
+    """Count by start time across this output path, never infer an account from a failed login."""
+    result = _window(days, limit)
+    path = Path(path)
     try:
         root = directory(library_target(path))
         if _linked(path) or _linked(root):
@@ -162,10 +166,14 @@ def attempts(path, *, days=30, limit=10):
             row = _read_file(root / name, MAX_BYTES)
             if not _valid(row, key) or (row['finished_at'] or row['started_at']) > result['as_of']:
                 raise ValueError
-            if row['started_at'] >= earliest:
-                rows.append(row)
+            rows.append(row)
         except _INVALID:
             invalid += 1
+    return _summarize(result, rows, limit, invalid)
+
+
+def _summarize(result, records, limit, invalid=0):
+    rows = [r for r in records if r['started_at'] >= result['since']]
     rows.sort(key=lambda r: (r['started_at'], r['run_id']), reverse=True)
     counts = {k: 0 for k in OUTCOMES}
     errors = Counter()

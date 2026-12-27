@@ -281,6 +281,8 @@ def _app_minutes(item):
 
 def attempts_summary(report):
     """Path activity includes attempts that could not authenticate."""
+    if 'archive' in report:
+        yield f"备份共 {report['archive']['records']} 条，SHA-256 摘要一致。摘要不证明文件来源。"
     yield f"最近 {report['days']} 天此输出路径的采集记录，可能涉及不同账号。"
     if report['counts'] is None:
         yield {'missing': '还没有采集尝试记录。', 'unavailable': '尝试记录目录无法安全读取。',
@@ -294,8 +296,10 @@ def attempts_summary(report):
     for scope, label in (('accessible_snapshot', '含家庭库'), ('client_snapshot', '仅客户端')):
         group = report['by_scope'].get(scope)
         if group and group['current_rate'] is not None:
+            rate = group['current_rate']
+            percent = '<0.1%' if 0 < rate < .001 else '>99.9%' if .999 < rate < 1 else f'{rate:.1%}'
             yield (f"{label}的已记录有效尝试中，正式库发布 {group['current']}/{group['eligible']}"
-                   f"（{group['current_rate']:.1%}，含降级，不含取消或输出占用）。")
+                   f"（{percent}，含降级，不含取消或输出占用）。")
     for row in report['samples']:
         code = '  ' + row['error_code'] if row['error_code'] else ''
         outcome = {'ok': '正常发布', 'degraded': '降级发布', 'candidate': '仅候选', 'failed': '失败',
@@ -392,15 +396,23 @@ def diagnosis_summary(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality', 'stability', 'attempts'):
-        action = actions.add_parser(name)
-        action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
-        if name in ('backup', 'restore'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality', 'stability', 'attempts',
+                 'archive-attempts', 'verify-attempts', 'restore-attempts'):
+        creates_copy = name in ('archive-attempts', 'restore-attempts')
+        action = actions.add_parser(name, allow_abbrev=not creates_copy)
+        archive_input = name in ('verify-attempts', 'restore-attempts')
+        action.add_argument('--input', required=True, type=Path,
+                            help='Attempt archive' if archive_input else 'Library or current pointer')
+        if name in ('backup', 'restore', 'restore-attempts'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
-        if name == 'attempts':
+        if name == 'archive-attempts':
+            action.add_argument('--to', required=True, type=Path, help='New JSON Lines archive file')
+        if creates_copy:
+            action.add_argument('--apply', action='store_true', help='Create a new copy (default: preview)')
+        if name in ('attempts', 'verify-attempts'):
             action.add_argument('--days', type=int, default=30, help='Look back 1–365 days by start time (default 30)')
             action.add_argument('--limit', type=int, default=10, help='Show 1–100 recent attempts (default 10)')
-        if name in ('changes', 'diagnose', 'quality', 'stability', 'attempts'):
+        if name in ('changes', 'diagnose', 'quality', 'stability', 'attempts', 'verify-attempts'):
             action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
         if name in ('quality', 'stability'):
             action.add_argument('--limit', type=int, default=DEFAULT_LIMIT, metavar='N',
@@ -422,9 +434,15 @@ def main():
                                           and 0 < int(value) <= 0xffffffff):
                 parser.error('--appid must be an integer from 1 to 4294967295')
             appid = int(value) if value else None
-        if args.action == 'attempts':
+        if args.action in ('archive-attempts', 'restore-attempts'):
+            from steam_library_toolkit.storage.attempt_archive import archive_attempts, restore_attempts
+            action = archive_attempts if args.action == 'archive-attempts' else restore_attempts
+            print(json.dumps(action(args.input, args.to, apply=args.apply), indent=2))
+        elif args.action in ('attempts', 'verify-attempts'):
+            from steam_library_toolkit.storage.attempt_archive import verify_attempts
             from steam_library_toolkit.storage.attempts import attempts
-            report = attempts(args.input, days=args.days, limit=args.limit)
+            query = attempts if args.action == 'attempts' else verify_attempts
+            report = query(args.input, days=args.days, limit=args.limit)
             print('\n'.join(attempts_summary(report)) if args.summary else json.dumps(report, indent=2))
         elif args.action == 'stability':
             from steam_library_toolkit.storage.stability import stability

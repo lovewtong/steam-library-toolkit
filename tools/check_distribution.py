@@ -233,7 +233,8 @@ def main():
         run([sys.executable, '-m', 'build', '--wheel', '--outdir', direct, build_source])
         payload = package_bytes(wheel)
         assert payload == package_bytes(next(direct.glob('*.whl'))), 'sdist/wheel resource drift'
-        required = ['resources/web/steam_picker.html', 'resources/rules/CLASSIFICATION_RULES.md',
+        required = ['resources/web/steam_picker.html', 'resources/web/picker.js', 'resources/web/health.js',
+                    'resources/rules/CLASSIFICATION_RULES.md',
                     'resources/rules/classification_overrides.json', 'resources/rules/gameplay_evidence.json',
                     'resources/node_bridge/package.json',
                     'resources/node_bridge/package-lock.json', 'sources/http_worker.py', 'resources/build-info.json']

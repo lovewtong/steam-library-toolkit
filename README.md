@@ -60,12 +60,14 @@ Run these commands from the project root, with Steam online and signed in.
 ```powershell
 .\.venv\Scripts\python.exe steam_collect.py --local-session --no-store --strict-membership -o outputs/library.json
 .\.venv\Scripts\python.exe steam_enrich.py --input outputs/library.json -o outputs/enriched.json
-.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --also-input outputs/library.json
 ```
 
 The first command collects the library and creates its audit and classification files. The second adds store metadata. A large library can take several minutes on the first pass; later runs reuse the cache. The last command opens the browser interface. Press `Ctrl+C` in the terminal to stop the server.
 
 `--strict-membership` requires a live client list and a checked family source. Use `--no-family` with a separate output for client-only collection. If local authentication fails, use `--login` instead of `--local-session` to sign in with a QR code.
+
+In the development build, select `library.json` in the picker and open **库健康与采集历史** to check missing playtime, source failures and past collections. Choose `enriched.json` to browse store metadata. See the [usage guide](USAGE.md) for attempt logs and backups.
 
 ### Adjust classifications
 

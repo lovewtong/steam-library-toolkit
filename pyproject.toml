@@ -35,7 +35,7 @@ include = ["steam_library_toolkit*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-steam_library_toolkit = ["resources/build-info.json", "resources/web/*.html", "resources/schemas/*.json", "resources/rules/*.json", "resources/node_bridge/*.cjs"]
+steam_library_toolkit = ["resources/build-info.json", "resources/web/*.html", "resources/web/*.js", "resources/schemas/*.json", "resources/rules/*.json", "resources/node_bridge/*.cjs"]
 
 [tool.setuptools.exclude-package-data]
 "*" = ["*.local.json", "config_local.json", ".env", "*.audit.json", "*.snapshot.json", "*.current.json", "*.candidates.json", "resources/*/*.local.json", "resources/*/config_local.json", "resources/*/.env", "resources/*/*.audit.json", "resources/*/*.snapshot.json", "resources/*/*.current.json", "resources/*/*.candidates.json"]

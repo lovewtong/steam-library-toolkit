@@ -18,6 +18,6 @@ include legacy/README.md legacy/package.json legacy/package-lock.json
 include legacy/classify_steam.js legacy/import_script.js legacy/steam_sync_leveldb.js
 prune legacy/node_modules
 recursive-include .github *.yml
-recursive-include src/steam_library_toolkit/resources *.html *.json *.cjs
+recursive-include src/steam_library_toolkit/resources *.html *.json *.cjs *.js
 # Git ignore rules do not apply to source distributions.
 global-exclude *.local.json config_local.json .env *.audit.json *.snapshot.json *.current.json *.candidates.json

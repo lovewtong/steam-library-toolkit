@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 from steam_library_toolkit.classification.five import classify_one
@@ -163,6 +164,8 @@ class PickerLibrary:
 
 def create_server(library, port=8765, *, extra_libraries=()):
     libraries = {str(i): item for i, item in enumerate((library, *extra_libraries))}
+    scripts = {"/picker.js": RESOURCES / "web/picker.js", "/health.js": RESOURCES / "web/health.js"}
+    health_scan = Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -175,7 +178,7 @@ def create_server(library, port=8765, *, extra_libraries=()):
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
             try:
                 self.end_headers()
                 if self.command != "HEAD":
@@ -201,6 +204,21 @@ def create_server(library, port=8765, *, extra_libraries=()):
             route = urlsplit(self.path).path
             if route in ("/", "/index.html"):
                 return self.respond(200, (RESOURCES / "web/steam_picker.html").read_bytes(), "text/html; charset=utf-8")
+            if route in scripts:
+                try:
+                    content = scripts[route].read_bytes()
+                except OSError:
+                    return self.respond(503, '{"error":"RESOURCE_UNAVAILABLE"}')
+                return self.respond(200, content, "text/javascript; charset=utf-8")
+            if route == "/api/health":
+                from steam_library_toolkit.web.health import health_response
+                if not health_scan.acquire(blocking=False):
+                    return self.respond(429, '{"error":"HEALTH_BUSY"}')
+                try:
+                    status, report = health_response(self.path, libraries)
+                finally:
+                    health_scan.release()
+                return self.respond(status, json.dumps(report))
             if route == "/api/libraries":
                 choices = []
                 if len(libraries) > 1:

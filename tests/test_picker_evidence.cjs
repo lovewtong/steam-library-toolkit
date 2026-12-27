@@ -4,8 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '../src/steam_library_toolkit/resources/web/steam_picker.html'), 'utf8');
-function createPage() {
+const web = path.join(__dirname, '../src/steam_library_toolkit/resources/web');
+const html = fs.readFileSync(path.join(web, 'steam_picker.html'), 'utf8');
+const scripts = [...html.matchAll(/<script src="\/(\w+\.js)"><\/script>/g)]
+  .map(([, file]) => fs.readFileSync(path.join(web, file), 'utf8'));
+function createPage(sources = scripts) {
   const elements = new Map();
   const document = {
     getElementById(id) {
@@ -13,6 +16,8 @@ function createPage() {
         value: '', events: {},
         addEventListener(event, listener) { this.events[event] = listener; },
         replaceChildren(...options) { this.options = options; },
+        add(option) { this.options.push(option); },
+        setAttribute(name, value) { this[name] = value; },
         showModal() { this.open = true; },
         close() { this.open = false; },
         focus() {},
@@ -27,7 +32,7 @@ function createPage() {
   };
   function Option(label, value) { this.label = label; this.value = value; }
   const context = vm.createContext({document, Option, setTimeout, clearTimeout, fetch: () => new Promise(() => {})});
-  vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+  for (const source of sources) vm.runInContext(source, context);
   return {context, elements, el: document.getElementById};
 }
 
@@ -743,4 +748,167 @@ test('coverage notes, degraded source and failure guidance belong only to the ac
   assert.equal(el('sourceNotice').hidden,true);
   assert.equal(el('failedAttempt').hidden,true);
   assert.equal(el('evidenceContext').hidden,true);
+});
+
+test('missing optional health script cannot break game browsing',async()=>{
+  const {context,el}=createPage(scripts.slice(-1));
+  context.fetch=async()=>({ok:true,json:async()=>({games:[],run:{run_id:'current'},activity:sampleActivity([])})});
+  await context.loadLibrary();
+  assert.equal(el('healthOpen').hidden,true);
+  assert.match(el('run').textContent,/current/);
+  assert.equal(el('activity').hidden,false);
+});
+
+// The picker boots with only the current library. Expensive views are opened explicitly.
+function healthFixture() {
+  const page = createPage();
+  const {context,el} = page;
+  const runs = {run_id:'a'.repeat(32),status:'ok',membership:'accessible_snapshot'};
+  const app = {name:'<img src=x>',appid:'33'};
+  const requests = [];
+  const clock = {minutes:0,source:'web_api',observed_at:'2026-05-10T02:00:00Z'};
+  const sample = {collected_at:'2026-05-11T03:00:00Z',library_apps:4,status:'ok',alerts:['playtime_lost'],
+    sources:{client_last_played_times:'complete',web_api:'complete'},
+    playtime:{known_zero:1,known_nonzero:2,unknown:1,inconsistent:0,conflicts:1,historical:0},
+    playtime_changes:{unknown_to_known:1,known_to_unknown:1},matched_failures_after:null,
+    pics:{wait_ms:0,missing_appinfo:null},app_playtime:{state:'unknown'}};
+  const report = {state:'available',reason:'limit_reached',membership:runs.membership,sample_count:1,
+    utc_dates:1,published:{ok:1,degraded:0},samples:[sample],diagnostics:{state:'partial',matched:null},
+    last_known_playtime:clock,latest_recovery_at:sample.collected_at};
+  const log = {state:'scanned',days:7,counts:{ok:1,degraded:1,failed:1,unfinished:0},
+    samples:[{outcome:'failed',stage:'membership',error_code:'<script>',scope:'client_snapshot'}],
+    by_scope:{client_snapshot:{eligible:3,current:2,current_rate:2/3},
+      candidate_sources:{eligible:0,current:0,current_rate:null}}};
+  const api = vm.runInContext('health',context);
+  api.bind(runs,[app]);
+  context.fetch=async(url,opts)=>{
+    requests.push(url);
+    assert.equal(opts.cache,'no-store');
+    return {ok:true,json:async()=>url.includes('view=attempts')?log:report};
+  };
+  return {...page, api, requests, report, log, app, runs, body:()=>el('healthBody').innerHTML};
+}
+
+test('health is opt-in, follows the selected run and keeps partial diagnostics unknown',async()=>{
+  const {api,requests,report,body,el,runs}=healthFixture();
+  assert.equal(requests.length,0);
+  assert.equal(el('health').hidden,true);
+  await el('healthOpen').events.click();
+  assert.equal(requests[0],'/api/health?library=0&run_id='+runs.run_id+'&view=history&limit=10');
+  assert.match(body(),/75%.*3 \/ 4/);
+  assert.match(body(),/零分钟 1/);
+  assert.match(body(),/冲突 1/);
+  assert.match(body(),/关联失败次数未知/);
+  assert.doesNotMatch(body(),/恢复正常发布/);
+  assert.match(el('healthStatus').textContent,/所选上限/);
+  report.state='truncated';
+  report.diagnostics={state:'scanned',matched:1};
+  el('healthLimit').value='20';
+  await el('healthLimit').events.change();
+  assert.match(requests.at(-1),/limit=20$/);
+  assert.match(el('healthStatus').textContent,/无法继续核验/);
+  assert.match(body(),/恢复正常发布/);
+  for (const run of [null,{...runs,membership:'candidate_union'},{...runs,status:'legacy_unverified'}]){
+    api.bind(run,[]);
+    assert.equal(el('healthOpen').hidden,true);
+    assert.equal(body(),'');
+    await api.open();
+  }
+  assert.equal(requests.length,2);
+});
+
+test('a game drilldown labels historical zero without backfilling, HTML or unrelated library alerts',async()=>{
+  const {api,report,body,el,requests}=healthFixture();
+  await api.open('33');
+  assert.match(requests.at(-1),/appid=33$/);
+  assert.match(body(),/&lt;img src=x&gt;.*本次时长.*未知.*上次已核验的个人时长 · 0 分钟.*Web API.*没有填入/s);
+  assert.doesNotMatch(body(),/<img|时长变为未知/);
+  report.samples[0].app_playtime={state:'historical',minutes:null};
+  await el('healthUpdate').events.click();
+  assert.match(body(),/仅历史记录/);
+  assert.doesNotMatch(body(),/上次已核验|null 分钟/);
+  await el('healthAttempts').events.click();
+  assert.doesNotMatch(requests.at(-1),/appid=|limit=/);
+});
+
+test('attempt windows, partial totals and unfinished attempts cannot invent a publication rate',async()=>{
+  const {api,log,body,el,requests}=healthFixture();
+  await api.open();
+  await el('healthAttempts').events.click();
+  assert.match(body(),/2 \/ 3 · 66\.7%/);
+  assert.match(el('healthStatus').textContent,/多个账号/);
+  assert.doesNotMatch(body(),/<script>/);
+  assert.match(body(),/&lt;script&gt;/);
+  el('healthDays').value='30';
+  const scope = log.by_scope.client_snapshot;
+  for (const [n,shown] of [[4095,'&gt;99.9%'],[1,'&lt;0.1%'],[0,'0%'],[4096,'100%']]) {
+    Object.assign(scope,{current:n,eligible:4096,current_rate:n/4096});
+    await el('healthUpdate').events.click();
+    assert.ok(body().includes(n+' / 4096 · '+shown));
+  }
+  log.counts.unfinished=1;
+  await el('healthDays').events.change();
+  assert.match(requests.at(-1),/view=attempts&days=30$/);
+  assert.match(body(),/未确认结束/);
+  assert.doesNotMatch(body(),/%/);
+  log.counts.unfinished=0;
+  log.state='partial';log.invalid=1;
+  await el('healthUpdate').events.click();
+  assert.match(body(),/记录异常/);
+  assert.doesNotMatch(body(),/%/);
+  for(const state of ['missing','limit_exceeded','unavailable']){
+    log.state=state;
+    await el('healthUpdate').events.click();
+    assert.doesNotMatch(body(),/正式库发布率|%|有效日志/);
+  }
+});
+
+test('candidate target controls where data landed, not whether the attempt is eligible',async()=>{
+  const {api,log,body,el}=healthFixture();
+  await api.open();
+  const sample = log.samples[0] = {outcome:'candidate',target:'candidates',stage:'publish',scope:null};
+  await el('healthAttempts').events.click();
+  assert.match(body(),/独立候选 · 保存结果 · 候选库另存/);
+  Object.assign(sample,{scope:'client_snapshot',target:'requested_candidates'});
+  await el('healthUpdate').events.click();
+  assert.match(body(),/仅客户端 · 保存结果 · 退回候选库 · 写入指定位置/);
+});
+
+test('rapid changes reuse one scan slot and a late result cannot repopulate a closed or rebound view',async()=>{
+  const {api,context,el,body,requests,report,runs}=healthFixture();
+  const normal=context.fetch;
+  let finish;
+  context.fetch=()=>new Promise(resolve=>{finish=()=>resolve({ok:true,json:async()=>report});});
+  const first=api.open();
+  context.fetch=normal;
+  const superseded=el('healthAttempts').events.click();
+  el('healthLimit').value='5';
+  const latest=el('healthLimit').events.change();
+  assert.equal(requests.length,0);
+  finish();
+  await Promise.all([first,superseded,latest]);
+  assert.equal(requests.length,1);
+  assert.match(requests[0],/limit=5$/);
+  for (const close of [()=>api.close(),()=>api.bind({...runs,run_id:'b'.repeat(32)},[])]){
+    context.fetch=()=>new Promise(resolve=>{finish=()=>resolve({ok:true,json:async()=>report});});
+    const slow=api.open();
+    close();
+    finish();
+    await slow;
+    assert.equal(body(),'');
+    assert.equal(el('health').hidden,true);
+  }
+});
+
+test('health query errors clear the previous view and never print server error text',async()=>{
+  const {api,context,body,el}=healthFixture();
+  await api.open();
+  assert.ok(body());
+  for (const [status,pattern] of [[409,/刷新页面/],[429,/稍后再试/],[503,/暂时无法/]]) {
+    context.fetch=async()=>({ok:false,status,json:async()=>({error:'PRIVATE'})});
+    await el('healthUpdate').events.click();
+    assert.equal(body(),'');
+    assert.match(el('healthStatus').textContent,pattern);
+    assert.doesNotMatch(el('healthStatus').textContent,/PRIVATE/);
+  }
 });

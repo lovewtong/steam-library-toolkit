@@ -60,12 +60,14 @@ npm ci
 ```powershell
 .\.venv\Scripts\python.exe steam_collect.py --local-session --no-store --strict-membership -o outputs/library.json
 .\.venv\Scripts\python.exe steam_enrich.py --input outputs/library.json -o outputs/enriched.json
-.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json
+.\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --also-input outputs/library.json
 ```
 
 第一条命令采集游戏库，同时生成审计和分类文件；第二条补全商店信息。大库第一次补全可能需要几分钟，后续会复用缓存。最后一条打开浏览页面，在终端按 `Ctrl+C` 停止服务。
 
 `--strict-membership` 要求取得实时客户端清单，并成功核验家庭来源。只采集客户端时，使用 `--no-family` 和独立输出路径。本地认证失败时，把 `--local-session` 换成 `--login`，改用扫码登录。
+
+开发版可以在页面切换到 `library.json`，打开「库健康与采集历史」核对时长缺口、来源异常和历次采集。浏览补全后的商店资料时选 `enriched.json`。日志查询和备份见[使用说明](USAGE.zh.md)。
 
 ### 修改分类
 

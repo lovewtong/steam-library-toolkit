@@ -198,6 +198,30 @@ steam-library history attempts --input games.json --days 30 --limit 20
 
 要判断同账号的库变化，使用 `history stability`。来源覆盖变化、应用本次未见、时长丢失或减少时会提示核对。加 `--appid` 后，如果本次时长未知，可单独查看上一次无冲突的个人时长及观察时间。查到成员缺席、证据不一致或历史核验边界就停止，不把旧值填入本次结果。
 
+### 在浏览器中查看采集历史
+
+运行 `steam-library picker --serve --input games.json`，选择“库健康与采集历史”。请打开原始采集输出或沿用它的网页校正版本。候选库、独立补全与重分类结果，以及无法核验原始采集的旧库，仍可按各自的浏览规则使用。页面只在展开面板后读取历史，关闭面板不影响游戏列表。
+
+- **当前库历史**按相同账号和采集范围回看最近 5、10 或 20 次可核验采集。时间轴中的降级表示有来源不完整。诊断不全时，只显示能核验的关联失败，不推断最近恢复时间。界面显示本机时间，覆盖天数按有采集记录的 UTC 日期计数。只有几个日期的记录不能说明整月稳定。
+- **时长记录**可从游戏卡片或面板里的选择框打开。本次未知时，旧的个人时长单独显示，含出处和观察时间。全库覆盖率按所有应用统计，分子是有本次数值的应用，包含明确的零分钟。来源冲突单独提示。许可清单中的详情缺口可能涉及库外应用。
+- **采集尝试**回看同一输出位置近 7 或 30 天的日志，最多展示最近 12 条，比例使用整个所选窗口。首次采集失败还没有库时，请直接使用上面的命令行查询。切换账号请使用不同的输出路径。
+
+### 备份和恢复采集尝试
+
+以下命令只处理本地尝试日志。预览、创建副本、核验，再恢复到一个**不存在**的目录。备份和恢复都要完整写出 `--apply` 才会创建文件。
+
+```sh
+steam-library history archive-attempts --input games.json --to attempts.jsonl
+steam-library history archive-attempts --input games.json --to attempts.jsonl --apply
+steam-library history verify-attempts --input attempts.jsonl --days 30 --summary
+steam-library history restore-attempts --input attempts.jsonl --to recovered-logs
+steam-library history restore-attempts --input attempts.jsonl --to recovered-logs --apply
+```
+
+备份会重复核对全部记录，接受 1 至 8,192 条已结束的尝试。正在采集、记录损坏或读取过程中发生变化时，请先排查再重试。核验命令检查整个文件的格式、条数和 SHA-256，然后按时间窗口统计。摘要一致只能说明内容自洽，无法证明文件来自谁。
+
+恢复后可用 `steam-library history attempts --input recovered-logs/games.json --summary` 查询。该路径用来定位日志，恢复不会创建游戏库、合并到现有库或清除原件。超过 4,096 条时，网页和普通目录查询仍会停止统计，请使用 `verify-attempts` 直接查询备份。请使用真实路径和已存在的父目录，避开符号链接、联接点和保留的输出名称。在 macOS 等系统上，若临时目录是链接，请改用解析后的实际路径。非 Windows 平台的目标卷需要支持硬链接。
+
 ## 候选数据与完整性
 
 `GetClientAppList` 会检查响应结构、账号、机器会话和两次相同的 AppID 集合，但没有能证明语义完整性的协议完成标记。相对同账号上次客户端库或客户端与家庭合并库，未解释的移除比例超过 20% 会阻止发布；应核对变化后再调整 `--max-unexplained-removal-ratio`。
