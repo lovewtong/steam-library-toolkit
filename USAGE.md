@@ -206,6 +206,19 @@ steam-library history quality --input games.json --limit 5 --summary
 - For the original collection, `source_quality.pics.details` groups all unique licensed apps by final cache state. A later valid record wins over an earlier empty reply. Empty-body hints describe observed flags only. The collector skips changelist polling and does not follow host hints or retry the full library. `retained_apps` counts the overlap with the output. Within that group, `missing_types` counts raw gaps and `resolved_types` counts those supplied elsewhere. Check `types_from` for the breakdown. The same fields exist for names. `source_quality.types` and `source_quality.names` cover the whole output, including `unresolved` when present.
 - `history quality` follows verified, same-account and same-scope references, newest first. It excludes failed attempts and avoids counting browser edits twice. The result cannot measure the success rate of all attempts. Omit `--summary` for JSON. Missing measurements are `null`. The default limit is 5, the maximum is 20, and the file budget is 256 MiB. A broken older link truncates the report. A changed pointer or unverifiable current observation yields no samples.
 
+### Missing playtime and collection stability
+
+```sh
+steam-library history stability --input games.json --limit 10 --summary
+steam-library history stability --input games.json --appid 123 --summary
+```
+
+Only an explicit zero means zero minutes. A license or shared copy says nothing about personal playtime. A complete response may omit the app or its total. A disabled or unavailable source leaves the lookup incomplete. The picker explains these cases, and the audit records the two personal sources separately. If they disagree, the Web API value takes precedence and both observations are preserved. Historical values stay historical.
+
+The first command follows the same verified chain and limits as `history quality`. It counts UTC dates, published runs, and local failures linked to the exact collection and time window. Missing, malformed or excessive diagnostics (over 256 directory entries) limit the result. A normal publication following the latest matched failure shows recovery of the collection process. It cannot establish an overall success rate or recovery of a particular field.
+
+The second command adds one application's observations. Omit `--summary` for JSON. Comparisons count apps that appear or disappear separately from lost or restored minutes. An absent app does not prove a revoked license. Conflicts, historical values and inconsistent evidence do not enter numeric changes. No old value is copied into a later run. Both commands are read-only. They do not schedule future collections.
+
 ## Candidate data and completeness
 
 `GetClientAppList` is checked for response shape, account, machine session and two matching AppID sets. It has no protocol completion marker that proves semantic completeness. An unexplained removal above 20% of the previous same-account client or client-and-family library blocks publication; only adjust `--max-unexplained-removal-ratio` after checking the change.

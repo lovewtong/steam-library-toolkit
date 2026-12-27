@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 from steam_library_toolkit.sources.membership import trusted_current_membership
+from steam_library_toolkit.sources.playtime_quality import describe_playtime
 from steam_library_toolkit.sources.reconcile import app_type, known_name
 
 _DETAIL_STATES = frozenset({
@@ -59,6 +60,7 @@ def collection_quality(library, results, report, appinfo=None):
         quality[label] = dict(Counter(row['provenance'].get(key, 'unattributed')
                                       if _known(row, key) else 'unresolved' for row in library))
 
+    quality['playtime'] = describe_playtime(library, results)
     source = next((r for r in results if r.source == 'licenses'), None)
     if not source or source.state != 'complete':
         quality['pics'] = {'state': source.state if source else 'not_requested'}

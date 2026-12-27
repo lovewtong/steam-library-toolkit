@@ -1,6 +1,7 @@
 """Validate saved classifications and expose documented display fields."""
 from steam_library_toolkit.classification.manufacturers import manufacturer_fields
 from steam_library_toolkit.sources.observation import first_seen_fields
+from steam_library_toolkit.sources.playtime_quality import playtime_detail
 from steam_library_toolkit.sources.membership import membership_fields
 
 
@@ -31,6 +32,14 @@ def play_facets(row, fields=None):
     elif state not in ('known_zero', 'known_nonzero', 'historical'):
         state = 'unverified'
     result = {'playtime_minutes': minutes, 'playtime_state': state}
+    if 'playtime_quality' in row or ('evidence' in play and isinstance(evidence, dict)):
+        detail = playtime_detail(row)
+        if detail['state'] == 'inconsistent':
+            result.update(playtime_minutes=None, playtime_state='unknown', playtime_reason='inconsistent')
+        else:
+            result['playtime_source'] = detail['source']
+            if 'reason' in detail:
+                result['playtime_reason'] = detail['reason']
     for key in ('is_multiplayer', 'is_controller'):
         proof = fields.get(key) if isinstance(fields, dict) else None
         known = (isinstance(proof, dict) and proof.get('state') == 'known'

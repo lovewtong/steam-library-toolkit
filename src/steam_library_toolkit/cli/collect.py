@@ -18,8 +18,8 @@ import socket
 from steam_library_toolkit.sources.reconcile import (AccountMismatchError, SourceResult, app_type,
                            read_snapshot, reconcile, update_difference_types, utc_now, validate_records)
 from steam_library_toolkit.sources.auth import AuthError, collect_client, valid_steam_id64
-from steam_library_toolkit.sources.client_diagnostics import (PICS_ERRORS, check_pics_timeout, client_timing,
-                                                               license_payload)
+from steam_library_toolkit.sources.client_diagnostics import (PICS_ERRORS, PLAYTIME_ERRORS, check_pics_timeout,
+                                                               client_timing, license_payload, playtime_payload)
 from steam_library_toolkit.sources.membership import trusted_current_membership, verified_family_source, family_evidence_valid
 from steam_library_toolkit.sources.field_quality import collection_quality
 from steam_library_toolkit.sources.http import get_response
@@ -53,6 +53,8 @@ def load_config():
 
 def get_owned_games(api_key: str, steam_id: str, include_non_inventory: bool = True, *, access_token=None, stats=None):
     """获取游戏列表：appid、name、playtime_forever、rtime_last_played 等。"""
+    from collections.abc import Mapping
+
     url = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
     params = {
         "key": api_key,
@@ -71,14 +73,20 @@ def get_owned_games(api_key: str, steam_id: str, include_non_inventory: bool = T
     resp = get_response(url, params=params, timeout=15, stats=stats)
     if resp.status_code != 200:
         raise RuntimeError(f"GetOwnedGames 请求失败: HTTP {resp.status_code}")
+    headers = getattr(resp, "headers", None)
+    if isinstance(headers, Mapping) and headers.get("x-eresult") not in (None, "1"):
+        raise ValueError("GetOwnedGames 返回失败状态")
     data = resp.json()
     response = data.get("response") if isinstance(data, dict) else None
     if not isinstance(response, dict):
         raise ValueError("GetOwnedGames 返回格式无效：缺少 response 对象。")
     if "game_count" not in response and "games" not in response:
         raise ValueError("Steam 未提供游戏详情，可能是可见性限制；不能视为空库")
-    games = validate_records(response.get("games", []))
-    if "game_count" in response and response["game_count"] != len(games):
+    raw = response.get("games", [])
+    games = validate_records(raw)
+    if len(games) != len(raw):
+        raise ValueError("GetOwnedGames 返回重复 AppID")
+    if "game_count" in response and (type(response["game_count"]) is not int or response["game_count"] != len(games)):
         raise ValueError("Steam 游戏计数与返回记录不一致")
     return games
 
@@ -138,17 +146,31 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
                 state = payload.get("state", "invalid")
                 if state == "account_mismatch" or payload.get("error_code") == "ACCOUNT_MISMATCH":
                     raise AccountMismatchError("ACCOUNT_MISMATCH：客户端返回账号不一致")
-                try:
-                    records = validate_records(payload.get("records", [])) if state == "complete" else []
-                except ValueError:
-                    state, records = "invalid", []
+                code = payload.get("error_code")
+                records = []
+                if state == "complete":
+                    raw = payload.get("records")
+                    try:
+                        records = validate_records(raw)
+                        # The helper's entitlement and membership lists are not personal clocks.
+                        if name in ("licenses", "client_library", "family_library"):
+                            for record in records:
+                                for key in ("playtime_forever", "playtime_2weeks", "rtime_last_played"):
+                                    record.pop(key, None)
+                        # Imported snapshots and package evidence allow deduplication.
+                        # Live personal observations must not depend on row order.
+                        if code is not None or (name != "licenses" and len(records) != len(raw)):
+                            raise ValueError("客户端清单与来源状态不一致或含重复 AppID")
+                    except ValueError:
+                        code = ("PLAYTIME_RESPONSE_INVALID" if name == "client_last_played_times"
+                                else "HELPER_RESPONSE_INVALID")
+                        state, records = "invalid", []
                 return SourceResult(name, records, status="ok" if state == "complete" else "failed",
                                     steam_id=account, scope=scope, state=state,
-                                    error_code=payload.get("error_code"), completeness=payload.get("completeness", {}),
+                                    error_code=code, completeness=payload.get("completeness", {}),
                                     attempts=payload.get("attempts") if type(payload.get("attempts")) is int else 0)
             results.append(native_source("licenses", license_payload(native), "account_and_shared_entitlements"))
-            results.append(native_source("client_last_played_times", {"records": native.get("playtimes"),
-                           "state": "complete" if native.get("playtime_status") == "ok" else "unavailable"}, "personal_playtime"))
+            results.append(native_source("client_last_played_times", playtime_payload(native), "personal_playtime"))
             results.append(native_source("client_library", native.get("client"), "current_desktop"))
             if include_family:
                 family = native_source('family_library', native.get('family'), 'eligible_family_games')
@@ -273,7 +295,8 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
         unknown_playtime_apps=sum(r["playtime"]["state"] == "unknown" for r in library),
         playtime_historical=sum(r["playtime"]["state"] == "historical" for r in library))
     if native:
-        report["client_playtime_status"] = native.get("playtime_status")
+        clock = report["sources"].get("client_last_played_times", {})
+        report["client_playtime_status"] = "ok" if clock.get("state") == "complete" else "failed"
     client = next((r for r in results if r.authoritative), None)
     if snapshot_output and not client:
         raise RuntimeError("SNAPSHOT_SOURCE_UNAVAILABLE：只有经过核验的客户端清单才能导出快照")
@@ -466,6 +489,15 @@ def main():
     if missing:
         print(f"提示：{licenses['count']} 个许可应用中有 {missing} 个缺少 PICS 详情，可能包含库外应用。")
     quality = report.get("source_quality", {})
+    times = quality.get("playtime")
+    if times:
+        print(f"总时长：明确零分钟 {times['known_zero']}，有游玩时长 {times['known_nonzero']}，"
+              f"来源冲突 {times['conflicts']}。")
+        reasons = times['unknown_reasons']
+        labels = {'no_personal_record': '两个个人来源均无记录', 'field_unreported': '有记录但缺总时长',
+                  'incomplete_lookup': '个人来源未全部可用', 'not_requested': '未查询个人来源'}
+        if reasons:
+            print('时长未知原因：' + '，'.join(f'{label} {reasons[k]}' for k, label in labels.items() if k in reasons))
     pics = quality.get("pics", {})
     if pics.get("state") == "complete":
         print(f"库内有许可的应用 {pics['retained_apps']} 个。PICS 缺名称 {pics['missing_names']} 个，"
@@ -476,6 +508,9 @@ def main():
         print(f"本地 appinfo：尝试 {local['requested']} 个，补足名称 {local['names']} 个、类型 {local['types']} 个。")
     if quality:
         print(f"全库仍缺名称 {quality['names'].get('unresolved', 0)} 个、类型 {quality['types'].get('unresolved', 0)} 个。")
+    clock_error = report["sources"].get("client_last_played_times", {}).get("error_code")
+    if clock_error in PLAYTIME_ERRORS:
+        print(f"提示：{PLAYTIME_ERRORS[clock_error]}。其他来源未报告的时长会保留为未知。")
     pics_error = licenses.get("error_code")
     if pics_error in PICS_ERRORS:
         print(f"提示：{PICS_ERRORS[pics_error]}。如需完整许可，请用 --require-source licenses 重试。")

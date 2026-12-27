@@ -5,7 +5,7 @@ import re
 import stat
 
 from steam_library_toolkit.classification.overrides import unique_object
-from steam_library_toolkit.sources.client_diagnostics import PICS_ERRORS, client_timing
+from steam_library_toolkit.sources.client_diagnostics import PICS_ERRORS, PLAYTIME_ERRORS, client_timing
 from steam_library_toolkit.sources.reconcile import atomic_json, utc_now
 from steam_library_toolkit.sources.observation import utc_timestamp
 from steam_library_toolkit.storage.collection import BROWSER, RUN_ID, SCOPES, STAGES, _current, _pointer
@@ -67,6 +67,17 @@ def _pics_failure(report, failure=None):
     return {}
 
 
+def _playtime_error(source):
+    """Only a failed personal RPC may report one of these source-specific codes."""
+    if not isinstance(source, dict) or type(source.get('count')) is not int or source['count'] != 0:
+        return None
+    code = source.get('error_code')
+    if not isinstance(code, str) or code not in PLAYTIME_ERRORS:
+        return None
+    expected = 'invalid' if code == 'PLAYTIME_RESPONSE_INVALID' else 'unavailable'
+    return code if source.get('state') == expected else None
+
+
 def save_failed_run(output, audit, code, *, attempt=None):
     from steam_library_toolkit.storage.runs import new_run_metadata
     metadata = attempt.metadata if attempt else new_run_metadata()
@@ -93,7 +104,8 @@ def save_failed_run(output, audit, code, *, attempt=None):
         failed['sources'][name] = {
             'state': state if state in ('complete', 'partial', 'unavailable', 'invalid', 'account_mismatch') else 'unavailable',
             'count': count if type(count) is int and 0 <= count <= 0xffffffff else 0,
-            'error_code': _code(source.get('error_code'))}
+            'error_code': (_playtime_error(source) if name == 'client_last_played_times'
+                           else _code(source.get('error_code')))}
     failed.update(_pics_failure(audit, code))
     path = _path(Path(output), metadata['run_id'])
     path.parent.mkdir(parents=True, exist_ok=False)
@@ -155,6 +167,11 @@ def diagnose(output, attempt_id):
         return result
     result['stage'] = report['stage']
     result.update(_pics_failure(report))
+    sources = report.get('sources')
+    if result['error_code'] == 'STRICT_SOURCE_FAILED' and isinstance(sources, dict):
+        playtime = _playtime_error(sources.get('client_last_played_times'))
+        if playtime:
+            result['required_playtime_error'] = playtime
     if report.get('publication_target') in TARGETS:
         result['publication_target'] = report['publication_target']
     association = report.get('association')

@@ -67,6 +67,21 @@ def _count(data, key, maximum):
     return None
 
 
+def _license_overlap(rows):
+    """An aggregate alone cannot attest which applications carried licenses."""
+    count = 0
+    for row in rows:
+        sources, evidence = row.get('sources'), row.get('evidence')
+        if not isinstance(sources, list) or not isinstance(evidence, dict):
+            return None
+        proof = evidence.get('licenses')
+        present = 'licenses' in sources
+        if not isinstance(proof, dict) or proof.get('present') is not present:
+            return None
+        count += int(present)
+    return count
+
+
 def _sample(observation):
     audit = observation.audit
     sources = audit['sources']
@@ -80,6 +95,8 @@ def _sample(observation):
                                       or ('license_apps' in details and _count(details, 'license_apps', total) != total)):
         details = None
     retained = _count(details, 'retained_apps', min(total, apps) if total is not None else None)
+    if retained is not None and retained != _license_overlap(observation.rows):
+        retained = None
     timing = client_timing(audit)
     timeout = None
     if states['licenses'] in ('partial', 'unavailable'):
@@ -104,7 +121,7 @@ def _report(state, reason, samples=(), membership=None):
             'sample_count': len(samples), 'sources': counts, 'samples': list(samples)}
 
 
-def _walk(path, pointer, root, before, limit):
+def _walk(path, pointer, root, before, limit, visitor):
     manifest = json.loads(before, object_pairs_hook=unique_object)
     if manifest['path'] != f"{root.name}/{manifest['run_id']}":
         raise Incomparable('generation_mismatch')
@@ -112,13 +129,17 @@ def _walk(path, pointer, root, before, limit):
     directory, data, _ = read_snapshot(pointer, expected_pointer=before, require_local=True)
     current = verified_observation(path, directory, data)
     del data
+    reference = manifest
     if current.audit.get('operation') in BROWSER and current.audit.get('original_collection'):
-        remaining = _reserve(root, current.audit['original_collection'], remaining)
+        reference = current.audit['original_collection']
+        remaining = _reserve(root, reference, remaining)
     current = current.original()
     membership = current.audit['membership']
     samples = []
     while True:
         samples.append(_sample(current))
+        if visitor is not None:
+            visitor.observe(current, reference, samples[-1])
         reference = current.audit.get('previous_collection')
         if not reference or len(samples) >= limit:
             reason = 'limit_reached' if reference else 'no_verified_previous'
@@ -138,14 +159,16 @@ def _walk(path, pointer, root, before, limit):
             return _report('truncated', 'history_unverified', samples, membership)
 
 
-def quality(path, *, limit=DEFAULT_LIMIT):
-    """Return the newest verified prefix. A moving pointer invalidates the entire result."""
+def _inspect(path, limit, visitor=None):
+    """Stream verified observations and check the pointer after all sidecar reads."""
     if type(limit) is not int or not 1 <= limit <= MAX_LIMIT:
         raise ValueError(f'--limit must be an integer from 1 to {MAX_LIMIT}')
     try:
         pointer, root = local_pointer(path)
         before = _pointer(pointer)
-        result = _walk(path, pointer, root, before, limit)
+        result = _walk(path, pointer, root, before, limit, visitor)
+        if visitor is not None:
+            visitor.finish(path, result)
         if _pointer(pointer) != before:
             return _report('unavailable', 'pointer_changed')
         return result
@@ -153,3 +176,8 @@ def quality(path, *, limit=DEFAULT_LIMIT):
         return _report('unavailable', str(error))
     except INVALID:
         return _report('unavailable', 'generation_invalid')
+
+
+def quality(path, *, limit=DEFAULT_LIMIT):
+    """Return the newest verified prefix. A moving pointer invalidates the entire result."""
+    return _inspect(path, limit)

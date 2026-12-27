@@ -44,6 +44,16 @@ test('play filters intersect and keep unknown, historical and zero distinct', ()
   assert.equal(context.timeBand({playtime_minutes:120, playtime_state:'known_nonzero'}), 'long');
 });
 
+test('personal minutes show only closed reason and source labels', () => {
+  const render = (playtime_reason, playtime_source) => context.renderPlayFacets({
+    playtime_minutes: 0, playtime_state: playtime_source ? 'known_zero' : 'unknown', playtime_reason, playtime_source
+  });
+  assert.match(render('no_personal_record'), /未知（个人来源均无记录）/);
+  assert.match(render('conflict', 'web_api'), /0 分钟（来源冲突 · Web API）/);
+  assert.match(render('incomplete_lookup'), /未全部可用/);
+  assert.doesNotMatch(render('<private>', 'constructor'), /private|function|constructor/);
+});
+
 test('first observation year and month intersect and unknown never becomes 1970', () => {
   const game = {first_seen_year: '2026', first_seen_month: '2026-10', first_seen_at: '2026-10-05T00:00:00+00:00'};
   assert.equal(context.matchesFirstSeen(game, '2026', '10'), true);

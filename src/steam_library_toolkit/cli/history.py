@@ -1,4 +1,4 @@
-"""Inspect library changes, source quality and failed attempts, list runs, back up, restore or prune."""
+"""Inspect library changes, quality, stability and failed attempts, list runs, back up, restore or prune."""
 import argparse
 from contextlib import ExitStack, suppress
 import hashlib
@@ -260,6 +260,71 @@ def quality_summary(report):
         yield '已达到本次查询上限。'
 
 
+def _app_minutes(item):
+    state = item['state']
+    if state == 'absent':
+        return '本次库中没有该应用'
+    if state == 'inconsistent':
+        return '时长证据不一致'
+    if state == 'unknown':
+        return {'no_personal_record': '两个个人来源均无记录',
+                'field_unreported': '有记录但缺少总时长',
+                'incomplete_lookup': '个人来源未全部可用',
+                'not_requested': '未查询个人来源'}.get(item.get('reason'), '总时长未知')
+    if state == 'historical':
+        return f"历史快照 {item['minutes']} 分钟"
+    detail = '，'.join(f'{name} {value} 分钟' for name, value in item['values'].items())
+    if item['conflict']:
+        return f"来源冲突，采用 {item['source']}（{detail}）"
+    return detail
+
+
+def stability_summary(report):
+    """Report observations and attributable failures without estimating an overall rate."""
+    if not report['samples']:
+        if report.get('reason') == 'clock_unverified':
+            yield '采集时间晚于当前系统时钟，请先核对日期与时间。'
+        else:
+            yield '没有可核验的已发布采集。请检查当前指针与原始采集文件。'
+        return
+    published, diagnostics = report['published'], report['diagnostics']
+    yield (f"共 {report['sample_count']} 次已发布采集，正常 {published['ok']} 次，降级 {published['degraded']} 次。"
+           f"覆盖 {report['utc_dates']} 个 UTC 日期，首尾相隔 {report['span_days']} 天。")
+    matched = diagnostics['matched']
+    state = {'scanned': '已检查本地记录', 'partial': '仅部分记录可核验', 'missing': '未找到诊断目录',
+             'unavailable': '诊断不可用', 'limit_exceeded': '诊断数量超过查询上限'}
+    yield (f"可关联的失败次数为{'未知' if matched is None else matched}（{state[diagnostics['state']]}）。"
+           '仅统计本地可核验记录，无法推算全部尝试的成功率。')
+    for key, label in (('errors', '失败代码'), ('pics_errors', '许可错误明细'),
+                       ('playtime_errors', '时长错误明细')):
+        if diagnostics[key]:
+            yield label + '  ' + '，'.join(f'{code} {n} 次' for code, n in sorted(diagnostics[key].items()))
+    if report['latest_recovery_at']:
+        yield f"最近一次匹配失败后的正常发布为 {report['latest_recovery_at']}。"
+    for row in report['samples']:
+        times = row['playtime']
+        wait = row['pics']['wait_ms']
+        duration = '未知' if wait is None else f'{wait / 1000:g} 秒'
+        failures = row['matched_failures_after']
+        delta = row['unknown_delta']
+        change = '' if delta is None else f'（较前次 {delta:+d}）'
+        yield (f"{row['collected_at'][:19].replace('T', ' ')}  {'正常' if row['status'] == 'ok' else '降级'}，"
+               f"PICS 等待 {duration}，本次之后匹配失败 {'未知' if failures is None else failures}。"
+               f"总时长已知 {times['known_zero'] + times['known_nonzero']}，未知 {times['unknown']}{change}，"
+               f"历史 {times['historical']}，证据不一致 {times['inconsistent']}，来源冲突 {times['conflicts']}。")
+        diff = row['playtime_changes']
+        if diff:
+            yield (f"  与前次相比，已知转未知 {diff['known_to_unknown']}，未知转已知 {diff['unknown_to_known']}，"
+                   f"分钟数下降 {diff['decreased']}，不可比 {diff['not_comparable']}。"
+                   f"新增 {diff['newly_observed']}，本次未见 {diff['not_observed_now']}（此前时长已知 {diff['known_now_absent']}）。")
+        if 'app_playtime' in row:
+            yield '  所选应用  ' + _app_minutes(row['app_playtime'])
+    if report['state'] == 'truncated':
+        yield '更早的记录无法核验，已截断。'
+    elif report['reason'] == 'limit_reached':
+        yield '已达到本次查询上限。'
+
+
 def diagnosis_summary(report):
     """Describe one selected attempt without attributing an old failure to the current library."""
     from steam_library_toolkit.storage.recovery import recovery_hint
@@ -286,24 +351,28 @@ def diagnosis_summary(report):
     detail = f"所选记录的失败阶段为{stage}（{report['error_code']}）。"
     if relation == 'different_baseline':
         return '\n'.join((link, detail))
+    if report.get('required_playtime_error'):
+        from steam_library_toolkit.sources.client_diagnostics import PLAYTIME_ERRORS
+        detail += PLAYTIME_ERRORS[report['required_playtime_error']] + '。'
     return '\n'.join((link, detail, recovery_hint(report)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality', 'stability'):
         action = actions.add_parser(name)
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
-        if name in ('changes', 'diagnose', 'quality'):
+        if name in ('changes', 'diagnose', 'quality', 'stability'):
             action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
-        if name == 'quality':
+        if name in ('quality', 'stability'):
             action.add_argument('--limit', type=int, default=DEFAULT_LIMIT, metavar='N',
                                 help=f'Recent published collections only (1–{MAX_LIMIT}, default {DEFAULT_LIMIT})')
         if name == 'changes':
             action.add_argument('--previous', type=Path, help='Earlier verified library or backup (default: pinned prior collection)')
+        if name in ('changes', 'stability'):
             action.add_argument('--appid', help='Show one AppID. Counts still cover the entire library.')
         if name == 'diagnose':
             action.add_argument('--attempt', required=True, help='Run ID from the failed-runs directory')
@@ -312,16 +381,21 @@ def main():
             action.add_argument('--apply', action='store_true', help='Remove the eligible backed-up run (default: preview)')
     args = parser.parse_args()
     try:
-        if args.action == 'quality':
-            report = quality(args.input, limit=args.limit)
-            print('\n'.join(quality_summary(report)) if args.summary else json.dumps(report, indent=2))
-        elif args.action == 'changes':
-            from steam_library_toolkit.storage.changes import changes
+        if args.action in ('changes', 'stability'):
             value = args.appid
             if value is not None and not (value.isascii() and value.isdigit() and len(value) <= 10
                                           and 0 < int(value) <= 0xffffffff):
                 parser.error('--appid must be an integer from 1 to 4294967295')
             appid = int(value) if value else None
+        if args.action == 'stability':
+            from steam_library_toolkit.storage.stability import stability
+            report = stability(args.input, limit=args.limit, appid=appid)
+            print('\n'.join(stability_summary(report)) if args.summary else json.dumps(report, indent=2))
+        elif args.action == 'quality':
+            report = quality(args.input, limit=args.limit)
+            print('\n'.join(quality_summary(report)) if args.summary else json.dumps(report, indent=2))
+        elif args.action == 'changes':
+            from steam_library_toolkit.storage.changes import changes
             report = changes(args.input, previous=args.previous, appid=appid)
             if args.summary:
                 print('\n'.join(changes_summary(report, appid)))

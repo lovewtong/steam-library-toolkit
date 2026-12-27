@@ -120,7 +120,7 @@ class QualityHistoryTests(unittest.TestCase):
     def test_invalid_or_stale_diagnostics_cannot_create_counts_or_a_timeout(self):
         def corrupt(audit):
             audit['client_timing'] = {'pics_ms': True, 'pics_idle_cutoff_ms': 420001}
-            audit['source_quality'] = {'pics': {'retained_apps': 2, 'missing_names': True, 'resolved_names': 0,
+            audit['source_quality'] = {'pics': {'retained_apps': 3, 'missing_names': True, 'resolved_names': 0,
                                                 'missing_types': 1, 'resolved_types': 2}}
             audit['sources']['licenses']['completeness'] = {'missing_appinfo': 100}
 
@@ -137,6 +137,14 @@ class QualityHistoryTests(unittest.TestCase):
         self.assertEqual(invalid['missing_types'], 1)
         for key in ('missing_names', 'resolved_names', 'resolved_types', 'missing_appinfo', 'wait_ms'):
             self.assertIsNone(invalid[key])
+
+    def test_in_range_overlap_must_agree_with_member_rows(self):
+        self.publish_modified(lambda a: a['source_quality']['pics'].update(
+            retained_apps=0, missing_names=0, missing_types=0, resolved_names=0, resolved_types=0))
+        pics = self.cli()['samples'][0]['pics']
+        self.assertEqual(pics['license_apps'], 3)
+        for key in ('retained_apps', 'missing_names', 'missing_types', 'resolved_names', 'resolved_types'):
+            self.assertIsNone(pics[key])
 
     def test_limits_stop_before_reading_older_files_and_exclude_unverified_tail(self):
         self.publish(fixtures.observation())
