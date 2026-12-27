@@ -56,7 +56,8 @@ def _valid(item, key):
         if code is not None or item['stage'] != 'publish' or not sources:
             return False
         if status == 'candidate':
-            return target in ('candidates', 'requested_candidates') and 'complete' in sources.values()
+            return target in ('candidates', 'requested_candidates') and any(
+                sources.get(name) == 'complete' for name in ('web_api', 'license_file', 'licenses'))
         return (target == 'current' and item['scope'] in SCOPES and sources.get('client_library') == 'complete'
                 and ('family_library' in sources) == (item['scope'] == 'accessible_snapshot')
                 and sources.get('family_library', 'complete') == 'complete'

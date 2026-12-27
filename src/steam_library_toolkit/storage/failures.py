@@ -92,6 +92,7 @@ def _valid_sources(failure):
         state, count, code = item['state'], item['count'], item['error_code']
         if (code == 'ACCOUNT_MISMATCH' or state not in ('complete', 'partial', 'unavailable', 'invalid')
                 or type(count) is not int or not 0 <= count <= 0xffffffff
+                or (name == 'client_last_played_times' and state != 'complete' and count != 0)
                 or (code is not None and state == 'complete')):
             return False
         if code is not None and not (_playtime_error(item) if name == 'client_last_played_times' else _code(code)):

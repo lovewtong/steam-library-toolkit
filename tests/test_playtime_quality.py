@@ -75,6 +75,7 @@ class PersonalClockTests(unittest.TestCase):
             lambda r, a: r['playtime_quality']['sources'].update(web_api='positive'),
             lambda r, a: r['evidence']['web_api'].update(present=False),
             lambda r, a: a['sources']['web_api'].update(count=0),
+            lambda r, a: a['sources']['web_api'].update(count=2**32),
             lambda r, a: a['sources']['web_api'].update(fetched_at='2021-03-14T00:00:00Z'),
             lambda r, a: a['sources']['web_api'].update(error_code='WEB_API_FAILED'),
             lambda r, a: a['source_quality']['playtime'].update(unknown_by_ownership={'unknown': 1}),

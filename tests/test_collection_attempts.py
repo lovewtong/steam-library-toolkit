@@ -90,6 +90,23 @@ class AttemptTests(unittest.TestCase):
         self.assertEqual(report['by_scope']['accessible_snapshot']['current_rate'], 0)
         self.assertFalse(self.pointer.exists())
         self.assertEqual(report['samples'][0]['target'], 'candidates')
+        row = report['samples'][0]
+        for name in ('client_last_played_times', 'family_library'):
+            atomic_json(self.folder / (row['run_id'] + '.json'), dict(row, sources={name: 'complete'}))
+            self.assertEqual(self.cli()['invalid'], 1)
+
+    def test_wrong_source_cannot_leave_lock_files_in_history(self):
+        from steam_library_toolkit.cli.enrich import enrich
+        from steam_library_toolkit.cli.reclassify import reclassify
+        self.invoke(fixture.payload())
+        source, = self.folder.iterdir()
+        other = self.output.with_name('other.json')
+        for action in (enrich, reclassify):
+            with self.subTest(action=action.__name__), self.assertRaisesRegex(ValueError, 'OUTPUT_CONFLICT'):
+                action(source, other)
+            self.assertFalse(other.with_suffix('.collect.lock').exists())
+        self.assertEqual(list(self.folder.iterdir()), [source])
+        self.assertEqual(self.cli()['state'], 'scanned')
 
     def test_interruption_and_export_failure_after_commit_are_published(self):
         for error in (KeyboardInterrupt(), OSError('PRIVATE')):

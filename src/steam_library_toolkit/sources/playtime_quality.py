@@ -190,7 +190,7 @@ def validate_playtime(rows, audit):
         complete = source.get('state') == 'complete'
         if (source.get('status') != ('ok' if complete else 'failed')
                 or not utc_timestamp(source.get('fetched_at'))
-                or type(source.get('count')) is not int
+                or type(source.get('count')) is not int or not 0 <= source['count'] <= 0xffffffff
                 or (complete and source.get('error_code') is not None)
                 or (not complete and source['count'] != 0)):
             raise invalid

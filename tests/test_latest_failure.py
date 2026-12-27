@@ -123,6 +123,8 @@ class LatestFailureTests(unittest.TestCase):
         missing_family = {key: v for key, v in sources.items() if key != 'family_library'}
         for change in (
                 {'sources': {}}, {'sources': missing_family},
+                {'sources': {**sources, 'client_last_played_times': {
+                    'state': 'unavailable', 'count': 1, 'error_code': None}}},
                 {'sources': {**sources, 'client_library': {**sources['client_library'], 'count': True}}},
                 {'sources': {**sources, 'family_library': {**sources['family_library'], 'error_code': 'PRIVATE'}}},
                 {'started_at': '2000-01-01T00:00:00Z'}, {'finished_at': '9999-01-01T00:00:00Z'},
