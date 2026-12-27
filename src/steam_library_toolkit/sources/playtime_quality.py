@@ -47,6 +47,13 @@ def _consistent(row):
             or row.get('provenance', {}).get(_TOTAL) != source):
         return False
     play = row.get('playtime', proof)
+    # Current writers emit explicit nulls for unknown minutes and their origin.
+    # Only older rows may omit these copies.
+    if 'playtime_quality' in row and (
+            not {'playtime', 'playtime_minutes', 'playtime_available'} <= row.keys()
+            or not {'source', 'observed_at'} <= proof.keys()
+            or not isinstance(play, dict) or not {'source', 'observed_at', 'minutes'} <= play.keys()):
+        return False
     if (not isinstance(play, dict) or play.get('state') != state
             or play.get('source') != source or play.get('conflict') is not proof['conflict']
             or not _same(play.get('evidence'), facts) or play.get('observed_at') != proof.get('observed_at')
@@ -164,33 +171,54 @@ def playtime_detail(row):
 
 def validate_playtime(rows, audit):
     """A new collection must agree with its selected observations and its source summaries."""
+    invalid = ValueError('SCHEMA_INVALID：个人时长来源、观测值与汇总不一致')
     quality = audit.get('source_quality')
     if not isinstance(quality, dict) or 'playtime' not in quality:
-        return  # Earlier writers had no contextual diagnostics.
-    invalid = ValueError('SCHEMA_INVALID：个人时长来源、观测值与汇总不一致')
-    sources = audit['sources']
+        # Earlier writers emitted neither side. Never downgrade a partial new run.
+        if any('playtime_quality' in row for row in rows):
+            raise invalid
+        return
+    sources = audit.get('sources')
+    if not isinstance(sources, dict) or not isinstance(audit.get('summary'), dict):
+        raise invalid
     for key in PERSONAL:
         if key not in sources:
             continue
         source = sources[key]
+        if not isinstance(source, dict) or source.get('state') not in ('complete', 'partial', 'unavailable', 'invalid'):
+            raise invalid
         complete = source.get('state') == 'complete'
         if (source.get('status') != ('ok' if complete else 'failed')
                 or not utc_timestamp(source.get('fetched_at'))
                 or type(source.get('count')) is not int
-                or source['count'] < sum(key in row['sources'] for row in rows)
                 or (complete and source.get('error_code') is not None)
                 or (not complete and source['count'] != 0)):
             raise invalid
+        if key == 'client_last_played_times' and audit.get('client_playtime_status') != source['status']:
+            raise invalid
+    retained = Counter()
     for row in rows:
+        names, evidence = row.get('sources'), row.get('evidence')
+        if (not isinstance(names, list) or not all(isinstance(k, str) for k in names)
+                or len(names) != len(set(names)) or not isinstance(evidence, dict)
+                or not isinstance(row.get('provenance'), dict)
+                or not isinstance(row.get('ownership'), str) or not isinstance(row.get('app_type'), str)):
+            raise invalid
         detail = playtime_detail(row)
         if ('sources' not in detail or detail['reason'] != row['playtime_quality'].get('reason')
                 or detail['values'].keys() - {*PERSONAL, 'license_file'}):
             raise invalid
         for key, observed in detail['sources'].items():
             source = sources.get(key)
-            present = key in row['sources']
-            if (source and source.get('state') == 'complete'
-                    and row['evidence'].get(key, {}).get('present') is not present):
+            present = key in names
+            if source and source['state'] == 'complete':
+                proof = evidence.get(key)
+                if not isinstance(proof, dict) or proof.get('present') is not present:
+                    raise invalid
+                retained[key] += present
+                if retained[key] > source['count']:
+                    raise invalid
+            elif present or key in evidence:
                 raise invalid
             if key in detail['values']:
                 fact = row['playtime_evidence'][_TOTAL]['evidence'][key]

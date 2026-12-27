@@ -219,6 +219,21 @@ The first command follows the same verified chain and limits as `history quality
 
 The second command adds one application's observations. Omit `--summary` for JSON. Comparisons count apps that appear or disappear separately from lost or restored minutes. An absent app does not prove a revoked license. Conflicts, historical values and inconsistent evidence do not enter numeric changes. No old value is copied into a later run. Both commands are read-only. They do not schedule future collections.
 
+### Did the collector finish?
+
+```sh
+steam-library history attempts --input games.json --days 7 --summary
+steam-library history attempts --input games.json --days 30 --limit 20
+```
+
+Use `attempts` even if the first login failed and the library does not exist yet. It reads records for the requested **output path**, which may be shared by more than one account. Use a separate output for each account. The JSON includes a random run ID to use with `history diagnose --attempt` if a failure diagnostic was saved. An attempt ID alone does not associate an unauthenticated failure with a library.
+
+Once CLI preflight and run initialization succeed, collection writes a small file in `.games.attempts/` before acquiring the output lock. It replaces that file when the command finishes. The record contains timing, requested scope, stage, source states, publication target, outcome and a fixed error code. It omits credentials, account IDs, game lists, paths and raw exception text. An unfinished record can indicate a running process, an abrupt exit or an unsuccessful final write. The current pointer remains authoritative if an interruption occurs after publication.
+
+The report counts all readable attempts started in the rolling window (1–365 days, default 30). `--limit` controls only the recent examples (1–100, default 10). For each client scope, the numerator counts normal and degraded current-library publications. The denominator also includes failures and candidate fallbacks. Cancellations, lock conflicts and standalone candidate imports are separate. The report withholds rates for invalid or unfinished records and refuses to sample a directory with over 4,096 entries. This is a local activity log. Missing or deleted logs, older releases and preflight errors cannot be reconstructed. Backing up a generation does not copy these logs.
+
+For account-verified changes use `history stability`. Check the alerts for source changes, missing members, lost observations or decreasing minutes. With `--appid`, a missing current total can show an earlier unconflicted personal observation separately. The search stops at absent members, inconsistent evidence and the verified history boundary. It never changes the current total.
+
 ## Candidate data and completeness
 
 `GetClientAppList` is checked for response shape, account, machine session and two matching AppID sets. It has no protocol completion marker that proves semantic completeness. An unexplained removal above 20% of the previous same-account client or client-and-family library blocks publication; only adjust `--max-unexplained-removal-ratio` after checking the change.

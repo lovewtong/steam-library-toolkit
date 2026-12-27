@@ -78,6 +78,37 @@ def _playtime_error(source):
     return code if source.get('state') == expected else None
 
 
+def _valid_sources(failure):
+    """Check the closed source projection written by save_failed_run for a matched attempt."""
+    sources = failure.get('sources')
+    if not isinstance(sources, dict) or 'client_library' not in sources:
+        return False
+    if ('family_library' in sources) != (failure.get('requested_membership') == 'accessible_snapshot'):
+        return False
+    for name, item in sources.items():
+        if (name not in SOURCES or not isinstance(item, dict)
+                or item.keys() != {'state', 'count', 'error_code'}):
+            return False
+        state, count, code = item['state'], item['count'], item['error_code']
+        if (code == 'ACCOUNT_MISMATCH' or state not in ('complete', 'partial', 'unavailable', 'invalid')
+                or type(count) is not int or not 0 <= count <= 0xffffffff
+                or (code is not None and state == 'complete')):
+            return False
+        if code is not None and not (_playtime_error(item) if name == 'client_last_played_times' else _code(code)):
+            return False
+    return 'required_pics_error' not in failure or bool(_pics_failure(failure))
+
+
+def _failure_details(report):
+    details = _pics_failure(report)
+    sources = report.get('sources')
+    if report.get('error_code') == 'STRICT_SOURCE_FAILED' and isinstance(sources, dict):
+        clock = _playtime_error(sources.get('client_last_played_times'))
+        if clock:
+            details['required_playtime_error'] = clock
+    return details
+
+
 def save_failed_run(output, audit, code, *, attempt=None):
     from steam_library_toolkit.storage.runs import new_run_metadata
     metadata = attempt.metadata if attempt else new_run_metadata()
@@ -131,31 +162,41 @@ def _record(output, attempt_id):
     return report
 
 
-def _same_baseline(output, report, audit, active, *, checked=None):
+def _edit_started(edit, start, account, baseline, reference):
+    """Bind a local edit to its original collection before comparing the attempt time."""
+    expected = dict(baseline)
+    if reference is not None:
+        expected['origin_audit_sha256'] = reference['files']['steam_library.audit.json']
+    if (not isinstance(edit, dict) or edit.get('operation') not in BROWSER or edit.get('run_id') != start
+            or edit.get('publication') != {'kind': 'current_library', 'generation': start}
+            or edit.get('membership') != baseline['membership'] or edit.get('steam_id') != account
+            or edit.get('collection_baseline') != expected
+            or (reference is not None and edit.get('original_collection') != reference)):
+        return None
+    return utc_timestamp(edit.get('started_at'))
+
+
+def _same_baseline(output, report, audit, active, *, reference=None, checked=None):
     """Compare a plausible match to an already checked collection or its browser edits."""
     if report['baseline_run_id'] != active or report['requested_membership'] != audit['membership']:
         return False
     start = report['start_run_id']
-    if start in (active, audit['run_id']):
+    if start == active:
         return True
+    # Cache the edit timestamp, not the result of comparing a specific attempt with it.
     if checked is not None and start in checked:
-        return checked[start]
-    # The attempt may predate a subsequent browser edit or undo. Check only
-    # the intermediate audit, never re-read the whole library for each failure.
-    root = output.parent / ('.' + output.stem + '.runs')
-    directory = root / start
-    if any(p.is_symlink() or p.is_junction() for p in (root, directory)):
-        return False
-    previous = _read_file(directory / 'steam_library.audit.json', 64 * 1024 * 1024)
-    valid = (isinstance(previous, dict) and previous.get('run_id') == start
-             and previous.get('operation') in BROWSER
-             and previous.get('publication') == {'kind': 'current_library', 'generation': start}
-             and previous.get('steam_id') == audit['steam_id']
-             and previous.get('membership') == audit['membership']
-             and previous.get('collection_baseline') == audit['collection_baseline'])
-    if checked is not None:
-        checked[start] = valid
-    return valid
+        edited = checked[start]
+    else:
+        root = output.parent / ('.' + output.stem + '.runs')
+        directory = root / start
+        if any(p.is_symlink() or p.is_junction() for p in (root, directory)):
+            return False
+        previous = _read_file(directory / 'steam_library.audit.json', 64 * 1024 * 1024)
+        edited = _edit_started(previous, start, audit['steam_id'], audit['collection_baseline'], reference)
+        if checked is not None:
+            checked[start] = edited
+    collected = utc_timestamp(audit['collection_baseline']['generated_at'])
+    return bool(edited and collected <= edited <= utc_timestamp(report['started_at']))
 
 
 def diagnose(output, attempt_id):
@@ -166,18 +207,13 @@ def diagnose(output, attempt_id):
     if report.get('schema_version') != 2 or report.get('stage') not in STAGES:
         return result
     result['stage'] = report['stage']
-    result.update(_pics_failure(report))
-    sources = report.get('sources')
-    if result['error_code'] == 'STRICT_SOURCE_FAILED' and isinstance(sources, dict):
-        playtime = _playtime_error(sources.get('client_last_played_times'))
-        if playtime:
-            result['required_playtime_error'] = playtime
     if report.get('publication_target') in TARGETS:
         result['publication_target'] = report['publication_target']
     association = report.get('association')
     if association != 'matched':
         if association in ASSOCIATIONS:
             result['association'] = association
+            result.update(_failure_details(report))
         return result
     start, origin = report.get('start_run_id'), report.get('baseline_run_id')
     scope = report.get('requested_membership')
@@ -195,14 +231,17 @@ def diagnose(output, attempt_id):
     if active != origin:
         comparison['relation'] = 'different_baseline'
     else:
+        collected = utc_timestamp(audit['collection_baseline']['generated_at'])
         try:
-            if not _same_baseline(output, report, audit, active):
-                return result
+            if (not _failure_time(report, collected, utc_timestamp(utc_now()))
+                    or not _same_baseline(output, report, audit, active, reference=current.reference)):
+                return dict(result, evidence='invalid')
         except (OSError, ValueError, RecursionError):
-            return result
+            return dict(result, evidence='invalid')
+        comparison.update(_failure_details(report))
         comparison.update(association='matched', relation='same_baseline', baseline_run_id=origin,
                           run_changed=start != audit['run_id'],
-                          collected_at=utc_timestamp(audit['collection_baseline']['generated_at']), membership=scope)
+                          collected_at=collected, membership=scope)
     try:
         return comparison if _pointer(output) == pointer else result
     except OSError:
@@ -215,10 +254,7 @@ def _failure_time(report, collected, now):
             or (report.get('stage') == 'family' and report.get('requested_membership') != 'accessible_snapshot')
             or not _plausible_match(report, report.get('start_run_id'), report.get('baseline_run_id'))):
         return None
-    sources = report.get('sources')
-    if not isinstance(sources, dict) or any(
-            not isinstance(source, dict) or source.get('state') == 'account_mismatch'
-            or source.get('error_code') == 'ACCOUNT_MISMATCH' for source in sources.values()):
+    if not _valid_sources(report):
         return None
     # Compare canonical UTC ISO strings, including explicit offsets normalized to UTC.
     started = utc_timestamp(report.get('started_at'))
@@ -240,7 +276,7 @@ def latest_failure(output, audit, origin):
     if not collected:
         return None
     root = output.parent / ('.' + output.stem + '.failed-runs')
-    now = utc_now()
+    now = utc_timestamp(utc_now())
     latest = None
     ambiguous = False
     checked = {}
@@ -255,10 +291,11 @@ def latest_failure(output, audit, origin):
                 finished = _failure_time(report, collected, now)
                 if not finished or (latest and latest['finished_at'] > finished):
                     continue
-                if not _same_baseline(output, report, audit, origin, checked=checked):
+                if not _same_baseline(output, report, audit, origin,
+                                      reference=audit.get('original_collection'), checked=checked):
                     continue
                 item = {'finished_at': finished, 'stage': report['stage'], 'error_code': report['error_code']}
-                item.update(_pics_failure(report))
+                item.update(_failure_details(report))
                 if latest and latest['finished_at'] == finished:
                     ambiguous |= latest != item
                 else:

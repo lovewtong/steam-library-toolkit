@@ -14,6 +14,7 @@ steam_owned_apps.txt
 *.current.json
 *.collect.lock
 .*.failed-runs/
+.*.attempts/
 outputs/
 *.candidates.json
 steam_library_classified.json

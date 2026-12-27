@@ -104,6 +104,9 @@ def collect(fetch_store=True, include_non_inventory=True, apps_file=None, use_ap
             strict=False, audit=None, cache_dir=None, refresh_metadata=False, snapshot_output=None,
             strict_membership=False, require_sources=(), allow_candidate_membership=False, include_family=True,
             attempt=None, pics_timeout=None, appinfo=None):
+    if fetch_store:
+        from steam_library_toolkit.storage.output_paths import validate_cache_path
+        validate_cache_path(cache_dir or OUTPUT_FILE.parent / ".steam_cache")
     # The wait policy and the publication check must see the same requirements.
     require_sources = tuple(require_sources)
     check_pics_timeout(pics_timeout)
@@ -388,11 +391,11 @@ def main():
         parser.error("库、快照与审计输出路径必须不同")
     if any(path.name.endswith(".current.json") for path in paths):
         parser.error(".current.json 是运行指针保留路径，不能用作兼容输出")
-    from steam_library_toolkit.storage.output_paths import validate_publication_paths
+    from steam_library_toolkit.storage.attempts import directory as attempts_directory, record_attempt
+    from steam_library_toolkit.storage.output_paths import protect_input_file, validate_cache_path, validate_publication_paths
     from steam_library_toolkit.paths import library_target
     protected_inputs = [args.apps_file] if args.apps_file else []
     if args.appinfo is not None:
-        from steam_library_toolkit.storage.output_paths import protect_input_file
         locks = [p.with_suffix('.collect.lock') for p in paths]
         locks.append(paths[0].with_suffix('.candidates.collect.lock'))
         try:
@@ -405,6 +408,10 @@ def main():
     if args.history_from and library_target(args.history_from) != library_target(args.output):
         protected_inputs.append(args.history_from)
     try:
+        if not args.no_store:
+            validate_cache_path(args.cache_dir or OUTPUT_FILE.parent / '.steam_cache')
+        for source in protected_inputs:
+            protect_input_file(source, [attempts_directory(args.output)])
         validate_publication_paths(args.output, audit_export=audit_path,
                                    snapshot_export=args.snapshot_out, sources=protected_inputs)
         if not args.allow_candidates:
@@ -420,7 +427,7 @@ def main():
     attempt = None
     try:
         attempt = CollectionAttempt(args.output, scope)
-        with collection_lock(args.output, paths), attempt.monitor():
+        with record_attempt(attempt, report), collection_lock(args.output, paths), attempt.monitor():
             library = collect(not args.no_store, not args.owned_only, args.apps_file, use_api,
                               use_client=use_client, login=args.login, local_session=args.local_session,
                               account=args.account, machine=args.machine, strict=args.strict, audit=report,
@@ -448,6 +455,7 @@ def main():
             publishing = time.monotonic()
             published_output, pointer, export_warnings = publish_run(args.output, library, report, attempt=attempt,
                 audit_export=audit_path, snapshot_export=args.snapshot_out, allow_candidates=args.allow_candidates)
+            attempt.export_warning = bool(export_warnings)
     except (KeyboardInterrupt, OSError, ValueError, RuntimeError, requests.RequestException) as exc:
         interrupted = isinstance(exc, KeyboardInterrupt)
         if attempt is None:

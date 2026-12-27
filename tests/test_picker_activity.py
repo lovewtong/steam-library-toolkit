@@ -189,6 +189,22 @@ class PickerActivityTests(unittest.TestCase):
             self.assertEqual(page['activity']['collected_at'], original['activity']['collected_at'])
             self.assertEqual(page['activity']['comparison'], original['activity']['comparison'])
 
+    def test_strict_failure_shows_both_personal_and_pics_reasons(self):
+        self.publish(history.observation())
+        failed = dict(history.observation(), license_status='failed', license_error_code='PICS_CACHE_TIMEOUT',
+                      playtime_status='failed', playtime_error_code='PLAYTIME_TIMEOUT')
+        self.publish(failed, '--strict', fails=True)
+        activity = self.get()['activity']
+        self.assertEqual(activity['failure']['required_playtime_error'], 'PLAYTIME_TIMEOUT')
+        self.assertEqual(activity['failure']['required_pics_error'], 'PICS_CACHE_TIMEOUT')
+        self.assertIn('等待个人游玩记录超时', activity['failure_hint'])
+        self.assertIn('PICS 缓存', activity['failure_hint'])
+        failed['family'] = {'state': 'partial', 'error_code': 'FAMILY_LIST_CHANGED'}
+        self.publish(failed, fails=True)
+        activity = self.get()['activity']
+        self.assertNotIn('required_playtime_error', activity['failure'])
+        self.assertNotIn('游玩记录', activity['failure_hint'])
+
     def test_library_selection_scopes_failures_and_history_and_keeps_summaries_small(self):
         self.publish(history.observation())
         self.publish(history.observation(own=(1, REFS[0])))

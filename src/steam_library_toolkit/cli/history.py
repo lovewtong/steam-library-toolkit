@@ -11,6 +11,7 @@ import tempfile
 
 from steam_library_toolkit.paths import library_target
 from steam_library_toolkit.storage.lock import collection_lock
+from steam_library_toolkit.storage.output_paths import in_run_folder
 from steam_library_toolkit.storage.quality import DEFAULT_LIMIT, MAX_LIMIT, PUBLISHED_FILES, quality
 from steam_library_toolkit.storage.runs import manifest_path, read_generation
 
@@ -79,8 +80,7 @@ def copy_run(source, destination):
     # A backup has the normal library layout; restore uses the same checked copy.
     source = input_target(source)
     destination = Path(destination).resolve()
-    if any(p.name.startswith('.') and p.name.casefold().endswith(('.runs', '.failed-runs'))
-           for p in (destination, *destination.parents)):
+    if in_run_folder(destination):
         raise ValueError('Use a destination outside the run directories')
     with collection_lock(source):
         directory, raw, data = checked_manifest(source)
@@ -279,6 +279,31 @@ def _app_minutes(item):
     return detail
 
 
+def attempts_summary(report):
+    """Path activity includes attempts that could not authenticate."""
+    yield f"最近 {report['days']} 天此输出路径的采集记录，可能涉及不同账号。"
+    if report['counts'] is None:
+        yield {'missing': '还没有采集尝试记录。', 'unavailable': '尝试记录目录无法安全读取。',
+               'limit_exceeded': '记录超过单次读取上限，无法可靠统计。'}[report['state']]
+        return
+    c = report['counts']
+    yield (f"共 {sum(c.values())} 次，正常发布 {c['ok']}，降级发布 {c['degraded']}，仅候选 {c['candidate']}，"
+           f"失败 {c['failed']}，取消 {c['cancelled']}，输出占用 {c['busy']}，未确认结束 {c['unfinished']}。")
+    if report['invalid'] or c['unfinished']:
+        yield f"无法核验的记录 {report['invalid']} 条。有异常或未确认结束的记录时不计算发布比例。"
+    for scope, label in (('accessible_snapshot', '含家庭库'), ('client_snapshot', '仅客户端')):
+        group = report['by_scope'].get(scope)
+        if group and group['current_rate'] is not None:
+            yield (f"{label}的已记录有效尝试中，正式库发布 {group['current']}/{group['eligible']}"
+                   f"（{group['current_rate']:.1%}，含降级，不含取消或输出占用）。")
+    for row in report['samples']:
+        code = '  ' + row['error_code'] if row['error_code'] else ''
+        outcome = {'ok': '正常发布', 'degraded': '降级发布', 'candidate': '仅候选', 'failed': '失败',
+                   'cancelled': '取消', 'busy': '输出占用', 'unfinished': '未确认结束'}[row['outcome']]
+        note = '，发布后的操作异常' if row['post_publish_issue'] else ''
+        yield f"{row['started_at'][:19].replace('T', ' ')} UTC  {outcome}{note}  {row['stage']}{code}"
+
+
 def stability_summary(report):
     """Report observations and attributable failures without estimating an overall rate."""
     if not report['samples']:
@@ -301,6 +326,10 @@ def stability_summary(report):
             yield label + '  ' + '，'.join(f'{code} {n} 次' for code, n in sorted(diagnostics[key].items()))
     if report['latest_recovery_at']:
         yield f"最近一次匹配失败后的正常发布为 {report['latest_recovery_at']}。"
+    last = report.get('last_known_playtime')
+    if last:
+        yield (f"所选应用本次时长未知。上次可核验的个人记录为 {last['minutes']} 分钟"
+               f"（{last['source']}，{last['observed_at']}），未回填。")
     for row in report['samples']:
         times = row['playtime']
         wait = row['pics']['wait_ms']
@@ -317,6 +346,10 @@ def stability_summary(report):
             yield (f"  与前次相比，已知转未知 {diff['known_to_unknown']}，未知转已知 {diff['unknown_to_known']}，"
                    f"分钟数下降 {diff['decreased']}，不可比 {diff['not_comparable']}。"
                    f"新增 {diff['newly_observed']}，本次未见 {diff['not_observed_now']}（此前时长已知 {diff['known_now_absent']}）。")
+        if row.get('alerts'):
+            labels = {'playtime_lost': '有时长变为未知', 'minutes_decreased': '有时长减少',
+                      'members_not_observed': '有应用本次未见', 'source_coverage_changed': '来源覆盖变化'}
+            yield '  请核对  ' + '，'.join(labels[reason] for reason in row['alerts'])
         if 'app_playtime' in row:
             yield '  所选应用  ' + _app_minutes(row['app_playtime'])
     if report['state'] == 'truncated':
@@ -330,6 +363,8 @@ def diagnosis_summary(report):
     from steam_library_toolkit.storage.recovery import recovery_hint
 
     relation = report['relation']
+    if report.get('evidence') == 'invalid':
+        return '所选诊断的来源或时间无法核验，不能用于判断当前库的状态。'
     if relation == 'same_baseline':
         link = '这次失败与当前库关联，两者使用同一采集基线。'
         if report.get('run_changed'):
@@ -351,21 +386,21 @@ def diagnosis_summary(report):
     detail = f"所选记录的失败阶段为{stage}（{report['error_code']}）。"
     if relation == 'different_baseline':
         return '\n'.join((link, detail))
-    if report.get('required_playtime_error'):
-        from steam_library_toolkit.sources.client_diagnostics import PLAYTIME_ERRORS
-        detail += PLAYTIME_ERRORS[report['required_playtime_error']] + '。'
     return '\n'.join((link, detail, recovery_hint(report)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
-    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality', 'stability'):
+    for name in ('list', 'backup', 'restore', 'prune', 'diagnose', 'changes', 'quality', 'stability', 'attempts'):
         action = actions.add_parser(name)
         action.add_argument('--input', required=True, type=Path, help='Library or current pointer')
         if name in ('backup', 'restore'):
             action.add_argument('--to', required=True, type=Path, help='New directory under an existing parent')
-        if name in ('changes', 'diagnose', 'quality', 'stability'):
+        if name == 'attempts':
+            action.add_argument('--days', type=int, default=30, help='Look back 1–365 days by start time (default 30)')
+            action.add_argument('--limit', type=int, default=10, help='Show 1–100 recent attempts (default 10)')
+        if name in ('changes', 'diagnose', 'quality', 'stability', 'attempts'):
             action.add_argument('--summary', action='store_true', help='Show a short Chinese summary instead of JSON')
         if name in ('quality', 'stability'):
             action.add_argument('--limit', type=int, default=DEFAULT_LIMIT, metavar='N',
@@ -387,7 +422,11 @@ def main():
                                           and 0 < int(value) <= 0xffffffff):
                 parser.error('--appid must be an integer from 1 to 4294967295')
             appid = int(value) if value else None
-        if args.action == 'stability':
+        if args.action == 'attempts':
+            from steam_library_toolkit.storage.attempts import attempts
+            report = attempts(args.input, days=args.days, limit=args.limit)
+            print('\n'.join(attempts_summary(report)) if args.summary else json.dumps(report, indent=2))
+        elif args.action == 'stability':
             from steam_library_toolkit.storage.stability import stability
             report = stability(args.input, limit=args.limit, appid=appid)
             print('\n'.join(stability_summary(report)) if args.summary else json.dumps(report, indent=2))

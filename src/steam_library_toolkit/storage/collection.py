@@ -150,6 +150,7 @@ class CollectionAttempt:
         self.publication_target = 'not_reached'
         self.publishing = None
         self.published = False
+        self.export_warning = False
         self.link = {'association': 'unverified'}
 
     @contextmanager

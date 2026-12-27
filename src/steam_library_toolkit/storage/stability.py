@@ -7,11 +7,11 @@ import os
 
 from steam_library_toolkit.paths import library_target
 from steam_library_toolkit.sources.observation import utc_timestamp
-from steam_library_toolkit.sources.playtime_quality import playtime_detail, summarize_playtime
+from steam_library_toolkit.sources.playtime_quality import PERSONAL, playtime_detail, summarize_playtime
 from steam_library_toolkit.sources.reconcile import utc_now
 from steam_library_toolkit.storage import failures
 from steam_library_toolkit.storage.changes import Incomparable
-from steam_library_toolkit.storage.collection import BROWSER, OBSERVATION_FILES, RUN_ID
+from steam_library_toolkit.storage.collection import OBSERVATION_FILES, RUN_ID
 from steam_library_toolkit.storage.quality import DEFAULT_LIMIT, INVALID, _inspect, _size
 
 
@@ -34,39 +34,6 @@ def _edit_path(output, start):
     if any(p.is_symlink() or p.is_junction() for p in (root, directory)):
         raise ValueError('linked_edit')
     return directory / 'steam_library.audit.json'
-
-
-def _edit_started(audit, start, window):
-    """Accept an intermediate browser edit only when pinned to this exact collection."""
-    saved = window.baseline
-    if (audit.get('operation') not in BROWSER or audit.get('run_id') != start
-            or audit.get('publication') != {'kind': 'current_library', 'generation': start}
-            or audit.get('membership') != saved['membership'] or audit.get('steam_id') != window.account
-            or audit.get('collection_baseline') != {**saved, 'origin_audit_sha256': window.files['steam_library.audit.json']}
-            or audit.get('original_collection') != {'run_id': saved['run_id'], 'files': window.files}):
-        raise ValueError('unverified_edit')
-    return utc_timestamp(audit.get('started_at'))
-
-
-def _valid_sources(failure):
-    """Check the closed source projection written by save_failed_run for a matched attempt."""
-    sources = failure.get('sources')
-    if not isinstance(sources, dict) or 'client_library' not in sources:
-        return False
-    if ('family_library' in sources) != (failure.get('requested_membership') == 'accessible_snapshot'):
-        return False
-    for name, item in sources.items():
-        if (name not in failures.SOURCES or not isinstance(item, dict)
-                or item.keys() != {'state', 'count', 'error_code'}):
-            return False
-        state, count, code = item['state'], item['count'], item['error_code']
-        if (state not in ('complete', 'partial', 'unavailable', 'invalid')
-                or type(count) is not int or not 0 <= count <= 0xffffffff
-                or (code is not None and (state == 'complete'
-                    or (failures._playtime_error(item) if name == 'client_last_played_times'
-                        else failures._code(code)) is None))):
-            return False
-    return 'required_pics_error' not in failure or bool(failures._pics_failure(failure))
 
 
 def _scan(output, windows, now):
@@ -106,9 +73,8 @@ def _scan(output, windows, now):
                 continue
             collected = window.sample['collected_at']
             finished = failures._failure_time(failure, collected, now)
-            if (not finished or not window.end or finished >= window.end
-                    or failure.get('requested_membership') != window.baseline['membership']
-                    or not _valid_sources(failure)):
+            if (not finished or not window.end or (window.end != now and finished >= window.end)
+                    or failure.get('requested_membership') != window.baseline['membership']):
                 partial = True
                 continue
             start = failure['start_run_id']
@@ -122,17 +88,20 @@ def _scan(output, windows, now):
                         raise ValueError('edit_limit')
                     # Charge rejected and malformed edits too.
                     budget -= size
-                    edits[pair] = _edit_started(failures._read_file(path, size), start, window)
+                    reference = {'run_id': origin, 'files': window.files}
+                    edits[pair] = failures._edit_started(failures._read_file(path, size), start,
+                                                         window.account, window.baseline, reference)
                 if not edits[pair] or not collected <= edits[pair] <= utc_timestamp(failure['started_at']):
                     partial = True
                     continue
             counts[origin] += 1
             errors[failure['error_code']] += 1
-            reason = failures._pics_failure(failure).get('required_pics_error')
+            details = failures._failure_details(failure)
+            reason = details.get('required_pics_error')
             if reason:
                 pics[reason] += 1
-            clock = failures._playtime_error(failure['sources'].get('client_last_played_times'))
-            if clock and failure['error_code'] == 'STRICT_SOURCE_FAILED':
+            clock = details.get('required_playtime_error')
+            if clock:
                 clocks[clock] += 1
         except INVALID:
             partial = True
@@ -170,6 +139,39 @@ def _transitions(older, newer):
     return changes
 
 
+def _last_personal(samples):
+    """A prior observation is context only. Do not cross missing members or broken evidence."""
+    current = samples[0]['app_playtime']
+    if current['state'] != 'unknown':
+        return None
+    for sample in samples[1:]:
+        item = sample['app_playtime']
+        if item['state'] in ('absent', 'inconsistent'):
+            return None
+        source = item.get('source')
+        if (source in PERSONAL and sample['sources'][source] == 'complete'
+                and item['state'] in ('known_zero', 'known_nonzero') and not item['conflict']
+                and item['observed_at'] <= sample['collected_at']):
+            return {key: item[key] for key in ('source', 'minutes', 'observed_at')}
+    return None
+
+
+def _alerts(older, newer):
+    """Highlight evidence changes without treating lost observations as revoked licenses."""
+    events = []
+    changes = newer['playtime_changes']
+    if changes['known_to_unknown']:
+        events.append('playtime_lost')
+    if changes['decreased']:
+        events.append('minutes_decreased')
+    if changes['not_observed_now']:
+        events.append('members_not_observed')
+    if any(state == 'complete' and newer['sources'][key] != 'complete'
+           for key, state in older['sources'].items()):
+        events.append('source_coverage_changed')
+    return events
+
+
 class _History:
     def __init__(self, appid):
         self.appid = appid
@@ -204,7 +206,10 @@ class _History:
                       published={state: sum(s['status'] == state for s in samples) for state in ('ok', 'degraded')},
                       diagnostics=_scan(library_target(path), self.windows, self.now),
                       latest_recovery_at=None)
+        if self.appid is not None:
+            report['last_known_playtime'] = _last_personal(samples)
         for newer, older in zip(samples, samples[1:]):
+            newer['alerts'] = _alerts(older, newer)
             newer['unknown_delta'] = newer['playtime']['unknown'] - older['playtime']['unknown']
 
         # Newest first. Keep the first normal publication after the latest

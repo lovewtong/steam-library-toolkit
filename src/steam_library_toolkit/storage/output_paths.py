@@ -20,6 +20,16 @@ def protect_input_file(source, outputs):
             raise ValueError('INPUT_OUTPUT_CONFLICT')
 
 
+def in_run_folder(path):
+    return any(p.name.startswith('.') and p.name.casefold().endswith(('.runs', '.failed-runs', '.attempts'))
+               for p in (path, *path.parents))
+
+
+def validate_cache_path(path):
+    if in_run_folder(Path(path).resolve()):
+        raise ValueError('OUTPUT_CONFLICT：商店缓存不能写入运行、失败诊断或尝试记录目录')
+
+
 def validate_output_paths(outputs, *, sources=(), allowed_pointers=(), protected=(),
                           error_code='OUTPUT_CONFLICT'):
     """Protect source runs, reserved resources and pairwise output paths.
@@ -62,8 +72,7 @@ def validate_output_paths(outputs, *, sources=(), allowed_pointers=(), protected
         except FileNotFoundError:
             pass
         if (target.is_dir() or target.is_relative_to(RESOURCES.resolve())
-                or any(p.name.startswith('.') and p.name.casefold().endswith(('.runs', '.failed-runs'))
-                       for p in (target, *target.parents))
+                or in_run_folder(target)
                 # Lock paths must remain stable files, even before their first acquisition.
                 or any(p.name.casefold().endswith('.collect.lock') for p in (target, *target.parents))
                 or any(target.is_relative_to(root) for root in run_roots)

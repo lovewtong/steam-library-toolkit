@@ -87,10 +87,75 @@ class PersonalClockTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'SCHEMA_INVALID'):
                 validate_artifacts(rows, audit)
 
+    def test_new_collection_requires_both_sides_of_quality_evidence(self):
+        saved = json.dumps(fixtures.collected())
+        for change in (
+            lambda r, a: a.pop('source_quality'),
+            lambda r, a: a['source_quality'].pop('playtime'),
+            lambda r, a: a.update(source_quality=None),
+            lambda r, a: r.pop('playtime_quality'),
+            lambda r, a: r['playtime_quality'].pop('sources'),
+            lambda r, a: a.update(client_playtime_status='failed'),
+        ):
+            rows, audit = json.loads(saved)
+            change(rows[-1], audit)
+            with self.assertRaisesRegex(ValueError, '^SCHEMA_INVALID'):
+                validate_artifacts(rows, audit)
+
+    def test_invalid_evidence_on_unknown_rows_has_a_fixed_error(self):
+        saved = json.dumps(fixtures.collected())
+        for change in (
+            lambda r: r.pop('sources'),
+            lambda r: r.update(sources=[{}]),
+            lambda r: r.update(evidence=None),
+            lambda r: r['evidence'].update(web_api=1),
+            lambda r: r['evidence']['web_api'].pop('present'),
+            lambda r: r.pop('playtime'),
+            lambda r: r['playtime'].pop('minutes'),
+            lambda r: r['playtime'].pop('source'),
+            lambda r: r['playtime_evidence']['playtime_forever'].pop('observed_at'),
+            lambda r: r.pop('playtime_minutes'),
+            lambda r: r.pop('playtime_available'),
+            lambda r: r.pop('ownership'),
+            lambda r: r['playtime_quality']['sources'].update(web_api=['PRIVATE']),
+        ):
+            rows, audit = json.loads(saved)
+            change(rows[-1])
+            with self.assertRaisesRegex(ValueError, '^SCHEMA_INVALID') as rejected:
+                validate_artifacts(rows, audit)
+            self.assertNotIn('PRIVATE', str(rejected.exception))
+
+    def test_derived_metadata_can_change_type_without_rewriting_the_original_audit(self):
+        data = fixtures.payload()
+        data['api']['records'] = []
+        data['client']['records'][0]['app_type'] = 'unknown'
+        rows, audit = fixtures.collected(data, include_family=False)
+        validate_artifacts(rows, audit)
+        audit['operation'] = 'metadata_enrichment'
+        rows[0]['app_type'] = 'game'
+        audit['summary']['types'] = {'game': 1}
+        validate_artifacts(rows, audit)
+        self.assertEqual(audit['source_quality']['playtime']['unknown_by_type'], {'unknown': 1})
+
+    def test_legacy_conflict_is_visible_without_inventing_missing_reasons(self):
+        data = fixtures.payload()
+        data['playtimes'] = [{'appid': 1, 'playtime_forever': 60}]
+        rows, audit = fixtures.collected(data)
+        for item in rows:
+            del item['playtime_quality']
+        del audit['source_quality']['playtime']
+        validate_artifacts(rows, audit)
+        view = play_facets(rows[0])
+        self.assertEqual(view['playtime_reason'], 'conflict')
+        self.assertEqual(view['playtime_source'], 'web_api')
+        self.assertEqual(view['playtime_minutes'], 0)
+        self.assertNotIn('playtime_reason', play_facets(rows[-1]))
+
     def test_legacy_evidence_disagreement_is_not_rendered_as_zero(self):
         rows, audit = json.loads(json.dumps(fixtures.collected()))
         row = rows[0]
-        del row['playtime_quality']
+        for item in rows:
+            del item['playtime_quality']
         del audit['source_quality']['playtime']
         validate_playtime(rows, audit)
         self.assertEqual(play_facets(row)['playtime_state'], 'known_zero')
