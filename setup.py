@@ -4,6 +4,14 @@ from pathlib import Path
 import runpy
 from setuptools import setup
 from setuptools.command.build_py import build_py
+from setuptools.command.sdist import sdist
+
+
+class SourceDistribution(sdist):
+    def make_release_tree(self, base_dir, files):
+        safety = runpy.run_path(str(Path(__file__).resolve().parent / 'tools/build_safety.py'))
+        safety['reject_attempt_files'](files)
+        super().make_release_tree(base_dir, files)
 
 
 class BuildPy(build_py):
@@ -22,6 +30,7 @@ class BuildPy(build_py):
         rules = resources / 'rules'
         rules.mkdir(parents=True, exist_ok=True)
         (rules / 'CLASSIFICATION_RULES.md').write_bytes((source / 'docs/guides/CLASSIFICATION_RULES.md').read_bytes())
+        safety['reject_attempt_files'](resources.rglob('*'))
         # Deterministic payload identity survives sdist -> wheel and excludes itself.
         identity = runpy.run_path(str(source / 'src/steam_library_toolkit/build_identity.py'))
         version = self.distribution.get_version()
@@ -30,4 +39,4 @@ class BuildPy(build_py):
         (resources / 'build-info.json').write_text(json.dumps(info, sort_keys=True) + '\n', encoding='utf-8')
 
 
-setup(cmdclass={'build_py': BuildPy})
+setup(cmdclass={'build_py': BuildPy, 'sdist': SourceDistribution})

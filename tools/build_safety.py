@@ -1,6 +1,19 @@
-"""Discard only this project's bounded, generated package build directory."""
+"""Build directory safety and release input guards."""
 from pathlib import Path
 import shutil
+
+
+def reject_attempt_files(paths):
+    """Fail closed if a log was renamed to a public-looking package resource."""
+    for path in paths:
+        path = Path(path)
+        if any(p.lower().endswith('.attempts') for p in path.parts) or path.suffix.lower() == '.jsonl':
+            raise ValueError('PRIVATE_ATTEMPT_DATA: remove local attempt logs from the distribution')
+        # The archive writer emits a canonical sorted JSON header even with custom extensions.
+        if path.is_file():
+            with path.open('rb') as stream:
+                if stream.read(64).startswith(b'{"format":"steam-library-attempts-v1",'):
+                    raise ValueError('PRIVATE_ATTEMPT_DATA: remove renamed attempt archives')
 
 
 def prepare_package_build(source, build_lib):

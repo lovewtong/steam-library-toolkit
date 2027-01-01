@@ -210,17 +210,19 @@ steam-library history attempts --input games.json --days 30 --limit 20
 
 以下命令只处理本地尝试日志。预览、创建副本、核验，再恢复到一个**不存在**的目录。备份和恢复都要完整写出 `--apply` 才会创建文件。
 
+请先创建本机的 `outputs` 目录，或改用仓库外已存在的目录。日志包含活动时间，请勿提交或公开分享。
+
 ```sh
-steam-library history archive-attempts --input games.json --to attempts.jsonl
-steam-library history archive-attempts --input games.json --to attempts.jsonl --apply
-steam-library history verify-attempts --input attempts.jsonl --days 30 --summary
-steam-library history restore-attempts --input attempts.jsonl --to recovered-logs
-steam-library history restore-attempts --input attempts.jsonl --to recovered-logs --apply
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl --apply
+steam-library history verify-attempts --input outputs/attempts.jsonl --days 30 --summary
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs --apply
 ```
 
 备份会重复核对全部记录，接受 1 至 8,192 条已结束的尝试。正在采集、记录损坏或读取过程中发生变化时，请先排查再重试。核验命令检查整个文件的格式、条数和 SHA-256，然后按时间窗口统计。摘要一致只能说明内容自洽，无法证明文件来自谁。
 
-恢复后可用 `steam-library history attempts --input recovered-logs/games.json --summary` 查询。该路径用来定位日志，恢复不会创建游戏库、合并到现有库或清除原件。超过 4,096 条时，网页和普通目录查询仍会停止统计，请使用 `verify-attempts` 直接查询备份。请使用真实路径和已存在的父目录，避开符号链接、联接点和保留的输出名称。在 macOS 等系统上，若临时目录是链接，请改用解析后的实际路径。非 Windows 平台的目标卷需要支持硬链接。
+恢复后可用 `steam-library history attempts --input outputs/recovered-logs/games.json --summary` 查询。该路径用来定位日志，恢复不会创建游戏库、合并到现有库或清除原件。超过 4,096 条时，网页和普通目录查询仍会停止统计，请使用 `verify-attempts` 直接查询备份。请使用真实路径和已存在的父目录，避开符号链接、联接点和保留的输出名称。在 macOS 等系统上，若临时目录是链接，请改用解析后的实际路径。非 Windows 平台的目标卷需要支持硬链接。
 
 ## 候选数据与完整性
 

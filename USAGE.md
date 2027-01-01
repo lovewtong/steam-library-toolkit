@@ -246,17 +246,19 @@ Run `steam-library picker --serve --input games.json` and open **库健康与采
 
 These commands handle the local attempt log only. Preview the copy, create it, verify it, then restore to a **new** directory. Both writing commands require the full `--apply` flag.
 
+Create the local `outputs` directory first or use an existing location outside the repository. Logs contain activity times. Keep them private.
+
 ```sh
-steam-library history archive-attempts --input games.json --to attempts.jsonl
-steam-library history archive-attempts --input games.json --to attempts.jsonl --apply
-steam-library history verify-attempts --input attempts.jsonl --days 30 --summary
-steam-library history restore-attempts --input attempts.jsonl --to recovered-logs
-steam-library history restore-attempts --input attempts.jsonl --to recovered-logs --apply
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl --apply
+steam-library history verify-attempts --input outputs/attempts.jsonl --days 30 --summary
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs --apply
 ```
 
 The backup checks the source twice and accepts 1–8,192 finished attempts. Investigate incomplete, invalid or changing records before retrying. Verification checks the entire file’s format, count and SHA-256 before filtering by time. The embedded checksum checks consistency but cannot authenticate the author.
 
-After recovery, query `steam-library history attempts --input recovered-logs/games.json --summary`. The path locates the restored log. Recovery does not create a library, merge records or remove originals. Above 4,096 entries the picker and regular directory query still stop counting. Use `verify-attempts` to query the backup directly. Use existing parents, resolved paths and new names outside reserved outputs. Avoid symlinks and junctions, including linked temporary directories on macOS. Non-Windows destinations need hard-link support.
+After recovery, query `steam-library history attempts --input outputs/recovered-logs/games.json --summary`. The path locates the restored log. Recovery does not create a library, merge records or remove originals. Above 4,096 entries the picker and regular directory query still stop counting. Use `verify-attempts` to query the backup directly. Use existing parents, resolved paths and new names outside reserved outputs. Avoid symlinks and junctions, including linked temporary directories on macOS. Non-Windows destinations need hard-link support.
 
 ## Candidate data and completeness
 
