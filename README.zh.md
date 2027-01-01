@@ -36,18 +36,18 @@
 
 使用 Windows，安装并登录 Steam。项目已在 Python 3.12／3.14 和 Node.js 22 下测试。需要安装环境时，可访问 [Python](https://www.python.org/downloads/)、[Node.js](https://nodejs.org/en/download) 和 [Git](https://git-scm.com/downloads) 下载页面。
 
-在 PowerShell 中执行：
+以下 PowerShell 命令适用于 v1.5.0 标签。如果还找不到此标签，请按[最新公开版](https://github.com/lovewtong/steam-library-toolkit/releases/latest)的说明安装。已有该版本源码时，请在项目根目录从创建虚拟环境开始。
 
 ```powershell
-git clone --branch v1.4.0 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.5.0 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
-npm ci
+npm.cmd ci
 ```
 
-如果使用 wheel 安装包，下载 v1.4.0 的 wheel 后运行 `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`。使用客户端采集时，再运行 `steam-library node --install` 准备依赖。[下载发行包](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
+如果使用 wheel 安装包，下载 v1.5.0 的 wheel 后运行 `python -m pip install ./steam_library_toolkit-1.5.0-py3-none-any.whl`。使用客户端采集时，安装或升级 wheel 后请执行 `steam-library node --install` 更新桥接依赖。[下载发行包](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.5.0)
 
 源码运行时，默认配置、缓存和输出仍位于仓库根目录；wheel 安装后默认使用当前工作目录。启动命令前设置 `STEAM_LIBRARY_HOME` 可选择其他数据目录，显式 `--input`、`--output` 路径按原有方式处理。详见[安装后的用法](USAGE.zh.md#安装后的命令与数据目录)。
 
@@ -67,7 +67,7 @@ npm ci
 
 `--strict-membership` 要求取得实时客户端清单，并成功核验家庭来源。只采集客户端时，使用 `--no-family` 和独立输出路径。本地认证失败时，把 `--local-session` 换成 `--login`，改用扫码登录。
 
-开发版可以在页面切换到 `library.json`，打开「库健康与采集历史」核对时长缺口、来源异常和历次采集。浏览补全后的商店资料时选 `enriched.json`。日志查询和备份见[使用说明](USAGE.zh.md)。
+在页面切换到 `library.json`，打开「库健康与采集历史」核对时长缺口、来源异常和历次采集。浏览补全后的商店资料时选 `enriched.json`。日志查询和备份见[使用说明](USAGE.zh.md)。
 
 ### 修改分类
 
@@ -84,7 +84,7 @@ npm ci
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/corrected.json
 ```
 
-源码版支持离线查看玩法建议。命令行加 `--descriptions`，或在本地网页按「玩法建议」和「置信度」筛选。浏览时不会改动分类或收藏。[补齐旧库描述和逐款校正](USAGE.zh.md#预览玩法建议)。
+采集并补全商店描述后，可以离线查看玩法建议。命令行加 `--descriptions`，或在本地网页按「玩法建议」和「置信度」筛选。浏览时不会改动分类或收藏。[补齐旧库描述和逐款校正](USAGE.zh.md#预览玩法建议)。
 
 有些射击游戏在商店只写了「动作」。可以[用本地 Steam 标签辅助复核](USAGE.zh.md#用本地-steam-标签辅助复核)，查看命中的是哪个标签、排在第几位，以及和描述有没有冲突。
 
@@ -118,18 +118,20 @@ $steamAccount = 'YOUR_STEAMID64'
 
 ## 版本
 
+v1.5.0 增加了库健康面板、逐款时长记录和采集尝试日志。可以核对两次采集之间的成员与许可变化，也可以从本机缓存补齐名称和类型。描述分类须显式开启。[v1.5.0 说明、升级与回退](docs/releases/V1_5_RELEASE_NOTES.md)
+
 v1.4.0 支持在网页里校正分类、切换已保存的库，按时长、所有权、手柄或多人支持筛选游戏。`history` 命令可以备份和恢复已核验的运行，也可以先预览、再清理已备份的旧运行。[v1.4.0 说明与升级步骤](docs/releases/V1_4_RELEASE_NOTES.md)
 
 v1.4.0 标签指向 `41028e1`。使用 829 条保存记录完成了安装包升级和回退，公开的六个附件均与冻结文件的校验值一致。[验收结果](docs/validation/V1_4_RELEASE_ACCEPTANCE.md) · [下载核验](releases/v1.4.0-publication.json)
 
-需要回退到 v1.3.1 时，请使用该版本原有的 wheel 和升级前的数据备份。[v1.3.1 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+回退到 v1.4.0 时，请使用原版 wheel 和升级前的完整数据备份。[v1.4.0 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
 
 ## 已知限制
 
 - 实时采集已在 Windows 单账号环境测试。Linux 和 macOS 有自动化测试，真实账号登录仍待测试。
 - Steam 各来源可能有差异或遗漏。API 和快照降级数据会标为候选；缺失的时长和元数据保留为未知。
 - 分类规则可能需要人工调整。开发商和发行商名称默认使用商店信息，也可以自行校正。
-- 多账号切换和临时权益还需要更多测试。目前浏览页面的分类标签使用中文。
+- 采集尝试按输出位置统计，可能混合不同账号。请为每个账号设置独立输出目录。多账号切换和临时权益仍待实测。目前浏览页面的分类标签使用中文。
 - v1.1.0 可能漏掉 Steam Families 游戏。v1.2.0 加入了经过核验的家庭来源，见[家庭采集](docs/guides/STEAM_FAMILIES.md)和[账号场景](docs/validation/REAL_SCENARIO_VALIDATION.md)；仍不保证全家庭游戏完整或当前均可启动。
 - 收藏计划仅支持导出，旧 Node／LevelDB 写回脚本不在支持流程内。
 - 暂时无法提供准确购买日期。首次观察日期只描述工具可取得的历史记录。

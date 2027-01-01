@@ -2,7 +2,7 @@
 
 [English README](README.md) · [简体中文](USAGE.zh.md)
 
-## Run history (v1.4.0)
+## Run history
 
 Use `steam-library history list --input games.json` to see runs. Back up the
 current run with `steam-library history backup --input games.json --to backup-01`.
@@ -18,9 +18,9 @@ copy, account, active run and references in the other generations of this
 library. Keep the backup if other libraries refer to the old run. Backups
 contain the selected run and its audit, account and snapshot data.
 
-Run commands from the project root. Examples use the Windows virtual environment created in the README and the current `main` branch. Replace account and machine placeholders before use. Features absent from older releases are marked separately.
+These examples target v1.5.0. Run source commands from the project root in the Windows environment from the README. For wheel installs, use the equivalent commands below. Replace account and machine placeholders before use.
 
-### Does a failed collection still describe this library? (development version)
+### Does a failed collection still describe this library?
 
 The failure message gives a path like `.games.failed-runs/<attempt-id>/diagnostic.json`.
 Replace the example ID below with the 32-character directory name. Use the original
@@ -53,7 +53,7 @@ only inherited evidence (`inherited`). Diagnostics exclude Steam account IDs and
 tokens and stay in the original directory when you back up a single generation.
 These checks cover local consistency. Live entitlements require a new collection.
 
-### Compare membership and license evidence (development version)
+### Compare membership and license evidence
 
 ```sh
 steam-library history changes --input games.json --summary
@@ -81,7 +81,7 @@ independent original collection backups if needed. After a failed collection,
 the comparison still describes published observations. Use `history diagnose`
 to check that failure.
 
-### Check your library in the browser (development version)
+### Check your library in the browser
 
 ```sh
 steam-library picker --serve --input games.json
@@ -125,7 +125,7 @@ The eight root scripts still work from a checkout. After `python -m pip install 
 | `classify_games.py` | `steam-library classify` |
 | `classify_steam_games.py` | `steam-library classify-five` |
 
-Development builds also provide `steam-library-history` with the same arguments as `steam-library history`. Use `steam-library picker --input games.json --export-collections --guide-output guides/games.md` to choose a Markdown guide path. The default is still `steam_collections_guide.md`. Exporting the guide leaves Steam collections unchanged.
+v1.5.0 also provides `steam-library-history` with the same arguments as `steam-library history`. Use `steam-library picker --input games.json --export-collections --guide-output guides/games.md` to choose a Markdown guide path. The default is still `steam_collections_guide.md`. Exporting the guide leaves Steam collections unchanged.
 
 Each also has a direct executable, such as `steam-library-collect` or `steam-library-classify-five`. `python -m steam_library_toolkit collect --help` works with the selected Python environment. The argument names remain the same.
 
@@ -178,7 +178,7 @@ Run `producer` evidence includes the package version and a verified installed bu
 | `--no-store` | Skip store metadata requests |
 | `--no-family` | Explicitly limit collection to client membership; use a separate output |
 
-On `main`, client collection also checks the family source and adds eligible games. Family failure blocks publication; a confirmed non-member is a successful empty source. `--require-source family_library` is available. See [family collection](docs/guides/STEAM_FAMILIES.md). Strict membership policies do not require optional metadata or playtime providers to succeed. `--strict` failures leave the previous current pointer intact.
+By default, client collection checks the family source and adds eligible games. Family failure blocks publication; a confirmed non-member is a successful empty source. `--require-source family_library` is available. See [family collection](docs/guides/STEAM_FAMILIES.md). Strict membership policies do not require optional metadata or playtime providers to succeed. `--strict` failures leave the previous current pointer intact.
 
 ### Waiting for licenses
 
@@ -288,11 +288,11 @@ Inputs must have a valid run pointer and trusted client membership. Outputs must
 
 Workers range from 1 to 4 and share a request-start interval and cooldown. Missing or invalid metadata retains prior values; an explicit empty array can replace a prior array. A successful request does not imply complete fields. `metadata.state=partial` reports incomplete request coverage without deleting games.
 
-Successful responses are cached for seven days, `not_found` for six hours and transient failures for shorter periods. A not-found response does not prove permanent delisting. This checkout uses cache v7. See [metadata semantics](docs/guides/METADATA_ENRICHMENT.md).
+Successful responses are cached for seven days, `not_found` for six hours and transient failures for shorter periods. A not-found response does not prove permanent delisting. v1.5.0 uses cache v7. See [metadata semantics](docs/guides/METADATA_ENRICHMENT.md).
 
 ### Preview gameplay suggestions
 
-These options require a source checkout newer than v1.4.0. New store requests capture short and long description signals in the same response. Use the second command on its own if your run already has those signals.
+New store requests in v1.5.0 capture short and long description signals in the same response. Use the second command on its own if your run already has those signals.
 
 ```powershell
 .\.venv\Scripts\python.exe steam_enrich.py --input outputs/enriched.json --descriptions-only -o outputs/described.json
@@ -313,7 +313,7 @@ If the command reports an older evidence version, use that run as the input to t
 
 ### Review local Steam tags
 
-In a source checkout, pass the path to the Steam client's `appcache/appinfo.vdf` file. Choose either command below. The first exports the queue to a new file and the second opens the local picker. Both require a verified library. A run without descriptions can still use tags.
+Pass the path to the Steam client's `appcache/appinfo.vdf` file. Choose either command below. The first exports the queue to a new file and the second opens the local picker. Both require a verified library. A run without descriptions can still use tags.
 
 ```powershell
 $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo.vdf'
@@ -321,7 +321,7 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 .\.venv\Scripts\python.exe steam_picker.py --serve --input outputs/enriched.json --appinfo "$cache"
 ```
 
-Only public-universe v41 caches are supported. The preview checks the first five tag positions alongside the full description. A tag alone gives a low-confidence suggestion. Missing, invalid or older-than-90-day records leave the description as the only evidence. Age refers to the cached app record. The browser reads the current cache on reload. Keep the JSON export for an exact replay.
+Tag previews only support public-universe v41 files. The v42 shard directory is only used by collection to fill gaps in names and types. The preview checks the first five tag positions alongside the full description. A tag alone gives a low-confidence suggestion. Missing, invalid or older-than-90-day records leave the description as the only evidence. Age refers to the cached app record. The browser reads the current cache on reload. Keep the JSON export for an exact replay.
 
 `tag-preview-v2` can keep an existing description suggestion when the tags describe two parts of the same game. For example, if both the summary and a tag say “puzzle platformer”, a Platformer tag alone no longer cancels the puzzle suggestion. An additional FPS tag still leaves it open for review. Check the explanation and both sources before accepting a suggestion.
 
@@ -329,7 +329,7 @@ This option doesn't contact Steam, add games or change automatic classification.
 
 ### Classify games from store descriptions
 
-Use a source checkout with `description-v3`. Start with the described run above, or a new collection with store metadata. A run with only a membership list needs ordinary enrichment first. Description-only enrichment never fills in missing store genres.
+v1.5.0 uses the `description-v3` rules. Start with the described run above, or a new collection with store metadata. A run with only a membership list needs ordinary enrichment first. Description-only enrichment never fills in missing store genres.
 
 ```powershell
 .\.venv\Scripts\python.exe steam_reclassify.py --input outputs/described.json --use-descriptions -o outputs/inferred.json
@@ -365,13 +365,15 @@ outputs/
 ├── library.json                  # Compatibility export
 ├── library.audit.json            # Compatibility audit export
 ├── library.current.json          # Pointer and hashes for the committed run
+├── .library.attempts/            # Local collection attempts
+├── .library.failed-runs/         # When failure diagnostics exist
 └── .library.runs/
     └── <run_id>/                 # Library, audit, classifications and reports
 ```
 
 The pointer changes only after the complete run is validated and durable. Readers verify hashes and load artifacts from the same run. Preserve the pointer **and its referenced hidden run directory** when backing up; the flat JSON alone is not a verified run. Do not edit files inside an existing run.
 
-Runs include `steam_library.audit.json`, `classified.json`, `classified.csv`, `classified.md`, `steam_library_classified.json`, applied correction rules, summaries and available snapshots/probe reports. Failure diagnostics for this example use a separate `outputs/.library.failed-runs/` directory. Lock files may remain after exit; operating-system locks release when the process ends. Old runs are not automatically removed.
+Runs include `steam_library.audit.json`, `classified.json`, `classified.csv`, `classified.md`, `steam_library_classified.json`, applied correction rules, summaries and available snapshots/probe reports. Keep attempt logs and failure diagnostics separately when backing up a single run. Lock files may remain after exit; operating-system locks release when the process ends. Old runs are not automatically removed.
 
 ## Classification and browsing
 
@@ -387,19 +389,19 @@ The classifiers select explicit `game` types by default. `--include-type all` in
 
 The picker uses Chinese classification labels in both documentation modes. Refresh the browser after publishing a new run. `--open INDEX` launches a game in Steam; it is not a preview operation.
 
-The v1.4.0 picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
+The picker can filter by observed playtime, controller support, multiplayer support and ownership. Historical, unverified and unknown times have their own choices. Add one or more `--also-input other/library.json` arguments to switch between the specified libraries. The selector shows the masked account and run ID for each input.
 
 To edit a saved run, start `steam-library picker --serve --input outputs/corrected.json --edit-classification`. Choose **校正分类**, select a category, enter the evidence and preview the changes in both classifiers. Confirmation publishes a new generation at the selected input. **撤回上次校正** previews and reverses the most recent browser edit while that generation is current. The browser keeps old generations. Corrections follow the verified source through enrichment and reclassification, and carry forward when collecting the same account at the same output. They also apply if a temporarily absent game returns. Other accounts and independent library targets keep their own rules. Controller and multiplayer values require an observation bound to the game’s AppID. [Correction examples](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
 When you refresh an existing output from the same source with `enrich` or `reclassify`, the rules from the last refresh serve as a baseline. Edits to different games carry forward from both libraries. If both copies changed the same game differently, or the available history cannot establish which rule to keep, the command reports the affected AppIDs and keeps the current output. Compare the rules for those games, or choose a new output path to see the source results separately. Restoring an older copy of the source to its original path makes its restored rules the input to the next refresh.
 
-The review queue is available on main and in v1.1.0 or later, not v1.0.0:
+The review queue is available from v1.1.0 onward.
 
 ```powershell
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json
 ```
 
-Developer/publisher filters, first-observation dates and family collection are available in v1.2.0 and on `main`, but are not included in v1.0.0 or v1.1.0. The package-installation commands above require v1.3.0 or later. Use the root scripts with v1.2.0. See [manufacturer usage](docs/guides/MANUFACTURER_FACETS.md) and [time classification](docs/guides/TIME_CLASSIFICATION.md). Use the README's commands to preview and export plans; do not pass them to legacy Node writers.
+Filters for developers and publishers, first-observation dates and family collection require v1.2.0 or later. The package-installation commands above require v1.3.0 or later. Use the root scripts with v1.2.0. See [manufacturer usage](docs/guides/MANUFACTURER_FACETS.md) and [time classification](docs/guides/TIME_CLASSIFICATION.md). Use the README's commands to preview and export plans; do not pass them to legacy Node writers.
 
 ## Evidence and troubleshooting
 
@@ -414,6 +416,6 @@ Types use client, PICS, store/cache and historical evidence, leaving unresolved 
 | Candidate data rejected by the picker | Obtain a verified client run, or explicitly opt into candidate browsing |
 | Unknown metadata or `partial` enrichment | Read per-app field states and source errors; missing does not mean unsupported |
 | Old data still displayed | Check `--input`, the selected current pointer and browser refresh; flat exports do not replace verified generations |
-| Family-shared games missing | v1.1.0 lacks the family source. v1.2.0 and `main` check and merge eligible family games; endpoint success still does not prove full coverage. See [family collection](docs/guides/STEAM_FAMILIES.md) |
+| Family-shared games missing | Family collection requires v1.2.0 or later. Check the family source and sharing eligibility. A successful request cannot guarantee complete coverage. See [family collection](docs/guides/STEAM_FAMILIES.md) |
 
 `--diagnose` is a credential-free, offline first check. Configured HTTP(S) proxies are used without printing their addresses or passwords. Do not share raw authentication or proxy diagnostics containing secrets. See [audit fixes](docs/validation/AUDIT_REMEDIATION.md), [time semantics](docs/guides/TIME_FIELD_CONTRACT.md) and [release migration](RELEASE_NOTES.md) for details.
