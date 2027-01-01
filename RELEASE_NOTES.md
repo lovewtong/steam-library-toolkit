@@ -1,6 +1,6 @@
 # Release notes / 版本说明
 
-[v1.5.0 版本说明 / Release notes](docs/releases/V1_5_RELEASE_NOTES.md)
+[v1.5.0 版本说明 / Release notes](docs/releases/V1_5_RELEASE_NOTES.md) · [验收与公开下载 / Release verification](docs/validation/V1_5_RELEASE_ACCEPTANCE.md)
 
 [v1.4.0 版本说明 / Release notes](docs/releases/V1_4_RELEASE_NOTES.md)
 

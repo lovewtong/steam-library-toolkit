@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "version": "v1.5.0",
+  "state": "local_candidate_verified",
+  "freeze_date": "2027-01-01",
+  "candidate": {
+    "commit": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "tree": "b27accd243e95604f572e79f32e45fe321a97da0",
+    "package_version": "1.5.0",
+    "build_id": "sha256:75f64eff42fb76270eaaafe9efcca0c23b377e4d50f5da0f61b2116d31b04c9e"
+  },
+  "previous_release": {
+    "tag": "v1.4.0",
+    "commit": "41028e1f2b2dfa3a8b863d28771a159848692b52"
+  },
+  "ci": {
+    "PR 97": {
+      "commit": "d11ac094e01499bdf800df4d48cfb24889329da1",
+      "tree": "f58cba82b05800d0f6b13412383027d177963a2b",
+      "successful_jobs": 6,
+      "workflows": {
+        "Dependency audit": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53107455518",
+        "Offline contracts": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53107455483"
+      }
+    },
+    "main after PR 97": {
+      "commit": "c459f14f0f717d18f5690eee99d582b5cae8ce79",
+      "tree": "f58cba82b05800d0f6b13412383027d177963a2b",
+      "successful_jobs": 6,
+      "workflows": {
+        "Dependency audit": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53108245106",
+        "Offline contracts": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53108245080"
+      }
+    },
+    "PR 98": {
+      "commit": "d6726f0d4a9abeb782ddf2265fb10242f87d10d0",
+      "tree": "b27accd243e95604f572e79f32e45fe321a97da0",
+      "successful_jobs": 6,
+      "workflows": {
+        "Dependency audit": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109007417",
+        "Offline contracts": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109007364"
+      }
+    },
+    "main after PR 98": {
+      "commit": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+      "tree": "b27accd243e95604f572e79f32e45fe321a97da0",
+      "successful_jobs": 6,
+      "workflows": {
+        "Dependency audit": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109810184",
+        "Offline contracts": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109810098"
+      }
+    }
+  },
+  "attachments_sha256": {
+    "RELEASE_NOTES-v1.5.0.md": "075683fdfd8782cd7e42fa105ba0f55826aeda1ceb5cd56acf45c5279edcbdd4",
+    "steam-library-toolkit-v1.5.0-source.zip": "b57b5b14d947e99ff23397fbe226310d3803151fad0e14c9e926a48998802f78",
+    "steam_library_toolkit-1.5.0-py3-none-any.whl": "0b8cfea6784e186a76c435418f9f85a79e98b428a242b7bf566588b8c37fc3dc",
+    "steam_library_toolkit-1.5.0.tar.gz": "0916e63e95a5b33fb709330350a254ba9a842b54b802a53291a90f5ff8b0cd8c",
+    "release-verification-v1.5.0.json": "8cfd548c5127622acafac895b6a9af620a7462d650554ca885c925e8f167ec31",
+    "SHA256SUMS.txt": "2cea05cad27da380ab3dbb3418eb3d1c0693a5e5ae9cf42a9bb036155646827e"
+  },
+  "publication_evidence": "See v1.5.0-publication.json for tag checks, the anonymous downloads and the source comparison."
+}
