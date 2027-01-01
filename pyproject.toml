@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "steam-library-toolkit"
-version = "1.5.0"
+version = "1.5.1.dev0"
 description = "Collect, audit and organize a Steam library with local browsing and collection-plan exports."
 readme = "README.md"
 requires-python = ">=3.12"
