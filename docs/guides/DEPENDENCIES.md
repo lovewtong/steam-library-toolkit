@@ -17,8 +17,16 @@ python -m pip install -r requirements-audit.txt
 python -m pip_audit --strict --progress-spinner off -r requirements-tested.txt
 ```
 
-The December 2026 development update requires `urllib3>=2.8.0` and
-`certifi>=2026.10.18`. The tested requirements select urllib3 2.8.0 and certifi
+For v1.5.0, install `urllib3>=2.8.1,<3` (tested with 2.8.1) for the
+[streaming response fixes](https://github.com/urllib3/urllib3/releases/tag/2.8.1).
+The Node bridge stays on the 6.x line of Undici and uses 6.29.2 for the
+[redirect](https://github.com/nodejs/undici/security/advisories/GHSA-fgj4-8x8v-fqhm)
+and [proxy](https://github.com/nodejs/undici/security/advisories/GHSA-5p8q-mfqp-v63m) fixes.
+Use `npm ci` in a source checkout or rerun `steam-library node --install`
+after upgrading an installed wheel.
+
+The December 2026 development update required `urllib3>=2.8.0` and
+`certifi>=2026.10.18`. That update selected urllib3 2.8.0 and certifi
 2026.11.20. These address the maintainers' [urllib3 response streaming and proxy
 advisories](https://github.com/urllib3/urllib3/releases/tag/2.8.0) and
 [certifi CA removal](https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2).

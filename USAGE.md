@@ -234,6 +234,32 @@ The report counts all readable attempts started in the rolling window (1–365 d
 
 For account-verified changes use `history stability`. Check the alerts for source changes, missing members, lost observations or decreasing minutes. With `--appid`, a missing current total can show an earlier unconflicted personal observation separately. The search stops at absent members, inconsistent evidence and the verified history boundary. It never changes the current total.
 
+### Inspect collection history in the picker
+
+Run `steam-library picker --serve --input games.json` and open **库健康与采集历史**. Select the original collection or a browser correction that still references it. Candidate, enriched, reclassified and older unverified libraries have no health panel. Opening the game list does not trigger a history scan.
+
+- **当前库历史** shows up to 5, 10 or 20 verified collections for one account and membership scope. Degraded publications have incomplete sources. Partial diagnostics can show verified failures but cannot establish the latest recovery. Timestamps use local time. Coverage counts distinct UTC dates with observations. A few dates do not demonstrate a month of reliability.
+- **时长记录** opens a game’s personal observations from its card or the dropdown. When the current value is unknown, an earlier verified value appears separately with its source and timestamp. Library coverage counts all applications with current values, including explicit zeroes, divided by all applications. Source conflicts are flagged. Missing license details can concern applications outside this library.
+- **采集尝试** covers a single output location over the last 7 or 30 days. Rates use the full window and the list shows up to 12 recent entries. Use the CLI above if a first attempt failed before a library existed. Keep separate outputs for different accounts.
+
+### Back up and restore attempt logs
+
+These commands handle the local attempt log only. Preview the copy, create it, verify it, then restore to a **new** directory. Both writing commands require the full `--apply` flag.
+
+Create the local `outputs` directory first or use an existing location outside the repository. Logs contain activity times. Keep them private.
+
+```sh
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl
+steam-library history archive-attempts --input games.json --to outputs/attempts.jsonl --apply
+steam-library history verify-attempts --input outputs/attempts.jsonl --days 30 --summary
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs
+steam-library history restore-attempts --input outputs/attempts.jsonl --to outputs/recovered-logs --apply
+```
+
+The backup checks the source twice and accepts 1–8,192 finished attempts. Investigate incomplete, invalid or changing records before retrying. Verification checks the entire file’s format, count and SHA-256 before filtering by time. The embedded checksum checks consistency but cannot authenticate the author.
+
+After recovery, query `steam-library history attempts --input outputs/recovered-logs/games.json --summary`. The path locates the restored log. Recovery does not create a library, merge records or remove originals. Above 4,096 entries the picker and regular directory query still stop counting. Use `verify-attempts` to query the backup directly. Use existing parents, resolved paths and new names outside reserved outputs. Avoid symlinks and junctions, including linked temporary directories on macOS. Non-Windows destinations need hard-link support.
+
 ## Candidate data and completeness
 
 `GetClientAppList` is checked for response shape, account, machine session and two matching AppID sets. It has no protocol completion marker that proves semantic completeness. An unexplained removal above 20% of the previous same-account client or client-and-family library blocks publication; only adjust `--max-unexplained-removal-ratio` after checking the change.

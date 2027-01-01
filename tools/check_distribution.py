@@ -9,6 +9,7 @@ import fnmatch
 import os
 from pathlib import Path
 import shutil
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -20,7 +21,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ['steam_collect', 'steam_enrich', 'steam_reclassify', 'steam_review_classification',
           'steam_sync_collections', 'steam_picker', 'classify_games', 'classify_steam_games']
-PRIVATE_PATTERNS = ('*.local.json', 'config_local.json', '.env', '*.audit.json',
+PRIVATE_PATTERNS = ('*.jsonl', '*.local.json', 'config_local.json', '.env', '*.audit.json',
                     '*.snapshot.json', '*.current.json', '*.candidates.json')
 CANARY = b'{"synthetic_private_canary":"distribution-check-only"}\n'
 
@@ -131,7 +132,7 @@ def check_public_names(names):
     for name in names:
         parts = name.replace('\\', '/').lower().split('/')
         assert not any(part in ('node_modules', '.steam_cache', 'outputs', '.steam_node')
-                       or part.endswith(('.runs', '.failed-runs')) for part in parts), f'Private directory in archive: {name}'
+                       or part.endswith(('.runs', '.failed-runs', '.attempts')) for part in parts), f'Private directory in archive: {name}'
         assert not private_file(parts[-1]), f'Private file in archive: {name}'
 
 
@@ -142,12 +143,21 @@ def source_copy(target):
     else:
         # An extracted sdist has no Git metadata; retain its declared public files.
         names = (ROOT / 'src/steam_library_toolkit.egg-info/SOURCES.txt').read_text(encoding='utf-8').splitlines()
+    check_public_names(filter(None, names))
+    safety = runpy.run_path(str(ROOT / 'tools/build_safety.py'))
+    safety['reject_attempt_files'](ROOT / name for name in names if name)
     for name in filter(None, names):
         source = ROOT / name
         if source.is_file():
             destination = target / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
+    for name in ('tests/.games.attempts/123.json', 'tests/fixtures/.other.attempts/456.json',
+                 'tests/attempts.jsonl', 'src/steam_library_toolkit/resources/rules/.games.attempts/789.json',
+                 'src/steam_library_toolkit/resources/rules/copy.JSONL'):
+        canary = target / name
+        canary.parent.mkdir(parents=True, exist_ok=True)
+        canary.write_bytes(CANARY)
     # Direct builds may have the separately installed legacy tree on disk.
     nested = target / 'legacy/node_modules/distribution-canary/index.js'
     nested.parent.mkdir(parents=True, exist_ok=True)
@@ -233,7 +243,8 @@ def main():
         run([sys.executable, '-m', 'build', '--wheel', '--outdir', direct, build_source])
         payload = package_bytes(wheel)
         assert payload == package_bytes(next(direct.glob('*.whl'))), 'sdist/wheel resource drift'
-        required = ['resources/web/steam_picker.html', 'resources/rules/CLASSIFICATION_RULES.md',
+        required = ['resources/web/steam_picker.html', 'resources/web/picker.js', 'resources/web/health.js',
+                    'resources/rules/CLASSIFICATION_RULES.md',
                     'resources/rules/classification_overrides.json', 'resources/rules/gameplay_evidence.json',
                     'resources/node_bridge/package.json',
                     'resources/node_bridge/package-lock.json', 'sources/http_worker.py', 'resources/build-info.json']
