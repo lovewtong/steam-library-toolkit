@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "version": "v1.5.0",
+  "url": "https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.5.0",
+  "published_at": "2027-01-01T13:28:19Z",
+  "verified_at": "2027-01-01T13:29:15Z",
+  "tag_target": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+  "tag_target_source": "Public page commit link and matching source archive",
+  "http_status": 200,
+  "credential_free_downloads": true,
+  "latest": true,
+  "latest_redirect_matches": true,
+  "latest_badge_matches": true,
+  "expanded_asset_links_match": true,
+  "verification_scope": "Anonymous public HTML, Latest redirect, six downloads and tag source ZIP",
+  "anonymous_rest_api": {
+    "http_status": 403,
+    "reason": "rate limit exceeded",
+    "remaining": 0,
+    "reset_at": "2027-01-01T13:56:59Z"
+  },
+  "identity_metadata_source": "Authenticated GitHub CLI. Public pages and all downloads used independent anonymous HTTPS requests.",
+  "asset_count": 6,
+  "all_assets_byte_equal": true,
+  "checksums_file_matches": true,
+  "assets_sha256": {
+    "RELEASE_NOTES-v1.5.0.md": "075683fdfd8782cd7e42fa105ba0f55826aeda1ceb5cd56acf45c5279edcbdd4",
+    "steam-library-toolkit-v1.5.0-source.zip": "b57b5b14d947e99ff23397fbe226310d3803151fad0e14c9e926a48998802f78",
+    "steam_library_toolkit-1.5.0-py3-none-any.whl": "0b8cfea6784e186a76c435418f9f85a79e98b428a242b7bf566588b8c37fc3dc",
+    "steam_library_toolkit-1.5.0.tar.gz": "0916e63e95a5b33fb709330350a254ba9a842b54b802a53291a90f5ff8b0cd8c",
+    "release-verification-v1.5.0.json": "8cfd548c5127622acafac895b6a9af620a7462d650554ca885c925e8f167ec31",
+    "SHA256SUMS.txt": "2cea05cad27da380ab3dbb3418eb3d1c0693a5e5ae9cf42a9bb036155646827e"
+  },
+  "downloads": {
+    "RELEASE_NOTES-v1.5.0.md": {
+      "sha256": "075683fdfd8782cd7e42fa105ba0f55826aeda1ceb5cd56acf45c5279edcbdd4",
+      "bytes": 8998,
+      "http_status": 200,
+      "identical": true
+    },
+    "SHA256SUMS.txt": {
+      "sha256": "2cea05cad27da380ab3dbb3418eb3d1c0693a5e5ae9cf42a9bb036155646827e",
+      "bytes": 507,
+      "http_status": 200,
+      "identical": true
+    },
+    "release-verification-v1.5.0.json": {
+      "sha256": "8cfd548c5127622acafac895b6a9af620a7462d650554ca885c925e8f167ec31",
+      "bytes": 6705,
+      "http_status": 200,
+      "identical": true
+    },
+    "steam-library-toolkit-v1.5.0-source.zip": {
+      "sha256": "b57b5b14d947e99ff23397fbe226310d3803151fad0e14c9e926a48998802f78",
+      "bytes": 3471576,
+      "http_status": 200,
+      "identical": true
+    },
+    "steam_library_toolkit-1.5.0-py3-none-any.whl": {
+      "sha256": "0b8cfea6784e186a76c435418f9f85a79e98b428a242b7bf566588b8c37fc3dc",
+      "bytes": 290676,
+      "http_status": 200,
+      "identical": true
+    },
+    "steam_library_toolkit-1.5.0.tar.gz": {
+      "sha256": "0916e63e95a5b33fb709330350a254ba9a842b54b802a53291a90f5ff8b0cd8c",
+      "bytes": 2994486,
+      "http_status": 200,
+      "identical": true
+    }
+  },
+  "release_id": 506273938,
+  "tree": "b27accd243e95604f572e79f32e45fe321a97da0",
+  "tag_object_sha": "73c19fd906e9a14face4ae950418809c2799cdac",
+  "tag_type": "tag",
+  "draft": false,
+  "prerelease": false,
+  "api_readback": {
+    "source": "Authenticated GitHub CLI readback",
+    "tag": "v1.5.0",
+    "object": "73c19fd906e9a14face4ae950418809c2799cdac",
+    "commit": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "tree": "b27accd243e95604f572e79f32e45fe321a97da0",
+    "release_id": 506273938,
+    "latest": true,
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-01T13:28:19Z",
+    "url": "https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.5.0",
+    "verified_at": "2027-01-01T13:29:06Z",
+    "all_six_ids_and_digests_match": true
+  },
+  "tag_object": "73c19fd906e9a14face4ae950418809c2799cdac",
+  "public_tag_source": {
+    "tag": "v1.5.0",
+    "head": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "http_status": 200,
+    "url": "https://github.com/lovewtong/steam-library-toolkit/archive/refs/tags/v1.5.0.zip",
+    "commit_in_zip_comment_matches": true,
+    "source_file_count": 822,
+    "file_contents_match": true,
+    "paths_match": true,
+    "credential_free_download": true,
+    "verified_at": "2027-01-01T13:29:15Z",
+    "downloaded_zip_bytes": 3469870,
+    "downloaded_zip_sha256": "ae5c2e1c8eaa8140844c2e20a7b1898221a8c7251afcf896f444a5fb3486e0d8",
+    "reference_source_zip_sha256": "b57b5b14d947e99ff23397fbe226310d3803151fad0e14c9e926a48998802f78"
+  },
+  "wheel_build_id": "sha256:75f64eff42fb76270eaaafe9efcca0c23b377e4d50f5da0f61b2116d31b04c9e",
+  "draft_asset_roundtrip": {
+    "id": 506273938,
+    "version": "v1.5.0",
+    "target": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "asset_count": 6,
+    "all_six_remote_digest_and_bytes_match": true
+  },
+  "main_release_ci": {
+    "commit": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "ref": "main",
+    "event": "push",
+    "runs": [
+      {
+        "workflow": "Dependency audit",
+        "id": 53109810184,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109810184",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "npm-audit",
+            "id": 164460997005,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          },
+          {
+            "name": "python-audit",
+            "id": 164460997205,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "workflow": "Offline contracts",
+        "id": 53109810098,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109810098",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "offline (ubuntu-latest)",
+            "id": 164460996819,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (macos-latest)",
+            "id": 164460997058,
+            "runner_labels": [
+              "macos-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (ubuntu-latest, Python 3.14)",
+            "id": 164460997066,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (windows-latest)",
+            "id": 164460997067,
+            "runner_labels": [
+              "windows-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "tag_ci": {
+    "commit": "6ff93789e4c08b76b0047aca8a636ad7bd5a7507",
+    "ref": "v1.5.0",
+    "event": "push",
+    "runs": [
+      {
+        "workflow": "Dependency audit",
+        "id": 53143854977,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53143854977",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "npm-audit",
+            "id": 164567470812,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          },
+          {
+            "name": "python-audit",
+            "id": 164567471147,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "workflow": "Offline contracts",
+        "id": 53143855004,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53143855004",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "offline (ubuntu-latest, Python 3.14)",
+            "id": 164567471106,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (ubuntu-latest)",
+            "id": 164567471361,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (macos-latest)",
+            "id": 164567471368,
+            "runner_labels": [
+              "macos-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (windows-latest)",
+            "id": 164567471426,
+            "runner_labels": [
+              "windows-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "integrate_ci": {
+    "commit": "d6726f0d4a9abeb782ddf2265fb10242f87d10d0",
+    "ref": "chore/prepare-v1-5-0",
+    "event": "pull_request",
+    "runs": [
+      {
+        "workflow": "Dependency audit",
+        "id": 53109007417,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109007417",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "npm-audit",
+            "id": 164458512806,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          },
+          {
+            "name": "python-audit",
+            "id": 164458512988,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "workflow": "Offline contracts",
+        "id": 53109007364,
+        "url": "https://github.com/lovewtong/steam-library-toolkit/actions/runs/53109007364",
+        "attempt": 1,
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "offline (ubuntu-latest, Python 3.14)",
+            "id": 164458512829,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (macos-latest)",
+            "id": 164458513081,
+            "runner_labels": [
+              "macos-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (windows-latest)",
+            "id": 164458513092,
+            "runner_labels": [
+              "windows-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          },
+          {
+            "name": "offline (ubuntu-latest)",
+            "id": 164458513201,
+            "runner_labels": [
+              "ubuntu-latest"
+            ],
+            "conclusion": "success",
+            "distribution": "success"
+          }
+        ]
+      }
+    ]
+  }
+}

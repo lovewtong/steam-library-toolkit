@@ -36,7 +36,7 @@
 
 使用 Windows，安装并登录 Steam。项目已在 Python 3.12／3.14 和 Node.js 22 下测试。需要安装环境时，可访问 [Python](https://www.python.org/downloads/)、[Node.js](https://nodejs.org/en/download) 和 [Git](https://git-scm.com/downloads) 下载页面。
 
-以下 PowerShell 命令适用于 v1.5.0 标签。如果还找不到此标签，请按[最新公开版](https://github.com/lovewtong/steam-library-toolkit/releases/latest)的说明安装。已有该版本源码时，请在项目根目录从创建虚拟环境开始。
+以下 PowerShell 命令从 v1.5.0 标签安装正式版。已有该版本源码时，请在项目根目录从创建虚拟环境开始。
 
 ```powershell
 git clone --branch v1.5.0 https://github.com/lovewtong/steam-library-toolkit.git
@@ -120,9 +120,9 @@ $steamAccount = 'YOUR_STEAMID64'
 
 v1.5.0 增加了库健康面板、逐款时长记录和采集尝试日志。可以核对两次采集之间的成员与许可变化，也可以从本机缓存补齐名称和类型。描述分类须显式开启。[v1.5.0 说明、升级与回退](docs/releases/V1_5_RELEASE_NOTES.md)
 
-v1.4.0 支持在网页里校正分类、切换已保存的库，按时长、所有权、手柄或多人支持筛选游戏。`history` 命令可以备份和恢复已核验的运行，也可以先预览、再清理已备份的旧运行。[v1.4.0 说明与升级步骤](docs/releases/V1_4_RELEASE_NOTES.md)
+v1.5.0 标签指向 `6ff9378`。匿名下载的六个附件均与冻结文件逐字节一致。[验收结果](docs/validation/V1_5_RELEASE_ACCEPTANCE.md) · [下载核验](releases/v1.5.0-publication.json)
 
-v1.4.0 标签指向 `41028e1`。使用 829 条保存记录完成了安装包升级和回退，公开的六个附件均与冻结文件的校验值一致。[验收结果](docs/validation/V1_4_RELEASE_ACCEPTANCE.md) · [下载核验](releases/v1.4.0-publication.json)
+v1.4.0 支持在网页里校正分类、切换已保存的库，按时长、所有权、手柄或多人支持筛选游戏。`history` 命令可以备份和恢复已核验的运行，也可以先预览、再清理已备份的旧运行。[v1.4.0 说明与升级步骤](docs/releases/V1_4_RELEASE_NOTES.md)
 
 回退到 v1.4.0 时，请使用原版 wheel 和升级前的完整数据备份。[v1.4.0 下载](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
 

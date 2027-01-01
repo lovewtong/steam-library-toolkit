@@ -36,7 +36,7 @@ This started with two problems: `classify_games.py` had no entry point, and `Get
 
 Use Windows with Steam installed and signed in. The project has been tested with Python 3.12/3.14 and Node.js 22. See the download pages for [Python](https://www.python.org/downloads/), [Node.js](https://nodejs.org/en/download) and [Git](https://git-scm.com/downloads).
 
-These PowerShell commands target the v1.5.0 tag. If the tag is not available yet, see the [latest published version](https://github.com/lovewtong/steam-library-toolkit/releases/latest) for installation instructions. If you already have the source, start at the virtual environment step in the project root.
+These PowerShell commands install the v1.5.0 release from its Git tag. If you already have the v1.5.0 source, start at the virtual environment step in the project root.
 
 ```powershell
 git clone --branch v1.5.0 https://github.com/lovewtong/steam-library-toolkit.git
@@ -120,9 +120,9 @@ This check runs offline. See [advanced usage](USAGE.md) for account selection, s
 
 v1.5.0 adds a library health panel, per-game playtime history and attempt logs. Compare membership and license evidence across collections or fill missing names and types from a local Steam cache. Description-based classification is opt-in. [v1.5.0 notes, upgrade and rollback](docs/releases/V1_5_RELEASE_NOTES.md)
 
-v1.4.0 adds browser classification edits, filters for playtime, ownership, controller and multiplayer support, and a selector for saved libraries. The `history` command backs up and restores verified runs and can prune a backed-up run after a preview. [v1.4.0 notes and upgrade instructions](docs/releases/V1_4_RELEASE_NOTES.md)
+The v1.5.0 tag points to `6ff9378`. All six public downloads matched the frozen files. [Acceptance results](docs/validation/V1_5_RELEASE_ACCEPTANCE.md) · [Download verification](releases/v1.5.0-publication.json)
 
-The v1.4.0 tag points to `41028e1`. Upgrade and rollback were checked with 829 saved records, and all six public release assets matched the frozen checksums. [Acceptance results](docs/validation/V1_4_RELEASE_ACCEPTANCE.md) · [Download verification](releases/v1.4.0-publication.json)
+v1.4.0 adds browser classification edits, filters for playtime, ownership, controller and multiplayer support, and a selector for saved libraries. The `history` command backs up and restores verified runs and can prune a backed-up run after a preview. [v1.4.0 notes and upgrade instructions](docs/releases/V1_4_RELEASE_NOTES.md)
 
 To roll back to v1.4.0, use the original wheel and your complete pre-upgrade data backup. [v1.4.0 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
 
