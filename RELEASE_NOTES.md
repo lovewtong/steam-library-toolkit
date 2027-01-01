@@ -1,5 +1,7 @@
 # Release notes / 版本说明
 
+[v1.5.0 版本说明 / Release notes](docs/releases/V1_5_RELEASE_NOTES.md)
+
 [v1.4.0 版本说明 / Release notes](docs/releases/V1_4_RELEASE_NOTES.md)
 
 [v1.3.1 版本说明 / Release notes](docs/releases/V1_3_1_RELEASE_NOTES.md)

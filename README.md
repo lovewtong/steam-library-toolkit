@@ -36,18 +36,18 @@ This started with two problems: `classify_games.py` had no entry point, and `Get
 
 Use Windows with Steam installed and signed in. The project has been tested with Python 3.12/3.14 and Node.js 22. See the download pages for [Python](https://www.python.org/downloads/), [Node.js](https://nodejs.org/en/download) and [Git](https://git-scm.com/downloads).
 
-From PowerShell:
+These PowerShell commands target the v1.5.0 tag. If the tag is not available yet, see the [latest published version](https://github.com/lovewtong/steam-library-toolkit/releases/latest) for installation instructions. If you already have the source, start at the virtual environment step in the project root.
 
 ```powershell
-git clone --branch v1.4.0 https://github.com/lovewtong/steam-library-toolkit.git
+git clone --branch v1.5.0 https://github.com/lovewtong/steam-library-toolkit.git
 cd steam-library-toolkit
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-tested.txt
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
-npm ci
+npm.cmd ci
 ```
 
-For a wheel installation, download the v1.4.0 wheel and run `python -m pip install ./steam_library_toolkit-1.4.0-py3-none-any.whl`. Run `steam-library node --install` if you use client collection. [Release downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
+For a wheel installation, download the v1.5.0 wheel and run `python -m pip install ./steam_library_toolkit-1.5.0-py3-none-any.whl`. For client collection, run `steam-library node --install` after installing or upgrading the wheel to refresh the bridge dependencies. [Release downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.5.0)
 
 In a source checkout, default configuration, cache and output paths remain at the repository root. An installed wheel uses the current working directory. Set `STEAM_LIBRARY_HOME` before starting a command to choose another data directory; explicit `--input` and `--output` paths retain their usual meaning. See [installed usage](USAGE.md#installed-commands-and-data-directories).
 
@@ -67,7 +67,7 @@ The first command collects the library and creates its audit and classification 
 
 `--strict-membership` requires a live client list and a checked family source. Use `--no-family` with a separate output for client-only collection. If local authentication fails, use `--login` instead of `--local-session` to sign in with a QR code.
 
-In the development build, select `library.json` in the picker and open **库健康与采集历史** to check missing playtime, source failures and past collections. Choose `enriched.json` to browse store metadata. See the [usage guide](USAGE.md) for attempt logs and backups.
+Select `library.json` in the picker and open **库健康与采集历史** to check missing playtime, source failures and past collections. Choose `enriched.json` to browse store metadata. See the [usage guide](USAGE.md) for attempt logs and backups.
 
 ### Adjust classifications
 
@@ -84,7 +84,7 @@ You can also inspect classifications that need review:
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/corrected.json
 ```
 
-In a source checkout newer than v1.4.0, add `--descriptions` or filter by suggestion and confidence in the local browser. Both use saved store evidence offline. Browsing leaves categories and collections unchanged. [Fill gaps in older runs and review individual games](USAGE.md#preview-gameplay-suggestions).
+Once you have saved store descriptions, add `--descriptions` or filter by suggestion and confidence in the local browser. Both use saved store evidence offline. Browsing leaves categories and collections unchanged. [Fill gaps in older runs and review individual games](USAGE.md#preview-gameplay-suggestions).
 
 If Steam lists a shooter under Action, try [reviewing local Steam tags](USAGE.md#review-local-steam-tags). The preview shows the tag positions and flags disagreements with the description.
 
@@ -118,18 +118,20 @@ This check runs offline. See [advanced usage](USAGE.md) for account selection, s
 
 ## Versions
 
+v1.5.0 adds a library health panel, per-game playtime history and attempt logs. Compare membership and license evidence across collections or fill missing names and types from a local Steam cache. Description-based classification is opt-in. [v1.5.0 notes, upgrade and rollback](docs/releases/V1_5_RELEASE_NOTES.md)
+
 v1.4.0 adds browser classification edits, filters for playtime, ownership, controller and multiplayer support, and a selector for saved libraries. The `history` command backs up and restores verified runs and can prune a backed-up run after a preview. [v1.4.0 notes and upgrade instructions](docs/releases/V1_4_RELEASE_NOTES.md)
 
 The v1.4.0 tag points to `41028e1`. Upgrade and rollback were checked with 829 saved records, and all six public release assets matched the frozen checksums. [Acceptance results](docs/validation/V1_4_RELEASE_ACCEPTANCE.md) · [Download verification](releases/v1.4.0-publication.json)
 
-For a rollback to v1.3.1, use its original wheel and your pre-upgrade data backup. [v1.3.1 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.3.1)
+To roll back to v1.4.0, use the original wheel and your complete pre-upgrade data backup. [v1.4.0 downloads](https://github.com/lovewtong/steam-library-toolkit/releases/tag/v1.4.0)
 
 ## Limitations
 
 - Live collection has been tested on Windows with one account. Linux and macOS have automated tests, but live account login still needs testing.
 - Steam sources can disagree or omit entries. API and snapshot fallbacks are marked as candidates; missing playtime and metadata stay unknown.
 - Classification rules sometimes need manual correction. Developer and publisher names follow the store listing unless you override them.
-- Multi-account switching and expiring access need more testing. The browser's classification labels are currently in Chinese.
+- Attempt logs cover an output location and may include multiple accounts. Use a separate directory per account. Account switching and expiring access still need testing. The browser's classification labels are currently in Chinese.
 - v1.1.0 can miss Steam Families games. v1.2.0 adds a checked family source; see [family collection](docs/guides/STEAM_FAMILIES.md) and the [scenario report](docs/validation/REAL_SCENARIO_VALIDATION.md). This does not guarantee that every family game is collected or playable.
 - Plans are export-only. The older Node/LevelDB writers are not part of the supported workflow.
 - Exact purchase dates are not available. First-observation dates only describe the saved history available to the tool.

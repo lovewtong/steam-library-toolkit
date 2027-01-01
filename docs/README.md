@@ -22,6 +22,7 @@ Useful references / 常用文档：
 - [Metadata / 元数据补全](guides/METADATA_ENRICHMENT.md) · [Manufacturers / 厂商](guides/MANUFACTURER_FACETS.md)
 - [Time / 首次观察时间](guides/TIME_CLASSIFICATION.md) · [Families / 家庭来源](guides/STEAM_FAMILIES.md)
 - [Collection plans / 收藏计划](guides/STEAM_SYNC_README.md)
+- [v1.5.0 release notes / 版本说明、升级与回退](releases/V1_5_RELEASE_NOTES.md)
 - [v1.3.0 prepublication acceptance / 发布前验收](validation/V1_3_RELEASE_ACCEPTANCE.md)
 - [v1.4.0 release acceptance / 升级、回退与公开下载](validation/V1_4_RELEASE_ACCEPTANCE.md)
 - [v1.3.1 upgrade and rollback / 候选升级与回退](validation/V1_3_1_RELEASE_ACCEPTANCE.md)

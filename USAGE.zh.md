@@ -2,7 +2,7 @@
 
 [中文 README](README.zh.md) · [English](USAGE.md)
 
-## 运行历史（v1.4.0）
+## 运行历史
 
 用 `steam-library history list --input games.json` 查看运行历史。
 用 `steam-library history backup --input games.json --to backup-01` 备份当前运行。
@@ -14,9 +14,9 @@
 预览清理这一份已经备份的旧运行。加 `--apply` 才执行。执行时会重新验证备份、账号、
 当前指针以及本库其他运行的引用。如果其他库引用了这条运行，请保留备份。
 
-在项目根目录运行命令。示例使用 README 中创建的 Windows 虚拟环境和当前 `main` 分支，账号和机器名占位符需自行替换。旧版本没有的功能另行标注。
+以下示例适用于 v1.5.0。源码命令使用 README 里创建的 Windows 虚拟环境，在项目根目录执行。安装 wheel 后可使用下文的对应命令。请替换账号和机器名占位符。
 
-### 这次失败影响了正在看的库吗？（开发版）
+### 这次失败影响了正在看的库吗？
 
 采集失败时，终端会打印 `.games.failed-runs/<尝试编号>/diagnostic.json` 的路径。
 复制其中的 32 位目录名，替换下面的示例编号。用原来的输出路径查询，命令只读本地文件。
@@ -40,7 +40,7 @@ steam-library history diagnose --input games.json --attempt 0ab1274ed3da4d36a23b
 另存的补全或重分类结果、只恢复了校正运行的单代备份，可能仅继承来源信息（`inherited`）。
 诊断文件不含 Steam 账号或令牌，也不随单代备份复制。请保留原目录。校验只能检查本地记录的一致性，不能证明实时权益。
 
-### 两次采集之间，哪些游戏和许可变了？（开发版）
+### 两次采集之间，哪些游戏和许可变了？
 
 ```sh
 steam-library history changes --input games.json --summary
@@ -60,7 +60,7 @@ steam-library history changes --input games.json --previous backup-01/games.curr
 账号、采集范围、时间顺序或原始文件不能核验时，返回 `state=unavailable` 和原因，`counts` 为 `null`。脚本应先检查 `state`。
 网页校正和撤回会沿用原采集。补全、重分类和失败尝试不会成为新采集。单代备份不包含更早的文件，可以用两份独立的原始采集备份对比。最近一次采集如果失败，结果仍描述此前的成功采集，失败详情另用 `history diagnose` 查询。
 
-### 在浏览器里核对游戏库（开发版）
+### 在浏览器里核对游戏库
 
 ```sh
 steam-library picker --serve --input games.json
@@ -89,7 +89,7 @@ steam-library picker --serve --input games.json
 | `classify_games.py` | `steam-library classify` |
 | `classify_steam_games.py` | `steam-library classify-five` |
 
-开发版提供独立入口 `steam-library-history`，与 `steam-library history` 使用相同参数。用 `steam-library picker --input games.json --export-collections --guide-output guides/games.md` 可以指定本地对照清单的位置。省略 `--guide-output` 时仍写入 `steam_collections_guide.md`。这条命令只导出 Markdown，不修改 Steam 收藏。
+v1.5.0 提供独立入口 `steam-library-history`，与 `steam-library history` 使用相同参数。用 `steam-library picker --input games.json --export-collections --guide-output guides/games.md` 可以指定本地对照清单的位置。省略 `--guide-output` 时仍写入 `steam_collections_guide.md`。这条命令只导出 Markdown，不修改 Steam 收藏。
 
 每项也有独立可执行命令，例如 `steam-library-collect`、`steam-library-classify-five`。选定 Python 环境后，也可运行 `python -m steam_library_toolkit collect --help`。参数名称保持不变。
 
@@ -142,7 +142,7 @@ steam-library picker --serve --input library.json
 | `--no-store` | 跳过商店元数据请求 |
 | `--no-family` | 显式限定为客户端成员，需独立输出路径 |
 
-`main` 的客户端采集还会核验家庭来源，加入符合共享资格的游戏。家庭核验失败会阻止发布；明确未加入家庭属于成功的空来源。可使用 `--require-source family_library`。详见[家庭采集](docs/guides/STEAM_FAMILIES.md)。严格成员策略不要求可选的元数据和时长来源成功。`--strict` 失败不会切换原有 current 指针。
+默认的客户端采集还会核验家庭来源，加入符合共享资格的游戏。家庭核验失败会阻止发布；明确未加入家庭属于成功的空来源。可使用 `--require-source family_library`。详见[家庭采集](docs/guides/STEAM_FAMILIES.md)。严格成员策略不要求可选的元数据和时长来源成功。`--strict` 失败不会切换原有 current 指针。
 
 ### 为什么还在等待许可
 
@@ -252,11 +252,11 @@ steam-library history restore-attempts --input outputs/attempts.jsonl --to outpu
 
 并发数为 1–4，共享请求启动间隔与冷却。缺失或非法字段保留旧值，明确空数组可以替换旧数组。请求成功不代表字段齐全；`metadata.state=partial` 表示请求覆盖不完整，不会因此删除游戏。
 
-成功响应缓存七天，`not_found` 缓存六小时，临时错误使用更短有效期。未找到不代表永久下架。当前源码使用缓存 v7。详见[元数据语义](docs/guides/METADATA_ENRICHMENT.md)。
+成功响应缓存七天，`not_found` 缓存六小时，临时错误使用更短有效期。未找到不代表永久下架。v1.5.0 使用缓存 v7。详见[元数据语义](docs/guides/METADATA_ENRICHMENT.md)。
 
 ### 预览玩法建议
 
-以下选项需要使用 v1.4.0 之后的源码。新商店请求会同时提取简介和长说明中的玩法依据。如果已有这些依据，直接对相应库运行第二条命令即可。
+v1.5.0 的新商店请求会同时提取简介和长说明中的玩法依据。如果已有这些依据，直接对相应库运行第二条命令即可。
 
 ```powershell
 .\.venv\Scripts\python.exe steam_enrich.py --input outputs/enriched.json --descriptions-only -o outputs/described.json
@@ -277,7 +277,7 @@ steam-library history restore-attempts --input outputs/attempts.jsonl --to outpu
 
 ### 用本地 Steam 标签辅助复核
 
-在源码目录中指定 Steam 安装目录下的 `appcache/appinfo.vdf`。下面先用 PowerShell 找文件，然后两条命令任选一条，分别用于导出清单和打开网页。输入需要是已核验的分类库。没补过描述的库也能查看标签。
+指定 Steam 安装目录下的 `appcache/appinfo.vdf`。下面先用 PowerShell 找文件，然后两条命令任选一条，分别用于导出清单和打开网页。输入需要是已核验的分类库。没补过描述的库也能查看标签。
 
 ```powershell
 $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'appcache\appinfo.vdf'
@@ -289,13 +289,13 @@ $cache = Join-Path (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath 'ap
 
 `tag-preview-v2` 会解释哪些标签能和简介中的玩法并存。例如简介和标签都写了「平台解谜」，另有「平台跳跃」标签时，仍可看到原来的解谜建议。如果前五位还出现 FPS，就保留冲突。采纳前请确认哪种玩法占主导。
 
-目前支持公开环境的 v41 缓存。缺失、损坏或超过 90 天的条目不会参与标签判断，仍可查看描述建议。时间指缓存里应用记录的更新时间。网页刷新时重新读取缓存，需要还原某次结果请保留导出的 JSON。
+标签预览只支持公开环境的 v41 文件。采集命令读取的 v42 分片目录只能用于补齐名称和类型。缺失、损坏或超过 90 天的条目不会参与标签判断，仍可查看描述建议。时间指缓存里应用记录的更新时间。网页刷新时重新读取缓存，需要还原某次结果请保留导出的 JSON。
 
 此选项不联网、不增加库成员，也不改变自动分类。缓存和复核文件请留在本机。用 `python tools/benchmark_store_tags.py` 可离线重跑[公开样本和误判案例](docs/validation/CLASSIFICATION_P3_8_2_20261212.md)。
 
 ### 根据商店描述推断主类
 
-以下命令适用于含 `description-v3` 的源码版。输入可以是上一步另存的描述库，也可以是新版采集并补过商店信息的库。只采集了成员的库要先做普通补全。`--descriptions-only` 不会补入缺失的商店类型。
+v1.5.0 采用 `description-v3` 规则。输入可以是上一步另存的描述库，也可以是新版采集并补过商店信息的库。只采集了成员的库要先做普通补全。`--descriptions-only` 不会补入缺失的商店类型。
 
 ```powershell
 .\.venv\Scripts\python.exe steam_reclassify.py --input outputs/described.json --use-descriptions -o outputs/inferred.json
@@ -331,13 +331,15 @@ outputs/
 ├── library.json                  # 兼容导出
 ├── library.audit.json            # 兼容审计导出
 ├── library.current.json          # 已提交运行的指针和哈希
+├── .library.attempts/            # 本地采集尝试日志
+├── .library.failed-runs/         # 有失败诊断时生成
 └── .library.runs/
     └── <run_id>/                 # 游戏库、审计、分类和报告
 ```
 
 整轮运行完成校验并持久化后才切换指针，读取时核验哈希并使用同一运行的产物。备份需同时保留**指针及其引用的隐藏运行目录**，单独复制平面 JSON 不构成已核验运行。不要编辑已有运行内部文件。
 
-运行包含 `steam_library.audit.json`、`classified.json`、`classified.csv`、`classified.md`、`steam_library_classified.json`、实际校正规则、摘要以及可用快照／探测报告。此示例的失败诊断写到独立 `outputs/.library.failed-runs/` 目录。进程退出后锁文件可能保留，操作系统锁会释放；旧运行不会自动清理。
+运行包含 `steam_library.audit.json`、`classified.json`、`classified.csv`、`classified.md`、`steam_library_classified.json`、实际校正规则、摘要以及可用快照／探测报告。备份单次运行时，采集尝试日志和失败诊断需要另行保留。进程退出后锁文件可能保留，操作系统锁会释放；旧运行不会自动清理。
 
 ## 分类与浏览
 
@@ -353,19 +355,19 @@ outputs/
 
 无论阅读哪种语言的文档，当前页面分类标签都使用中文。发布新运行后刷新浏览器。`--open INDEX` 会在 Steam 中启动游戏，不是预览操作。
 
-v1.4.0 的页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
+浏览页面可以按已观察时长、手柄支持、多人模式和所有权筛选。历史时长、旧格式未核验和未知时长可以单独筛选。启动时添加一个或多个 `--also-input other/library.json`，即可在这些库之间切换，选择器会显示各库的掩码账号和运行编号。
 
 要校正已保存的运行，执行 `steam-library picker --serve --input outputs/corrected.json --edit-classification`。点「校正分类」，选择主类并填写依据，预览表格和网页两处变化，确认后会在所选输入路径生成新运行。只要该运行仍是当前运行，「撤回上次校正」就能预览并撤回最近一次网页校正。旧运行会保留。校正随已核验的源库进入补全与重分类结果，同账号在同一输出目标再次采集时也会沿用。暂时缺席的游戏回来后仍采用原校正。其他账号和独立采集目标各自保存规则。手柄及多人筛选只采用已核验 AppID 的字段观察。[校正规则示例](docs/guides/CLASSIFICATION_OVERRIDES.md)
 
 再次从同一源库补全或重分类到已有输出时，程序会根据上次派生时的规则，保留两边对不同游戏的网页校正。如果两边对同一款游戏做了不同修改，或无法从历史记录确定应沿用哪条规则，命令会报告涉及的 AppID，保留目标库的当前运行。可以在两边核对该游戏的规则，或用新的输出路径单独查看源库结果。若把源库的旧备份放回原路径，刷新时会采用还原后的源规则。
 
-分类复核清单已在 main 和 v1.1.0 及后续版本中，v1.0.0 不包含此命令：
+从 v1.1.0 起，可以导出分类复核清单。
 
 ```powershell
 .\.venv\Scripts\python.exe steam_review_classification.py --input outputs/enriched.json
 ```
 
-开发商／发行商筛选、首次观察日期和家庭采集已在 v1.2.0 和 `main`，v1.0.0 和 v1.1.0 不包含这些功能。上述安装包命令适用于 v1.3.0 及以后的版本，v1.2.0 使用根目录脚本。用法见[厂商说明](docs/guides/MANUFACTURER_FACETS.md)和[时间分类](docs/guides/TIME_CLASSIFICATION.md)。收藏计划使用 README 中的命令预览和导出，不要交给旧 Node 写回工具。
+从 v1.2.0 起，支持开发商和发行商筛选、首次观察日期及家庭采集。上述安装包命令适用于 v1.3.0 及以后的版本，v1.2.0 使用根目录脚本。用法见[厂商说明](docs/guides/MANUFACTURER_FACETS.md)和[时间分类](docs/guides/TIME_CLASSIFICATION.md)。收藏计划使用 README 中的命令预览和导出，不要交给旧 Node 写回工具。
 
 ## 证据与故障排查
 
@@ -380,6 +382,6 @@ v1.4.0 的页面可以按已观察时长、手柄支持、多人模式和所有�
 | 页面拒绝候选库 | 获取可信客户端运行，或显式允许浏览候选 |
 | 元数据未知或补全为 `partial` | 查看逐应用字段状态和来源错误；缺失不等于不支持 |
 | 页面仍显示旧数据 | 核对 `--input`、current 指针并刷新；平面文件不会替换已核验运行 |
-| 家庭共享游戏缺失 | v1.1.0 没有家庭来源；v1.2.0 和 `main` 核验并合入符合共享资格的游戏，接口成功仍不证明全集覆盖。详见[家庭采集](docs/guides/STEAM_FAMILIES.md) |
+| 家庭共享游戏缺失 | 家庭来源需要 v1.2.0 或更新版本。请检查家庭来源和共享资格，接口成功仍不证明全集覆盖。详见[家庭采集](docs/guides/STEAM_FAMILIES.md) |
 
 可先运行 `--diagnose` 进行不读取凭据、不联网的检查。已配置的 HTTP(S) 代理会被使用，但不会打印地址或密码。不要分享含密钥的原始认证或代理诊断。详细说明见[审计整改](docs/validation/AUDIT_REMEDIATION.md)、[时间语义](docs/guides/TIME_FIELD_CONTRACT.md)和[版本迁移](RELEASE_NOTES.md)。
